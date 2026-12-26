@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node tests/simulation.test.mjs && node tests/geometry.test.mjs",
+    "test": "node tests/simulation.test.mjs && node tests/geometry.test.mjs && node tests/fleet.test.mjs",
     "test:rooms": "node tests/rooms.test.mjs",
     "test:all": "npm test && npm run test:rooms"
   },

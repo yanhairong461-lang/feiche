@@ -34,32 +34,44 @@ export function roadSampler(mesh){
 }
 
 const foot=new T.Vector3();
+const vertical=new T.Vector3();
 const forward=new T.Vector3();
 const right=new T.Vector3();
 const up=new T.Vector3();
 const basis=new T.Matrix4();
 
+// Reduce the visual drift angle as the outside tyre approaches the kerb.
+// Steering, collision bounds and the authoritative lateral position stay unchanged.
+export function chassisHeading(point,lat,yawSlip){
+  const limit=.34-.29*T.MathUtils.smoothstep(Math.abs(lat),4.12,4.65);
+  return Math.atan2(point.dx,point.dz)+T.MathUtils.clamp(yawSlip,-limit,limit);
+}
+
 export function groundRoadster(vehicle,point,heading,sample){
   const {group,wheels}=vehicle;
   const dx=Math.sin(heading),dz=Math.cos(heading);
   const height=(x,z)=>sample(point.x+x*dz+z*dx,point.z-x*dx+z*dz,point.y+.126+point.grade*z);
-  const frontLeft=height(.876,1.008),frontRight=height(-.876,1.008);
-  const rearLeft=height(.876,-1.008),rearRight=height(-.876,-1.008);
-  const pitch=(frontLeft+frontRight-rearLeft-rearRight)/(4*1.008);
-  const bank=(frontLeft+rearLeft-frontRight-rearRight)/(4*.876);
+  const {x:fx,y:fz,z:rx,w:rz}=vehicle.axles;
+  const frontLeft=height(fx,fz),frontRight=fx?height(-fx,fz):frontLeft;
+  const rearLeft=height(rx,rz),rearRight=height(-rx,rz);
+  const pitch=(frontLeft+frontRight-rearLeft-rearRight)/(2*(fz-rz));
+  const bank=(frontLeft+rearLeft-frontRight-rearRight)/(2*(fx+rx));
   forward.set(dx,pitch,dz).normalize();
   right.set(dz,bank,-dx).normalize();
   up.crossVectors(forward,right).normalize();
   right.crossVectors(up,forward);
   group.quaternion.setFromRotationMatrix(basis.makeBasis(right,up,forward));
-  group.position.set(point.x,(frontLeft+frontRight+rearLeft+rearRight)/4,point.z);
+  group.position.set(point.x,(rearLeft+rearRight)/2-rz*pitch,point.z);
+  // Convert world vertical into the car's frame. Travelling along the tilted local
+  // axis would move the contact across the step on a painted kerb after sampling.
+  vertical.set(right.y,up.y,forward.y);
   for(const wheel of wheels){
-    // Translate only along the suspension axis. Keep the radius independent of travel.
-    foot.copy(wheel.position);
+    const rest=wheel.userData.rest;
+    foot.copy(rest);
     foot.y=0;
     foot.applyQuaternion(group.quaternion).add(group.position);
     const surface=sample(foot.x,foot.z,foot.y);
-    wheel.position.y=wheel.userData.radius+(surface-foot.y)/up.y;
+    wheel.position.copy(rest).addScaledVector(vertical,surface-foot.y);
   }
 }
 
@@ -68,6 +80,7 @@ const roadShade=`
   uniform mat4 sunMatrix;
   uniform mat4 carInverse;
   uniform float carVisibility;
+  uniform vec4 axles;
   float roadShadow(vec3 point){
     vec3 p=(carInverse*vec4(point,1.)).xyz;
     if(abs(p.x)>4.||abs(p.z)>4.||abs(p.y)>1.||carVisibility==0.)return 1.;
@@ -80,7 +93,7 @@ const roadShade=`
     }
     vec2 center=p.xz/vec2(1.06,1.72);
     float ao=.62*exp(-1.52*dot(center,center));
-    vec2 tyreOffset=(abs(p.xz)-vec2(.876,1.008))/vec2(.22,.32);
+    vec2 tyreOffset=(vec2(abs(p.x),p.z)-(p.z>0.?axles.xy:axles.zw))/vec2(.22,.32);
     float contact=.91*exp(-dot(tyreOffset,tyreOffset));
     return mix(1.,(1.-contact)*(1.-ao)*(1.-.48*shade/12.),carVisibility);
   }`;
@@ -93,7 +106,9 @@ export function roadsterShadow(sun){
   scene.background=new T.Color(0);
   const white=new T.MeshBasicMaterial({side:T.DoubleSide});
   const parts=[];
+  let active=null;
   const uniforms={
+    axles:{value:new T.Vector4()},
     carMask:{value:target.texture},sunMatrix:{value:new T.Matrix4()},
     carInverse:{value:new T.Matrix4()},carVisibility:{value:0}
   };
@@ -107,9 +122,13 @@ export function roadsterShadow(sun){
       const {group,model}=vehicle;
       uniforms.carVisibility.value=vehicle.opacity;
       if(!group.visible)return;
-      if(!parts.length){
+      if(active!==model){
+        active=model;
+        uniforms.axles.value.copy(vehicle.axles);
+        scene.clear();
+        parts.length=0;
         model.traverse(node=>{
-          if(!node.isMesh)return;
+          if(!node.isMesh||node.name==='canopy')return;
           const mask=new T.Mesh(node.geometry,white);
           mask.matrixAutoUpdate=false;
           scene.add(mask);

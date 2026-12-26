@@ -16,7 +16,7 @@ from mathutils.bvhtree import BVHTree
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / 'web/dist/assets'
 OUT.mkdir(parents=True, exist_ok=True)
-if '--replace' not in sys.argv:
+if __name__ == '__main__' and '--replace' not in sys.argv:
     for model in ('huobao_p1','windmill_p1'):
         if (HERE/(model+'.blend')).exists() or (OUT/(model+'.glb')).exists():
             raise FileExistsError('Archive any hand edits first. Pass -- --replace to rebuild P1 variants.')

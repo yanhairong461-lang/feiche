@@ -1,9 +1,9 @@
 import * as T from 'three';
 import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
 import { TRACK, clamp } from './race.js';
-import { groundRoadster, roadSampler, roadsterShadow } from './road-contact.js';
+import { chassisHeading, groundRoadster, roadSampler, roadsterShadow } from './road-contact.js';
 
-const models = ['huobao_p1','Mika_Trike','Shanshan_Buggy','Gulu_UFO','Shidun_Pickup','Paopao_Waterwing'];
+import { fleetModels as models, driverRig, finishFleet } from './drivers.js';
 
 function skyDome(){
   return new T.Mesh(new T.SphereGeometry(350,32,18),new T.ShaderMaterial({
@@ -278,7 +278,7 @@ function dragonFinish(part){
   };
 }
 
-function makeCar(scene,model,soft){
+function makeCar(scene,model,soft,id){
   const wheels=[], wings=[];
   model.traverse(part=>{
     if(!part.isMesh)return;
@@ -286,8 +286,10 @@ function makeCar(scene,model,soft){
     part.material.side=T.DoubleSide;
     part.material.envMapIntensity=part.material.metalness>.5?1.55:.47;
     dragonFinish(part);
+    if(id)finishFleet(part);
     if(part.name.startsWith('wheel_')){
       part.userData.radius=part.position.y;
+      part.userData.rest=part.position.clone();
       part.rotation.reorder('YXZ');
       wheels.push(part);
     }
@@ -301,7 +303,7 @@ function makeCar(scene,model,soft){
     new T.MeshBasicMaterial({map:soft,color:0x180e29,transparent:true,opacity:.83,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;
   shadow.position.y=.039;
-  if(!head)group.add(shadow);
+  group.add(shadow);
   const jets=new T.Group();
   group.add(jets);
   const flame=new T.ShaderMaterial({
@@ -325,24 +327,32 @@ function makeCar(scene,model,soft){
         #include <colorspace_fragment>
       }`
   });
+  const [nozzleX,nozzleY,nozzleZ]=[
+    [.365,.27,1.73],[.212,.423,1.373],[.365,.484,1.538],
+    [.365,.501,1.074],[.365,.408,1.78],[.365,.383,1.819]
+  ][id];
   for(const side of [-1,1]){
     const jet=new T.Mesh(new T.PlaneGeometry(1.08,2.45),flame);
     jet.rotation.x=-Math.PI/2;
-    jet.position.set(side*.365,.27,-1.225);
+    jet.position.set(side*nozzleX,nozzleY,-1.225);
     jets.add(jet);
     const glow=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xff8730,blending:T.AdditiveBlending,depthWrite:false}));
-    glow.position.set(side*.365,.29,-.13);
+    glow.position.set(side*nozzleX,nozzleY+.02,-.13);
     glow.scale.setScalar(.61);
     glow.material.opacity=.78;
     jets.add(glow);
   }
-  jets.position.z=head?-1.73:-1.37;
+  jets.position.z=-nozzleZ;
   const smoke=Array.from({length:10},()=>{
     const puff=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xf2f7ff,depthWrite:false}));
     group.add(puff);
     return puff;
   });
-  return {group,model,head,eyes:model.getObjectByName('iris'),wheels,wings,jets,smoke,shadow};
+  const front=wheels.find(w=>w.name.includes('front')).position;
+  const rear=wheels.find(w=>w.name.includes('back')).position;
+  const axles=new T.Vector4(Math.abs(front.x),front.z,Math.abs(rear.x),rear.z);
+  const pilot=id?driverRig(model,id):null;
+  return {group,model,head,eyes:model.getObjectByName('iris'),wheels,wings,jets,smoke,shadow,axles,pilot};
 }
 
 // Proximity fade keeps a pursuing car from filling the chase camera.
@@ -352,8 +362,12 @@ function setVisibility(vehicle,opacity){
   vehicle.opacity=opacity;
   vehicle.model.traverse(node=>{
     if(!node.isMesh)return;
-    node.material.transparent=opacity<1;
-    node.material.opacity=opacity;
+    node.material.opacity=opacity*(node.userData.baseOpacity??1);
+    const transparent=node.material.opacity<1;
+    if(node.material.transparent!==transparent){
+      node.material.transparent=transparent;
+      node.material.needsUpdate=true;
+    }
   });
   vehicle.shadow.material.opacity=.83*opacity;
 }
@@ -361,15 +375,14 @@ function setVisibility(vehicle,opacity){
 function pose(vehicle,c,time,home,sample){
   const {group,model,head,wheels,wings,jets,smoke}=vehicle;
   const q=TRACK.at(c.s,c.lat);
-  const yaw=Math.atan2(q.dx,q.dz);
   const turn=c.steer||0;
+  const slip=Math.atan2(c.latVel||0,Math.max(9,c.vel||0));
+  const heading=chassisHeading(q,c.lat,slip*.65+turn*(c.drift ? .16 : .046));
+  groundRoadster(vehicle,q,heading,sample);
+  const look=TRACK.at(c.s+10,c.lat*.6);
+  const ahead=Math.atan2(look.x-q.x,look.z-q.z)-heading;
+  const bend=Math.atan2(Math.sin(ahead),Math.cos(ahead));
   if(head){
-    const slip=Math.atan2(c.latVel||0,Math.max(9,c.vel||0));
-    const heading=yaw+clamp(slip*.65+turn*(c.drift ? .16 : .046),-.34,.34);
-    groundRoadster(vehicle,q,heading,sample);
-    const look=TRACK.at(c.s+10,c.lat*.6);
-    const ahead=Math.atan2(look.x-q.x,look.z-q.z)-heading;
-    const bend=Math.atan2(Math.sin(ahead),Math.cos(ahead));
     head.rotation.y=home ? .32+.14*Math.sin(time) : clamp(bend+.36*turn,-.56,.56);
     head.rotation.z=-turn*.095+.018*Math.sin(time*3);
     head.rotation.x=.018*Math.sin(time*2.1);
@@ -378,17 +391,14 @@ function pose(vehicle,c,time,home,sample){
       wing.rotation.z=Math.sign(wing.position.x)*(.093*Math.sin(time*5)+.09*turn);
       wing.rotation.y=Math.sign(wing.position.x)*(.39+.14*Math.cos(time*5)+(c.boost>0 ? .27 : 0));
     }
-    for(const wheel of wheels){
-      const right=wheel.name.endsWith('_r');
-      const angle=clamp(q.curve*2.016+turn*.22-slip*.26,-.39,.39);
-      wheel.rotation.set((right?-1:1)*c.s/wheel.userData.radius,
-        (right?Math.PI:0)+(wheel.name.includes('front')?angle:0),0,'YXZ');
-    }
   }else{
-    group.position.set(q.x,q.y+.139,q.z);
-    group.rotation.set(-Math.atan(q.grade),yaw,0,'YXZ');
-    model.rotation.y=turn*(c.drift ? .28 : .074);
-    model.rotation.z=-turn*.037;
+    vehicle.pilot(c,time,home,bend);
+  }
+  const angle=clamp(q.curve*(vehicle.axles.y-vehicle.axles.w)+turn*.22-slip*.26,-.39,.39);
+  for(const wheel of wheels){
+    const right=wheel.name.endsWith('_r');
+    wheel.rotation.set((right?-1:1)*c.s/wheel.userData.radius,
+      (right?Math.PI:0)+(wheel.name.includes('front')?angle:0),0,'YXZ');
   }
   jets.visible=c.boost>0 && vehicle.opacity>.66;
   jets.rotation.y=model.rotation.y;
@@ -398,7 +408,7 @@ function pose(vehicle,c,time,home,sample){
     puff.visible=vehicle.opacity>.66 && Boolean(c.drift||c.boost>0);
     if(!puff.visible)return;
     const f=(time*1.84+Math.floor(i/2)*.2)%1;
-    puff.position.set((i%2?1:-1)*(.83+f*.33)-turn*.56,.14+f*.24,-1.09-2.6*f);
+    puff.position.set((i%2?1:-1)*(vehicle.axles.z+f*.33)-turn*.56,.14+f*.24,vehicle.axles.w-.08-2.6*f);
     puff.scale.set(.52+f,.34+.66*f,1);
     puff.material.opacity=.44*(1-f);
   });
@@ -510,7 +520,7 @@ export async function createIslandRenderer(canvas){
   scene.environment=roadLight(renderer,scene,sky);
   const soft=radialTexture();
   waterfallSpray(scene,time);
-  const cars=racers.map(racer=>makeCar(scene,racer,soft));
+  const cars=racers.map((racer,id)=>makeCar(scene,racer,soft,id));
   const preview={s:9,lat:0,steer:0,boost:0};
   const focus=new T.Vector3();
   let fieldOfView=58;
@@ -546,12 +556,13 @@ export async function createIslandRenderer(canvas){
       sky.position.copy(camera.position);
       for(const car of race.cars){
         const vehicle=cars[car.id];
+        vehicle.shadow.visible=car.id!==selected;
         const gap=T.MathUtils.euclideanModulo(driver.s-car.s+TRACK.length/2,TRACK.length)-TRACK.length/2;
         const fade=1-T.MathUtils.smoothstep(gap,1.45,3.3);
         setVisibility(vehicle,home ? Number(car.id===selected) : (gap<10 ? fade : 1));
         if(vehicle.group.visible)pose(vehicle,home?preview:car,t,home,sample);
       }
-      shadow.update(renderer,cars[0]);
+      shadow.update(renderer,cars[selected]);
       renderer.render(scene,camera);
     }
   };
