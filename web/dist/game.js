@@ -2,7 +2,8 @@ import {RACERS,TRACK,RaceSimulation,clamp,timeString} from './race.js';
 import {Renderer} from './render.js';
 import {Rooms} from './rooms.js';
 const $=id=>document.getElementById(id);
-const canvas=$('world'),ui=$('raceUI'),home=$('home'),modal=$('modal');
+let canvas=$('world');
+const ui=$('raceUI'),home=$('home'),modal=$('modal');
 let renderer,selected=0,race=new RaceSimulation(0),scene='home',paused=false,handledFinish=false;
 let input={steer:0,drift:false,boost:false},keys=new Set(),pointerSteer=null,pointerDrift=null,pointerBoost=null,steerTouch=0;
 let last=performance.now(),first=last,accumulator=0,online=false,sendClock=0;
@@ -11,7 +12,7 @@ function selectRacer(i){selected=i;const d=RACERS[i];$('racerName').textContent=
 RACERS.forEach((d,i)=>{const b=document.createElement('button');b.className='racer';b.setAttribute('aria-label','选择'+d.name);const img=document.createElement('span');img.className='portrait';img.style.backgroundPosition=`${i%3*50}% ${i<3?0:100}%`;const name=document.createElement('span');name.className='rname';name.textContent=d.name;b.append(img,name);b.addEventListener('click',()=>selectRacer(i));$('roster').appendChild(b);});
 try{let saved=Number(localStorage.getItem('turbo-selected'));if(Number.isInteger(saved)&&saved>=0&&saved<6)selected=saved;}catch{}
 selectRacer(selected);
-function clearInput(){keys.clear();pointerSteer=null;steerTouch=0;pointerDrift=null;pointerBoost=null;input={steer:0,drift:false,boost:false};}
+function clearInput(){keys.clear();pointerSteer=null;steerTouch=0;pointerDrift=null;pointerBoost=null;boostPulse=false;input={steer:0,drift:false,boost:false};}
 function begin(){rooms.close();online=false;$('roomModal').classList.add('hidden');race=new RaceSimulation(selected);scene='race';paused=false;handledFinish=false;clearInput();accumulator=0;renderer.eye=null;renderer.target=null;home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');try{localStorage.setItem('turbo-selected',String(selected));}catch{};}
 $('start').addEventListener('click',begin);
 function back(){rooms.close();online=false;$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');renderer.eye=null;}
@@ -38,7 +39,27 @@ function mini(){ctx.clearRect(0,0,map.width,map.height);ctx.lineJoin='round';ctx
 function controls(){let k=(keys.has('arrowright')||keys.has('d')?1:0)-(keys.has('arrowleft')||keys.has('a')?1:0);input.steer=clamp(steerTouch+k,-1,1);input.drift=pointerDrift!==null||keys.has(' ')||keys.has('shift');input.boost=pointerBoost!==null||boostPulse||keys.has('b')||keys.has('arrowup');$('steerDot').style.left=(50+input.steer*30)+'%';$('drift').classList.toggle('active',input.drift);$('boost').classList.toggle('active',input.boost);}
 function updateHUD(){const p=race.player;$('rank').textContent=race.rank();$('lap').textContent=race.lap()+'/3';$('timer').textContent=timeString(race.elapsed);$('speed').textContent=String(Math.round(p.vel*3.6*1.6));$('nitro').style.width=(p.energy*100).toFixed(1)+'%';let call=$('callout');if(race.phase==='countdown'){call.textContent=Math.max(1,Math.ceil(race.countdown));call.classList.add('big');}else{call.textContent=race.eventUntil>race.elapsed?race.lastEvent:'';call.classList.toggle('big',call.textContent==='GO!');}mini();}
 function frame(now){let dt=Math.min(.25,(now-last)/1000||.016);last=now;const t=(now-first)/1000;
- if(scene==='race'){controls();if(online){sendClock+=dt;if(sendClock>=1/30||boostPulse){rooms.send({type:'input',...input});sendClock=0;}}else if(!paused){accumulator+=dt;while(accumulator>=1/60){race.step(1/60,input);accumulator-=1/60;}}else accumulator=0;boostPulse=false;updateHUD();if(race.phase==='finished')finish();}
+ if(scene==='race'){
+  controls();
+  if(online){
+   sendClock+=dt;
+   if(sendClock>=1/30||boostPulse){
+    rooms.send({type:'input',...input});
+    sendClock=0;
+    boostPulse=false;
+   }
+  }else if(!paused){
+   accumulator+=dt;
+   while(accumulator>=1/60){
+    race.step(1/60,input);
+    // A tap between simulation ticks must reach at least one tick.
+    boostPulse=false;
+    accumulator-=1/60;
+   }
+  }else accumulator=0;
+  updateHUD();
+  if(race.phase==='finished')finish();
+ }
  renderer.render(race,selected,scene==='home',t,dt);requestAnimationFrame(frame);
 }
 const roomModal=$('roomModal');
@@ -54,4 +75,28 @@ $('online').onclick=()=>{roomModal.classList.remove('hidden');roomStatus.textCon
 $('createRoom').onclick=()=>{roomStatus.textContent='正在连接…';rooms.open({type:'create',racer:selected});};
 $('joinRoom').onclick=()=>{let code=$('roomCode').value.trim().toUpperCase();if(code.length!==5){roomStatus.textContent='请输入5位房间码。';return;}roomStatus.textContent='正在加入…';rooms.open({type:'join',code,racer:selected});};
 $('launchRoom').onclick=()=>rooms.send({type:'start'});$('leaveRoom').onclick=()=>{rooms.close();roomModal.classList.add('hidden');};
-safe(()=>{renderer=new Renderer(canvas);renderer.render(race,selected,true,0,0);$('loading').classList.add('hidden');requestAnimationFrame(frame);});
+async function startRenderer(){
+  if(new URLSearchParams(location.search).get('renderer') !== 'classic'){
+    try {
+      const {createIslandRenderer} = await import('./island.js');
+      renderer = await createIslandRenderer(canvas);
+      renderer.render(race,selected,true,0,0);
+      canvas.dataset.renderer='p1';
+    } catch(error) {
+      console.warn('高清资源加载失败，切换到基础渲染',error);
+      // WebGL1 cannot acquire a canvas that has already created a WebGL2 context.
+      const replacement=canvas.cloneNode(false);
+      canvas.replaceWith(replacement);
+      canvas=replacement;
+      renderer=null;
+    }
+  }
+  if(!renderer){
+    renderer=new Renderer(canvas);
+    renderer.render(race,selected,true,0,0);
+    canvas.dataset.renderer='classic';
+  }
+  $('loading').classList.add('hidden');
+  requestAnimationFrame(frame);
+}
+startRenderer().catch(error=>safe(()=>{throw error;}));

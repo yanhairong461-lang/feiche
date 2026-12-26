@@ -9,13 +9,22 @@
 .lapcard{display:grid;grid-template-columns:auto auto;align-items:center;gap:3px 5px;border:0;border-radius:14px;background:#0d3657df;padding:8px 8px 4px}
 .lapcard small{font-size:.85rem;color:#fff;font-weight:850;font-style:italic}.lapcard b{font-size:1.3rem;color:#ffdf65;font-style:italic}
 .lapcard #timer{grid-column:1/3;text-align:center;color:#deeffc;font-size:.64rem}
-.minicard{background:#123d5c35;border:0;box-shadow:none;padding:2px;max-width:135px}.minicard canvas{width:94px;height:76px}
+.minicard{background:transparent;border:0;box-shadow:none;padding:0;max-width:135px}
+.minicard canvas{width:clamp(62px,21vw,94px);height:auto;filter:drop-shadow(0 2px 3px #07355599)}
+.pause{background:#123d5ca1;border-radius:50%}
+.callout:not(.big){top:16%;font-size:1.25rem;font-style:italic;filter:drop-shadow(0 2px 1px #5b3933)}
 .controls{gap:10px}.drive-button{width:77px;height:77px;border:2px solid #eaf6ffd6;background:#576f8654;box-shadow:0 0 10px #155a6b30;backdrop-filter:blur(4px)}
 .drive-button.boost{background:#31486066;border-color:#e6f8ff;box-shadow:0 0 12px #55d9ff40}
-.boost-symbol{font-size:2.1rem!important;color:#86efff;text-shadow:0 0 9px #35ccff;letter-spacing:-.2em}
+.boost-symbol{font-size:0!important;filter:drop-shadow(0 0 5px #24dcff);margin:3px 0 6px}
+.boost-symbol::before,.boost-symbol::after{display:block;content:'';width:36px;height:16px;background:linear-gradient(#39eaff,#b3ffff);clip-path:polygon(0 63%,50% 0,100% 63%,100% 100%,50% 40%,0 100%)}
+.boost-symbol::after{margin-top:-2px}
 .drift-symbol{font-size:2.55rem!important}.steer{background:#0c283b55;border-color:#d2edff66;height:48px;max-width:180px}
 .steer button{font-size:1.6rem}.steer-dot{width:14px;height:14px}.speedrow{margin-bottom:5px;opacity:.85}.speedrow #speed{font-size:1.5rem}
 .control-hint{font-size:.65rem;opacity:.8}
+.meter{width:34%;height:12px}
+.meter label{font-size:.61rem;line-height:10px}
+.steer{background:#0b274522;border-color:#ffffff59}
+.drive-button span{pointer-events:none}
 @media(max-height:650px){.drive-button{width:62px;height:62px}.rankcard span{font-size:2.2rem}.steer{height:42px}}
 
 .online-btn{min-height:36px;margin-top:8px;font-size:.87rem;background:#24546c88}
