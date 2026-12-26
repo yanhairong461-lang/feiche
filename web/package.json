@@ -1,0 +1,15 @@
+{
+  "name": "turbo-island-web",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/simulation.test.mjs && node tests/geometry.test.mjs",
+    "test:rooms": "node tests/rooms.test.mjs",
+    "test:all": "npm test && npm run test:rooms"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

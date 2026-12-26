@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import {spawn} from 'node:child_process';
+const server=spawn(process.execPath,['server.mjs'],{cwd:new URL('../',import.meta.url),env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']});
+let a,b;
+function waitFor(ws,predicate,ms=10000){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{ws.removeEventListener('message',on);reject(Error('timeout waiting for message'));},ms);function on(e){const d=JSON.parse(e.data);if(predicate(d)){clearTimeout(timer);ws.removeEventListener('message',on);resolve(d);}}ws.addEventListener('message',on);});}
+function open(url,origin){return new Promise((resolve,reject)=>{let ws=new WebSocket(url,{headers:{origin}});ws.addEventListener('open',()=>resolve(ws),{once:true});ws.addEventListener('error',()=>reject(Error('WebSocket connection failed')),{once:true});});}
+function send(ws,body){ws.send(JSON.stringify(body));}
+try{
+ const origin=await new Promise((resolve,reject)=>{let t=setTimeout(()=>reject(Error('server timeout')),5000);server.stdout.on('data',b=>{let m=b.toString().match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(t);resolve(m[0]);}});});
+ const url=origin.replace('http','ws')+'/race-socket';a=await open(url,origin);let room=waitFor(a,d=>d.type==='room');send(a,{type:'create',racer:0});let r=await room;assert.equal(r.players.length,1);b=await open(url,origin);room=waitFor(a,d=>d.type==='room'&&d.players.length===2);send(b,{type:'join',code:r.code,racer:0});r=await room;assert.equal(new Set(r.players.map(p=>p.racer)).size,2);
+ let sa=waitFor(a,d=>d.type==='start'),sb=waitFor(b,d=>d.type==='start');send(a,{type:'start'});await Promise.all([sa,sb]);let d=await waitFor(a,d=>d.type==='snapshot'&&d.phase==='running');assert.equal(d.cars.length,6);assert.equal(d.cars.filter(c=>c.player).length,2);assert.equal(d.cars.filter(c=>!c.player).length,4);
+ let chosen=r.players[0].racer,p=d.cars.find(c=>c.id===chosen);const startS=p.s;const input=setInterval(()=>send(a,{type:'input',steer:0,boost:true}),40);let next=await waitFor(b,d=>d.type==='snapshot'&&d.cars.find(c=>c.id===chosen).s>startS+1);clearInterval(input);assert(next.cars.find(c=>c.id===chosen).s>startS+1);console.log('PASS: real WebSocket two clients, unique racers, shared authority, two humans and four AI, synchronized movement.');
+}finally{a?.close();b?.close();server.kill();}
