@@ -191,12 +191,20 @@ def ambient_occlusion(objects,car):
         if data.color_attributes and not obj.name.startswith(('Road_Surface','twin_lamps')):
             parts.append((obj,start))
     tree = BVHTree.FromPolygons(vertices,faces)
-    count = 18 if car else 10
+    count = 18 if car else 14
+    # First bounce: sample the albedo of the surface visible along each ray.
+    albedo = np.full((len(vertices),3),.2,np.float32)
+    for obj,start in parts:
+        data = obj.data.color_attributes[0]
+        if data.domain == 'POINT':
+            rgba = np.empty((len(data.data),4),np.float32)
+            data.data.foreach_get('color',rgba.ravel())
+            albedo[start:start+len(rgba)] = rgba[:,:3]
     samples = []
     for i in range(count):
         f = (i+.5)/count
         samples.append(radial(i*2.399963)*f**.5 + Z*(1-f)**.5)
-    distance = .41 if car else 3.6
+    distance = .41 if car else 5.2
     for obj,start in parts:
         mesh = obj.data
         attr = mesh.color_attributes[0]
@@ -212,12 +220,16 @@ def ambient_occlusion(objects,car):
             origin = vertices[start+v.index]+n*(.004 if car else .035)
             orient = Z.rotation_difference(n)
             occlusion = 0
+            bounce = np.zeros(3,np.float32)
             for ray in samples:
-                hit = tree.ray_cast(origin,orient @ ray,distance)[3]
+                _,_,index,hit = tree.ray_cast(origin,orient @ ray,distance)
                 if hit is not None:
-                    occlusion += 1-hit/distance
-            shade = min(.67,occlusion*.84/count)
+                    weight = 1-hit/distance
+                    occlusion += weight
+                    bounce += albedo[faces[index][0]]*weight
+            shade = min(.76,occlusion*.96/count)
             colors[v.index,:3] *= (1-shade,1-shade*.94,1-shade*.8)
+            colors[v.index,:3] *= 1+bounce*(.88/count)
         attr.data.foreach_set('color',colors.ravel())
 
 
@@ -421,14 +433,33 @@ def island():
     tile = Mesh('sunset_palace','tiles')
     falls = Mesh('twin_falls','water')
     road = Mesh('terrace_viaduct')
+    foliage = Mesh('tropical_leaves')
     def leaf(base,d,span,width,color):
         side = Z.cross(d).normalized()
-        top = base+d*span
-        middle = base.lerp(top,.54)+Z*span*.17
-        spine = middle+Z*width*.31
-        garden.add([base,middle+side*width,top,middle-side*width,spine],
-                   [(0,1,4),(1,2,4),(2,3,4),(3,0,4)],
-                   ['225b39',color,'b3de49',color,'8ccc44'])
+        normal = d.cross(side).normalized()
+        twist = .48*sin(base.x*3.8+base.y*2.4+d.z)
+        # Roll the margins away from the raised midrib. Vines use a shorter profile.
+        steps = 7 if span>.65 else 4
+        pts,faces,colors = [],[],[]
+        for j in range(steps+1):
+            f = j/steps
+            blade = max(.018,sin(pi*f)**.77)*(1.15-.34*f)
+            curl = Z*(.24*span*sin(pi*f)-.13*span*f*f)
+            center = base+d*(span*f)+curl+side*(twist*width*f*f)
+            cross = side*cos(twist*f)+normal*sin(twist*f)
+            edge = center-normal*(.34*width*blade)-d*(.085*blade)
+            pts.extend([edge-cross*(width*blade),center,edge+cross*(width*blade)])
+            colors.extend(['1b6035' if j<2 else color,'a6d743' if j else '4d8326',color])
+            if j:
+                a = (j-1)*3
+                faces.extend([(a,a+3,a+4,a+1),(a+1,a+4,a+5,a+2)])
+        foliage.add(pts,faces,colors)
+        if span>.82:
+            for j in range(1,steps):
+                a = pts[j*3+1]
+                b = pts[(j+1)*3+1]
+                w = side*.009*(1-j/(steps+1))
+                foliage.quad(a-w+normal*.003,b+normal*.003,b+w+normal*.003,a+w+normal*.003,'d3e568')
 
     def vine(root,rad,length):
         path = [root+rad*(.07+.24*sin(pi*j/7))+Z*(-j*length/7)+Z.cross(rad)*(.17*sin(1.3*j)) for j in range(8)]
@@ -439,13 +470,13 @@ def island():
 
     def cliff(x,y,h,rx,ry,base=-.5,far=False):
         p = V((x,y,base))
-        n = 16 if far else 40
+        n = 16 if far else 58
         height = h-base
         local = Random(321+int(37*x+11*y+h))
         edges = []
         for i in range(n):
             a = tau*i/n
-            r = .986+.046*sin(5*a+rx)+.036*sin(8*a+ry)+local.uniform(-.035,.035)
+            r = .978+.057*sin(5*a+rx)+.029*sin(8*a+ry)+.019*sin(15*a)+local.uniform(-.018,.018)
             edges.append(V((rx*cos(a),ry*sin(a),0))*r)
         # Share each broken seam between the two beds above and below it.
         rings,colors = [],[]
@@ -456,27 +487,34 @@ def island():
             row = []
             for i,e in enumerate(edges):
                 a = i*tau/n
-                offset = .057*sin(3*a+f*3+x)+.022*sin(9*a+f*6)
-                relief = (.043*sin(i*2.06+f*5)+.027*cos(a*5+f*9))*min(1,height/6)
+                offset = .054*sin(3*a+f*3+x)+.028*sin(8*a+f*5)+.011*cos(14*a+x)
+                relief = (.032*sin(a*14+f*5)+.035*cos(a*5+f*9)+.016*sin(a*20-f*17))*min(1,height/6)
                 row.append(p+e*(r+relief)+Z*height*(f+offset*min(1,(1-f)*8,f*10)))
             rings.append(row)
             colors.extend([c]*n)
         stone.loft(rings,colors)
         for i,e in enumerate(edges):
             normal = e.normalized()
-            if not far and height>5 and i%3!=1:
-                radius = local.uniform(.9,2.38)*min(1,rx/10)
-                bottom = height*local.uniform(.012,.61)
-                rise = min(height*.93-bottom,local.uniform(2.2,6.9))
-                center = p+e*.954+Z*bottom
+            if not far and height>5 and i%3==0:
+                radius = local.uniform(1.1,2.7)*min(1,rx/10)
+                bottom = height*local.uniform(-.02,.61)
+                rise = min(height*.91-bottom,local.uniform(2.8,7.2))
+                center = p+e*.936+Z*bottom
+                tangent = Z.cross(normal)
+                dip = local.uniform(-.29,.29)
+                skew = local.uniform(-.45,.45)
                 rows = []
-                for v,w in [(0,.58),(.23,1),(.76,.88),(1,.42)]:
-                    tilt = radial(i+.2)*v*radius*.37
-                    inset = -normal*radius*.65 if v==0 else V()
-                    rows.append([center+tilt+inset+Z*(v*rise+local.uniform(-.23,.23))+
-                                 radial(j*tau/6+i)*radius*w*local.uniform(.79,1.2) for j in range(6)])
+                for v,w,depth in [(0,.57,-.84),(.26,1,-.18),(.54,.97,0),(.6,.9,-.14),(.67,1,.02),(.9,.87,-.04),(1,.63,-.65)]:
+                    row = []
+                    for j in range(10):
+                        a = j*tau/10
+                        u = power(sin(a),.78)*w*radius*1.35
+                        reach = power(cos(a),.76)*w*radius*local.uniform(.75,1.02)
+                        row.append(center+tangent*(u+skew*v*radius)+normal*(reach+depth*radius)
+                                   +Z*(v*rise+dip*u+local.uniform(-.065,.065)))
+                    rows.append(row)
                 stone.loft(rows,local.choice(['978791','ac968d','998594','7b7789','b9a7a2']))
-            if i%2==0 or (not far and height>6):
+            if i%2==0 or (not far and height>6 and i%3==1):
                 size = min(rx,ry)*local.uniform(.068,.143)
                 root = rings[-3][i]
                 garden.oval(root,(size,size*.82,min(.86,size*.61)),local.choice(['78af23','68a52b','9dc738']),7,4)
@@ -486,7 +524,7 @@ def island():
                         garden.oval(patch,(.65,.64,local.uniform(.43,.84)),local.choice(['509132','88c429','3a8733']),6,3)
                     if i%3!=0:
                         vine(root+normal*(size*.73),normal,local.uniform(1.24,4.6))
-                    for j in range(5):
+                    for j in range(3):
                         side = Z.cross(normal)*(j-2)*.27
                         leaf(root+side+Z*.27,normal+side+Z*local.uniform(.35,1.12),.81,.164,'95cb2c')
                 if i%4==0 and height>5:
@@ -544,10 +582,10 @@ def island():
     # A rising scenic ribbon and stone arches on the far island.
     for i in range(3):
         h = 1+i*10
-        radius = 32-i*6
+        terrace_radius = 32-i*6
         def edge(k,delta,z=0):
             a = k*tau/96
-            r = radius+delta-6*k/96
+            r = terrace_radius+delta-6*k/96
             return V((113+r*cos(a),-73+r*.876*sin(a),h+10*k/96+z))
         for j in range(96):
             for a,b,z,c in [(-1.78,1.78,0,'747490'),(-1.94,-1.67,.048,cream),(1.68,1.94,.048,cream)]:
@@ -566,8 +604,13 @@ def island():
                     road.quad(span[k],span[k+1],deck[k+1],deck[k],'d6b7a2')
                 road.quad(edge(j-.4,1.86,-3.75),span[0],deck[0],edge(j-.4,1.86,-.54),'cbaea0')
                 road.tube(span,.19,'ffe6c9',6)
-                for k in range(4):
-                    garden.oval(edge(j+k,1.9,-.33),(.87,.87,.49),rng.choice(['83be38','60a133','76b325']),7,4)
+                for k in range(6):
+                    u = j+k*.66
+                    root = edge(u,1.8,-.39+.12*sin(u))
+                    radius = .84+.22*sin(u*2.4)
+                    garden.oval(root,(radius,radius,.33+.14*sin(1.7*u)),rng.choice(['779f38','509039','78ac25']),7,4)
+                    if k%3==0:
+                        leaf(root,radial(tau*u/96)+Z*.82,.59,.22,'82bd32')
                 if j%12==0:
                     vine(edge(j,1.88,-.27),radial(j*tau/96),rng.uniform(1.4,3.7))
                 road.tube([edge(j,1.66),edge(j,1.66,.99)],.088,amber,5)
@@ -584,25 +627,50 @@ def island():
     mill((109,-87,15),.72,.08)
     tower((115,-90,6),.72)
     for y in (-55,-62):
-        width = 24
+        width = 36
         rows = []
         for i in range(width+1):
-            p = V((72.07+rng.uniform(-.09,.09),y+i*.19,0))
-            profile = [(9,20.12),(2.27,20.16),(1.47,20.05),(.84,19.74),(.45,19.3),
-                       (.17,18.51),(0,17.4),(-.92,9.8),(-1.73,4),(-2.7,0)]
-            rows.append([p+V((dx,(i-12)*max(0,15-h)**2*.00031,h)) for dx,h in profile])
-            if i%2==0:
+            p = V((72.08+.048*sin(i*.68)+.032*sin(i*1.74),y+i*4.56/width,0))
+            profile = [(9,20.12),(2.27,20.16),(1.79,20.12),(1.41,20.02),(.94,19.82),(.51,19.38)]
+            for k in range(19):
+                f = k/18
+                profile.append((.32-3.14*f,19.09-5.27*f-13.82*f*f))
+            rows.append([p+V((dx,(i/width-.5)*max(0,16-h)**2*.008,h)) for dx,h in profile])
+            if i%3==0:
                 falls.oval(p-X*2.62+Z*.43,(1.87,.91,rng.uniform(.66,1.64)),'eeffff',8,5)
-        for a,b in zip(rows,rows[1:]):
-            col = rng.choice(['42d6f8','79e5ff','72edff','37c4ec'])
-            for j in range(len(a)-1):
-                falls.quad(a[j],a[j+1],b[j+1],b[j],cream if j==2 else col)
+        stride = len(profile)
+        quads = []
+        for i in range(width):
+            for j in range(stride-1):
+                a = i*stride+j
+                quads.append((a,a+1,a+stride+1,a+stride))
+        falls.add([pt for row in rows for pt in row],quads,'44d6f3')
     cliff(13,-59,2.68,4.3,4)
     tower((13,-59,2.65),1.02)
     cliff(30,-56.35,3.04,3.19,3.09)
     mill((30,-56.35,3),1.06,-.44)
     track = json.loads((HERE.parent/'track.json').read_text())
     samples = track['points']
+    # Arch the fronds over the verge while leaving the driving corridor clear.
+    for station,offset,size in [(6,8.45,1.09),(20,8.38,.88),(34,8.49,1.04),(47,8.6,.71)]:
+        point = samples[round(station/track['spacing'])]
+        bottom = V((point['x']+offset*point['nx'],-point['z']-offset*point['nz'],point['y']-.65))
+        crown = bottom+V((-.72,-.45,6.24))*size
+        for j in range(9):
+            def trunk(t):
+                return bottom.lerp(crown,t)+X*(.42*sin(t*pi))
+            garden.tube([trunk(j/9),trunk((j+1)/9)],[.27*size,.215*size],'915534' if j%2 else 'b56937',8)
+        for j in range(11):
+            d = radial(j*2.4+station)
+            across = Z.cross(d)
+            def frond(t):
+                return crown+size*(d*(3.24*t)+Z*((2.9+j%3)*t-4.34*t*t))
+            foliage.tube([frond(k/8) for k in range(9)],.04,'77a324',5)
+            for k in range(1,10):
+                t = k/10
+                for sign in (-1,1):
+                    leaf(frond(t),across*sign*.93+d*.62-Z*(.42+.59*t),
+                         size*(.32+.54*sin(t*pi)),.184,'47a039' if k%2 else '62ad32')
     for k in range(68):
         station = -11+k*.802+rng.uniform(-.22,.22)
         point = samples[round(station/track['spacing']) % len(samples)]
@@ -648,11 +716,13 @@ def island():
     blades = [o for o in objects if o.name.startswith('petals_')]
     for blade in blades[1:]:
         blade.data = blades[0].data
-    for part in [tile,stone,garden,falls,road]:
-        objects.append(part.build(smooth=part!=stone))
+    assert min(pt.x for pt in road.points)<84 and max(pt.y for pt in road.points)>-49
+    for part in [tile,stone,garden,foliage,falls,road]:
+        objects.append(part.build())
     save('windmill_p1',objects)
 
 
 if __name__ == '__main__':
-    roadster()
+    if '--island-only' not in sys.argv:
+        roadster()
     island()

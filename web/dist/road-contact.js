@@ -1,0 +1,131 @@
+import * as T from 'three';
+
+// Bucket only the exported drivable strip. Rails, scenery and bridges never act as suspension surfaces.
+export function roadSampler(mesh){
+  const {position}=mesh.geometry.attributes;
+  const indices=mesh.geometry.index.array;
+  const cells=new Map();
+  const cell=x=>Math.floor(x/2);
+  const key=(x,z)=>x*1024+z;
+  const at=i=>new T.Vector3().fromBufferAttribute(position,indices[i]);
+  for(let i=0;i<indices.length;i+=3){
+    const a=at(i), b=at(i+1), c=at(i+2);
+    const e=b.clone().sub(a), f=c.clone().sub(a);
+    const det=e.x*f.z-e.z*f.x;
+    if(Math.abs(det)<1e-9)continue;
+    const tri={a,e,f,det};
+    for(let x=cell(Math.min(a.x,b.x,c.x));x<=cell(Math.max(a.x,b.x,c.x));x++){
+      for(let z=cell(Math.min(a.z,b.z,c.z));z<=cell(Math.max(a.z,b.z,c.z));z++){
+        const id=key(x,z);
+        if(!cells.has(id))cells.set(id,[]);
+        cells.get(id).push(tri);
+      }
+    }
+  }
+  return (x,z,fallback)=>{
+    let top=-Infinity;
+    for(const {a,e,f,det} of cells.get(key(cell(x),cell(z)))||[]){
+      const u=((x-a.x)*f.z-(z-a.z)*f.x)/det;
+      const v=((z-a.z)*e.x-(x-a.x)*e.z)/det;
+      if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)top=Math.max(top,a.y+e.y*u+f.y*v);
+    }
+    return Number.isFinite(top)?top:fallback;
+  };
+}
+
+const foot=new T.Vector3();
+const forward=new T.Vector3();
+const right=new T.Vector3();
+const up=new T.Vector3();
+const basis=new T.Matrix4();
+
+export function groundRoadster(vehicle,point,heading,sample){
+  const {group,wheels}=vehicle;
+  const dx=Math.sin(heading),dz=Math.cos(heading);
+  const height=(x,z)=>sample(point.x+x*dz+z*dx,point.z-x*dx+z*dz,point.y+.126+point.grade*z);
+  const frontLeft=height(.876,1.008),frontRight=height(-.876,1.008);
+  const rearLeft=height(.876,-1.008),rearRight=height(-.876,-1.008);
+  const pitch=(frontLeft+frontRight-rearLeft-rearRight)/(4*1.008);
+  const bank=(frontLeft+rearLeft-frontRight-rearRight)/(4*.876);
+  forward.set(dx,pitch,dz).normalize();
+  right.set(dz,bank,-dx).normalize();
+  up.crossVectors(forward,right).normalize();
+  right.crossVectors(up,forward);
+  group.quaternion.setFromRotationMatrix(basis.makeBasis(right,up,forward));
+  group.position.set(point.x,(frontLeft+frontRight+rearLeft+rearRight)/4,point.z);
+  for(const wheel of wheels){
+    // Translate only along the suspension axis. Keep the radius independent of travel.
+    foot.copy(wheel.position);
+    foot.y=0;
+    foot.applyQuaternion(group.quaternion).add(group.position);
+    const surface=sample(foot.x,foot.z,foot.y);
+    wheel.position.y=wheel.userData.radius+(surface-foot.y)/up.y;
+  }
+}
+
+const roadShade=`
+  uniform sampler2D carMask;
+  uniform mat4 sunMatrix;
+  uniform mat4 carInverse;
+  uniform float carVisibility;
+  float roadShadow(vec3 point){
+    vec3 p=(carInverse*vec4(point,1.)).xyz;
+    if(abs(p.x)>4.||abs(p.z)>4.||abs(p.y)>1.||carVisibility==0.)return 1.;
+    vec2 uv=(sunMatrix*vec4(point,1.)).xy*.5+.5;
+    float shade=0.;
+    for(int i=0;i<12;i++){
+      float angle=float(i)*2.39996;
+      vec2 d=vec2(cos(angle),sin(angle))*sqrt(float(i))*.005;
+      shade+=textureLod(carMask,uv+d,0.).r;
+    }
+    vec2 center=p.xz/vec2(1.06,1.72);
+    float ao=.62*exp(-1.52*dot(center,center));
+    vec2 tyreOffset=(abs(p.xz)-vec2(.876,1.008))/vec2(.22,.32);
+    float contact=.91*exp(-dot(tyreOffset,tyreOffset));
+    return mix(1.,(1.-contact)*(1.-ao)*(1.-.48*shade/12.),carVisibility);
+  }`;
+
+// The island shadow is static. A separate low-resolution silhouette follows the moving driver.
+export function roadsterShadow(sun){
+  const target=new T.WebGLRenderTarget(192,192,{depthBuffer:false,format:T.RedFormat});
+  const camera=new T.OrthographicCamera(-4,4,4,-4,.1,24);
+  const scene=new T.Scene();
+  scene.background=new T.Color(0);
+  const white=new T.MeshBasicMaterial({side:T.DoubleSide});
+  const parts=[];
+  const uniforms={
+    carMask:{value:target.texture},sunMatrix:{value:new T.Matrix4()},
+    carInverse:{value:new T.Matrix4()},carVisibility:{value:0}
+  };
+  return {
+    install(shader){
+      Object.assign(shader.uniforms,uniforms);
+      shader.fragmentShader=roadShade+shader.fragmentShader.replace('#include <opaque_fragment>',
+        'outgoingLight*=roadShadow(point);\n#include <opaque_fragment>');
+    },
+    update(renderer,vehicle){
+      const {group,model}=vehicle;
+      uniforms.carVisibility.value=vehicle.opacity;
+      if(!group.visible)return;
+      if(!parts.length){
+        model.traverse(node=>{
+          if(!node.isMesh)return;
+          const mask=new T.Mesh(node.geometry,white);
+          mask.matrixAutoUpdate=false;
+          scene.add(mask);
+          parts.push({node,mask});
+        });
+      }
+      group.updateMatrixWorld(true);
+      for(const {node,mask} of parts)mask.matrix.copy(node.matrixWorld);
+      camera.position.copy(sun.position).normalize().multiplyScalar(10).add(group.position);
+      camera.lookAt(group.position);
+      camera.updateMatrixWorld();
+      uniforms.carInverse.value.copy(group.matrixWorld).invert();
+      uniforms.sunMatrix.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      renderer.setRenderTarget(target);
+      renderer.render(scene,camera);
+      renderer.setRenderTarget(null);
+    }
+  };
+}
