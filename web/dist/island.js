@@ -3,7 +3,6 @@ import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
 import { TRACK, clamp } from './race.js';
 
 const models = ['huobao_p1','Mika_Trike','Shanshan_Buggy','Gulu_UFO','Shidun_Pickup','Paopao_Waterwing'];
-const up = new T.Vector3(0,1,0);
 
 function skyDome(){
   return new T.Mesh(new T.SphereGeometry(350,32,18),new T.ShaderMaterial({
@@ -55,24 +54,81 @@ function reflections(){
   return map;
 }
 
+const terrainNoise = `
+  float hash21(vec2 p){
+    vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+    q+=dot(q,q.yzx+33.33);
+    return fract((q.x+q.y)*q.z);
+  }
+  float noise2(vec2 point){
+    vec2 i=floor(point),f=fract(point);
+    f=f*f*(3.-2.*f);
+    return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),
+               mix(hash21(i+vec2(0,1)),hash21(i+1.),f.x),f.y);
+  }
+  float stoneVeins(vec2 p){
+    vec2 cell=floor(p), f=fract(p);
+    float closest=5.,next=5.;
+    for(int j=-1;j<=1;j++){
+      for(int i=-1;i<=1;i++){
+        vec2 k=vec2(i,j);
+        vec2 d=k-f+.17+.66*vec2(hash21(cell+k),hash21(cell+k+8.4));
+        float v=dot(d,d);
+        next=min(next,max(closest,v));
+        closest=min(closest,v);
+      }
+    }
+    return next-closest;
+  }
+`;
+
+const cliffTexture=`
+  if(diffuseColor.g<diffuseColor.r*1.18 && diffuseColor.b<diffuseColor.r*2.1){
+    vec2 uv=vec2(point.x*.79+point.z*.84,point.y);
+    float warp=noise2(uv*.53)+.34*noise2(uv*1.7)+.095*noise2(uv*6.);
+    vec2 warped=uv+vec2(.53,.47)*warp;
+    float beds=warped.y*.58+.048*warped.x+.26*noise2(uv*.18);
+    float layers=fract(beds);
+    float fissure=stoneVeins(warped*vec2(.31,.21));
+    float crack=(1.-smoothstep(.008,.047,fissure))*(1.-smoothstep(.48,.73,warp));
+    float strata=smoothstep(0.,.034,layers)*(1.-smoothstep(.91,1.,layers));
+    float grain=noise2(uv*3.5)*.13+noise2(uv*14.)*.067;
+    vec3 rock=mix(vec3(.57,.57,.77),vec3(1.13,.94,.81),noise2(warped*.6));
+    diffuseColor.rgb*=rock*(.75+grain+.18*strata-.43*crack+.09*noise2(vec2(floor(beds),2.)));
+    float moss=smoothstep(.83,1.03,warp)*smoothstep(.53,.94,noise2(point.xz*.46));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.139,.257,.035),moss*.7);
+  }`;
+
 const surfaceShaders={
   Ocean_and_foam:`
     if(point.y < -.12){
-      vec2 p=point.xz;
-      float wave=sin(2.8*p.x+sin(p.y*1.4+clock)+clock)*sin(1.6*p.y-p.x*.4-clock);
-      float foam=smoothstep(.67,.98,wave);
-      diffuseColor.rgb=mix(vec3(.012,.25,.69),vec3(.019,.67,.77),.5+.5*sin(p.x*.074+p.y*.052));
-      diffuseColor.rgb+=vec3(.26)*foam;
+      vec2 uv=point.xz;
+      float a=noise2(uv*vec2(.62,1.65)+vec2(clock*.42,0.));
+      float b=noise2(uv*vec2(2.1,.47)-vec2(0.,clock*.48));
+      vec3 N=normalize(vec3((a-.5)*.18,1.,(b-.5)*.2));
+      vec3 V=normalize(cameraPosition-point);
+      vec3 reflected=reflect(-V,N);
+      vec3 reflection=textureCube(lagoon,reflected).rgb;
+      float fresnel=.11+.64*pow(1.-max(dot(N,V),0.),3.);
+      vec3 blue=mix(vec3(.009,.23,.62),vec3(.008,.74,.65),noise2(uv*.043));
+      float crest=smoothstep(.65,.84,a*.55+b*.45);
+      float sparkle=pow(max(0.,dot(reflected,normalize(vec3(-.53,.36,.66)))),110.);
+      diffuseColor.rgb=mix(blue,reflection,fresnel)+vec3(.48,.77,.86)*crest+vec3(1.,.87,.59)*sparkle;
     }`,
   twin_falls:`
-    float mist=sin(point.y*.86 + clock*6.4 + 4.*sin(point.z*3.));
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,1.,1.),.33*smoothstep(.4,1.,mist));
-    diffuseColor.rgb+=.24*(1.-smoothstep(1.,5.,point.y));`,
-  coral_limestone:`
-    float ledge=sin(point.y*1.57+sin(point.x*.51+point.z*1.12))*0.035;
-    if(diffuseColor.g < diffuseColor.r*1.16){
-      diffuseColor.rgb*=vec3(.82,.90,1.0)*(.87+ledge+.13*sin(point.x*2.83+point.z*.84));
-    }`,
+    float shift=.068*sin(point.y*.91+point.z*2.+clock*3.8);
+    float flow=noise2(vec2((point.z+shift)*8.6,point.y*.56+clock*5.8));
+    float jets=noise2(vec2(point.z*3.,point.y*.19+clock*2.9));
+    float foam=smoothstep(.4,.93,flow*.6+jets*.4);
+    diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.51,.74,.97),vec3(.86,1.,1.),foam);
+    diffuseColor.rgb+=.26*(1.-smoothstep(1.,7.3,point.y));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.99,1.),smoothstep(18.1,20.45,point.y)*flow);`,
+  coral_limestone:cliffTexture,
+  Clifftop_Coastal_Road_Support:cliffTexture,
+  Multi_Level_Landmark_Islands:cliffTexture,
+  hibiscus_gardens:`
+    diffuseColor.rgb*=.86+.27*noise2(point.xz*6.+point.y);
+  `,
   Road_Surface_and_Markings:`
     if(diffuseColor.b<.24 && diffuseColor.r<.2){
       vec2 grain=floor(point.xz*46.);
@@ -82,7 +138,7 @@ const surfaceShaders={
     if(diffuseColor.b>.65 && diffuseColor.r<.48) diffuseColor.rgb*=2.;`
 };
 
-function mapMaterial(node,time){
+function mapMaterial(node,time,lagoon){
   const mat=node.material.clone();
   // The original strip exporter contains both windings, including the painted kerbs.
   mat.side=T.DoubleSide;
@@ -98,9 +154,12 @@ function mapMaterial(node,time){
     }
     if(!code)return;
     shader.uniforms.clock=time;
+    const ocean=node.name==='Ocean_and_foam';
+    if(ocean)shader.uniforms.lagoon={value:lagoon};
+    const uniforms=ocean?'uniform samplerCube lagoon;\n':'';
     shader.vertexShader='varying vec3 point;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\npoint=position;');
-    shader.fragmentShader='varying vec3 point; uniform float clock;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader=uniforms+terrainNoise+'varying vec3 point; uniform float clock;\n'+shader.fragmentShader.replace(
       '#include <color_fragment>','#include <color_fragment>\n'+code);
   };
   node.material=mat;
@@ -148,6 +207,64 @@ function radialTexture(){
   return new T.CanvasTexture(image);
 }
 
+function dragonFinish(part){
+  const tyre=part.name.startsWith('wheel_');
+  const skin=part.name==='huobao_head'||part.name==='huobao';
+  const paint=part.name==='scarlet_body';
+  const metal=part.name==='polished_trim';
+  if(!tyre&&!skin&&!paint&&!metal)return;
+  const mat=part.material=part.material.clone();
+  if(metal){
+    mat.envMapIntensity=1.86;
+    mat.roughness=.19;
+  }
+  if(paint)mat.envMapIntensity=.48;
+  const pigment=tyre?`
+    if(max(diffuseColor.b,max(diffuseColor.r,diffuseColor.g))<.08){
+      float radius=length(local.yz);
+      float a=atan(local.y,local.z);
+      float x=abs(local.x);
+      float groove=abs(fract(a*5.73+x*3.5)-.5);
+      float tread=(1.-smoothstep(.045,.145,groove))*smoothstep(.014,.03,x)
+                  +1.-smoothstep(.003,.008,abs(x-.068));
+      float wear=1.-smoothstep(.111,.166,x);
+      diffuseColor.rgb=mix(vec3(.012,.009,.019),vec3(.065,.054,.065),wear);
+      diffuseColor.rgb*=1.-.78*min(1.,tread)*wear;
+      diffuseColor.rgb+=vec3(.021)*smoothstep(.161,.17,x)*pow(abs(sin(radius*126.)),9.);
+    }`:skin?`
+    if(diffuseColor.r>.16 && diffuseColor.g<.085 && diffuseColor.b<.10){
+      vec2 p=vec2(atan(local.x,local.z)*5.73,local.y*17.+.16*sin(local.x*9.));
+      p.x+=.5*mod(floor(p.y),2.);
+      vec2 cell=fract(p)-.5;
+      float lobe=cell.y+.92*cell.x*cell.x;
+      float highlight=smoothstep(.08,.31,lobe)*(1.-smoothstep(.29,.42,lobe));
+      float edge=smoothstep(.37,.5,lobe);
+      diffuseColor.rgb*=1.+.21*highlight-.245*edge-.083*abs(cell.x);
+      diffuseColor.g+=highlight*.009;
+    }`:paint?`
+    float fleck=hash21(floor(local.xy*341.+local.z*255.));
+    diffuseColor.rgb*=.88+.12*fleck;
+    diffuseColor.rgb+=vec3(.02,.008,.004)*smoothstep(.951,1.,fleck);
+  `:'';
+  mat.customProgramCacheKey=()=>part.name;
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 local;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>','#include <begin_vertex>\n local=position;');
+    shader.fragmentShader=terrainNoise+'varying vec3 local;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>','#include <color_fragment>\n'+pigment);
+    if(paint||metal){
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec3 env=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+        float edge=pow(1.-max(dot(normalize(vViewPosition),normal),0.),3.);
+        float ribbon=exp(-pow(abs(env.y-.33-.13*env.x)*15.,2.));
+        float softbox=exp(-pow(abs(env.y-.76)*6.,2.));
+        ${metal?'outgoingLight*=.44+.53*smoothstep(-.08,.13,env.y);':'outgoingLight*=vec3(1.,.74,.77);'}
+        outgoingLight+=vec3(.81,.88,1.)*(.12*edge+.12*softbox+${metal?'.74':'.16'}*ribbon);
+        #include <opaque_fragment>`);
+    }
+  };
+}
+
 function makeCar(scene,model,soft){
   const wheels=[], wings=[];
   model.traverse(part=>{
@@ -155,6 +272,7 @@ function makeCar(scene,model,soft){
     part.receiveShadow=true;
     part.material.side=T.DoubleSide;
     part.material.envMapIntensity=part.material.metalness>.5?1.55:.47;
+    dragonFinish(part);
     if(part.name.startsWith('wheel_')){
       part.rotation.reorder('YXZ');
       wheels.push(part);
@@ -210,7 +328,7 @@ function makeCar(scene,model,soft){
     group.add(puff);
     return puff;
   });
-  return {group,model,head,wheels,wings,jets,smoke,shadow};
+  return {group,model,head,eyes:model.getObjectByName('iris'),wheels,wings,jets,smoke,shadow};
 }
 
 // Proximity fade keeps a pursuing car from filling the chase camera.
@@ -236,9 +354,15 @@ function pose(vehicle,c,time,home){
   model.rotation.y=turn*(c.drift ? .28 : .074);
   model.rotation.z=-turn*.037;
   if(head){
-    head.rotation.y=home ? .32+.14*Math.sin(time) : -.36+turn*.48-.95*Math.pow(Math.max(0,Math.cos(time*1.25)),4);
-    head.rotation.z=-turn*.13;
-    for(const wing of wings)wing.rotation.z=Math.sign(wing.position.x)*(.065*Math.sin(time*5)+.09*turn);
+    const glance=Math.pow(Math.max(0,Math.cos(time*1.25)),4);
+    head.rotation.y=home ? .32+.14*Math.sin(time) : -.40+turn*.48-.98*glance-(c.drift ? .32 : 0);
+    head.rotation.z=-turn*.13+.029*Math.sin(time*3);
+    head.rotation.x=.037*Math.sin(time*2.1);
+    vehicle.eyes.scale.y=1-.89*Math.pow(Math.max(0,Math.sin(time*1.84)),172);
+    for(const wing of wings){
+      wing.rotation.z=Math.sign(wing.position.x)*(.093*Math.sin(time*5)+.09*turn);
+      wing.rotation.y=Math.sign(wing.position.x)*(.39+.14*Math.cos(time*5)+(c.boost>0 ? .27 : 0));
+    }
     for(const wheel of wheels){
       const right=wheel.name.endsWith('_r');
       wheel.rotation.set((right?-1:1)*c.s/wheel.position.y,
@@ -259,6 +383,31 @@ function pose(vehicle,c,time,home){
   });
 }
 
+function waterfallSpray(scene,soft){
+  const mist=new T.Group();
+  scene.add(mist);
+  for(const z of [52.8,59.8]){
+    for(let i=0;i<17;i++){
+      const spray=new T.Sprite(new T.SpriteMaterial({
+        map:soft,transparent:true,color:0xddfaff,depthWrite:false
+      }));
+      mist.add(spray);
+      spray.userData.center=z;
+    }
+  }
+  return t=>{
+    mist.children.forEach((spray,i)=>{
+      const phase=(t*(.23+.035*(i%5))+i*.618)%1;
+      const rising=i%4===0;
+      const w=rising?2.2+phase*2.8:3.4+phase*6.3;
+      spray.position.set(69.4-phase*3.4,rising?17.6-phase*6.8:phase*8.4,
+        spray.userData.center+Math.sin(i*2.6+t*.54)*(2.48+phase));
+      spray.scale.set(w,w*.88,1);
+      spray.material.opacity=(rising ? .19 : .46)*Math.sin(phase*Math.PI);
+    });
+  };
+}
+
 export async function createIslandRenderer(canvas){
   const loader=new GLTFLoader();
   const [island,...racers]=await Promise.all(['windmill_p1',...models].map(
@@ -266,7 +415,7 @@ export async function createIslandRenderer(canvas){
   ));
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=T.PCFSoftShadowMap;
+  renderer.shadowMap.type=T.PCFShadowMap;
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=true;
   const scene=new T.Scene();
@@ -279,6 +428,7 @@ export async function createIslandRenderer(canvas){
   sun.position.set(-66,128,52);
   sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.radius=2.25;
   Object.assign(sun.shadow.camera,{left:-108,right:108,top:108,bottom:-108,near:2,far:320});
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.062;
@@ -286,16 +436,26 @@ export async function createIslandRenderer(canvas){
   scene.add(sun,new T.HemisphereLight(0xd4e6ff,0xffc8cd,1.23));
   const time={value:0};
   const rotors=[];
+  const lagoon=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   for(const node of [...island.children]){
     if(!node.isMesh)continue;
-    mapMaterial(node,time);
+    mapMaterial(node,time,lagoon.texture);
     node.receiveShadow=true;
     const moving=node.name.startsWith('petals_');
     if(moving)rotors.push(node);
     node.castShadow=!moving && !['Ocean_and_foam','Road_Surface_and_Markings','twin_falls'].includes(node.name);
     if(node.geometry.index.count>48000)splitScenery(scene,node);
   }
+  // Sample the actual shoreline and sky once, excluding the reflective surface itself.
+  const ocean=island.getObjectByName('Ocean_and_foam');
+  ocean.visible=false;
+  const probe=new T.CubeCamera(.3,410,lagoon);
+  probe.position.set(61,1.55,74);
+  sky.position.copy(probe.position);
+  probe.update(renderer,scene);
+  ocean.visible=true;
   const soft=radialTexture();
+  const updateMist=waterfallSpray(scene,soft);
   const cars=racers.map(racer=>makeCar(scene,racer,soft));
   const preview={s:9,lat:0,steer:0,boost:0};
   const focus=new T.Vector3();
@@ -303,11 +463,12 @@ export async function createIslandRenderer(canvas){
   return {
     render(race,selected,home,t,dt){
       const width=canvas.clientWidth,height=canvas.clientHeight;
-      const scale=Math.min(devicePixelRatio||1,1.65,Math.sqrt(920000/(width*height)));
+      const scale=Math.min(devicePixelRatio||1,2,Math.sqrt(2100000/(width*height)));
       if(canvas.width!==Math.floor(width*scale)||canvas.height!==Math.floor(height*scale)){
         renderer.setSize(width*scale,height*scale,false);
       }
       time.value=t;
+      updateMist(t);
       for(const rotor of rotors)rotor.rotateX(dt*.74);
       const driver=home?preview:race.player;
       const p=TRACK.at(driver.s,driver.lat);

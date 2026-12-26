@@ -11,6 +11,7 @@ import struct
 import sys
 import numpy as np
 from mathutils import Vector as V, Matrix
+from mathutils.bvhtree import BVHTree
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / 'web/dist/assets'
@@ -47,12 +48,13 @@ def material(name):
     colors = mat.node_tree.nodes.new('ShaderNodeVertexColor')
     colors.layer_name = 'paint'
     mat.node_tree.links.new(colors.outputs['Color'],shader.inputs['Base Color'])
-    rough,metal = {'chrome':(.21,.8),'lacquer':(.23,.25),'skin':(.54,0),
+    rough,metal = {'chrome':(.16,.91),'lacquer':(.235,.34),'skin':(.51,0),
                    'tiles':(.31,.12),'water':(.24,0)}.get(name,(.78,0))
     shader.inputs['Roughness'].default_value = rough
     shader.inputs['Metallic'].default_value = metal
     if name=='lacquer':
-        shader.inputs['Coat Weight'].default_value = .5
+        shader.inputs['Coat Weight'].default_value = .9
+        shader.inputs['Coat Roughness'].default_value = .14
     if name=='lights':
         mat.node_tree.links.new(colors.outputs['Color'],shader.inputs['Emission Color'])
         shader.inputs['Emission Strength'].default_value = .61
@@ -174,7 +176,53 @@ def pack_colors(path):
     path.write_bytes(header+meta+struct.pack('<I4s',len(output),b'BIN\0')+output)
 
 
+def ambient_occlusion(objects,car):
+    """Bake short-range, cosine-weighted occlusion into the existing color layer."""
+    bpy.context.view_layer.update()
+    vertices,faces = [],[]
+    parts = []
+    for obj in objects:
+        if obj.name.startswith(('petals_', 'Ocean_', 'twin_falls')):
+            continue
+        data = obj.data
+        start = len(vertices)
+        vertices.extend(obj.matrix_world @ v.co for v in data.vertices)
+        faces.extend(tuple(i+start for i in f.vertices) for f in data.polygons)
+        if data.color_attributes and not obj.name.startswith(('Road_Surface','twin_lamps')):
+            parts.append((obj,start))
+    tree = BVHTree.FromPolygons(vertices,faces)
+    count = 18 if car else 10
+    samples = []
+    for i in range(count):
+        f = (i+.5)/count
+        samples.append(radial(i*2.399963)*f**.5 + Z*(1-f)**.5)
+    distance = .41 if car else 3.6
+    for obj,start in parts:
+        mesh = obj.data
+        attr = mesh.color_attributes[0]
+        if attr.domain!='POINT':
+            continue
+        rotation = obj.matrix_world.to_quaternion()
+        colors = np.empty((len(attr.data),4),np.float32)
+        attr.data.foreach_get('color',colors.ravel())
+        for v in mesh.vertices:
+            n = rotation @ v.normal
+            if n.length < .5:
+                continue
+            origin = vertices[start+v.index]+n*(.004 if car else .035)
+            orient = Z.rotation_difference(n)
+            occlusion = 0
+            for ray in samples:
+                hit = tree.ray_cast(origin,orient @ ray,distance)[3]
+                if hit is not None:
+                    occlusion += 1-hit/distance
+            shade = min(.67,occlusion*.84/count)
+            colors[v.index,:3] *= (1-shade,1-shade*.94,1-shade*.8)
+        attr.data.foreach_set('color',colors.ravel())
+
+
 def save(name,objects):
+    ambient_occlusion(objects,name=='huobao_p1')
     bpy.ops.object.select_all(action='DESELECT')
     for obj in objects:
         obj.select_set(True)
@@ -182,10 +230,11 @@ def save(name,objects):
     bpy.ops.wm.save_as_mainfile(filepath=str(HERE/(name+'.blend')),compress=True)
     if name=='huobao_p1':
         for obj in objects:
-            if obj.name.startswith('wing_'):
+            if obj.name.startswith(('wing_','wheel_','iris')):
                 continue
             mod = obj.modifiers.new('web_lod','DECIMATE')
-            mod.ratio = .44 if obj.name in ('scarlet_body','huobao_head') else .255
+            mod.ratio = {'scarlet_body':.39,'huobao_head':.38,'huobao':.27,
+                         'polished_trim':.24,'leather':.20}.get(obj.name,.22)
             bpy.context.view_layer.objects.active = obj
             bpy.ops.object.modifier_apply(modifier=mod.name)
         for end in ('front','back'):
@@ -207,9 +256,19 @@ def roadster():
     light = Mesh('twin_lamps','lights')
     paint.oval((0,.04,.56),(.71,1.49,.394),red,32,16,.54)
     paint.oval((0,-.88,.86),(.59,.65,.27),ruby,24,10,.66)
-    paint.oval((0,1,.79),(.62,.53,.285),red,24,12,.72)
+    paint.oval((0,1,.79),(.62,.53,.285),'e30e21',28,14,.76)
     cabin.oval((0,.04,.954),(.552,.633,.104),dark,32,8,.64)
-    cabin.oval((0,.43,1.01),(.398,.122,.271),'593034',20,10,.66)
+    cabin.oval((0,.43,.977),(.398,.122,.222),'3c2132',20,10,.66)
+    cabin.tube([(-.37,.47,1.09),(-.317,.522,1.178),(-.207,.545,1.204),(0,.554,1.211),
+                (.207,.545,1.204),(.317,.522,1.178),(.37,.47,1.09)],.027,'632c28',8)
+    for i in range(-3,4):
+        cabin.oval((i*.093,.503,1.045),(.059,.061,.14),'793737',10,6,.6)
+    for s in (-1,1):
+        cabin.oval((s*.35,.251,1.046),(.081,.25,.113),'482139',12,8,.66)
+        chrome.tube([(s*.19,-.39,1.14),(0,-.41,1.085)],.019,silver,6)
+    for i in range(-1,2):
+        chrome.oval((i*.16,-.518,1.09),(.072,.036,.066),silver,10,6)
+        cabin.oval((i*.16,-.493,1.09),(.058,.027,.052),dark,10,6)
     rim = [(.555*power(cos(i*tau/48),.7),.042+.64*power(sin(i*tau/48),.71),1.004+.044*sin(i*tau/48)**2) for i in range(48)]
     chrome.tube(rim,.026,silver,8,True)
     chrome.oval((0,1.527,.416),(.939,.095,.099),silver,28,10,.58)
@@ -219,7 +278,9 @@ def roadster():
         cabin.oval((0,side*1.55,.718),(.262,.049,.225),dark,24,12,.63)
         for i in range(-2,3):
             chrome.oval((0,side*1.603,.71+i*.071),(.253-.01*i*i,.016,.014),silver,12,4,.6)
-        paint.oval((side*.677,.975,.651),(.282,.639,.402),red,24,14,.83)
+        paint.oval((side*.679,.969,.651),(.311,.646,.415),'ee1027',28,16,.81)
+        paint.tube([(side*.465,1.444,.861),(side*.462,1.33,.933),
+                    (side*.46,1.19,.973),(side*.46,.94,.985),(side*.462,.69,.962)],.01,wine,6)
         paint.oval((side*.677,-.99,.633),(.267,.566,.36),red,24,12,.75)
         chrome.tube([(side*.77,-.67,.30),(side*.79,.68,.30)],.054,silver)
         for y in [-1,1]:
@@ -246,18 +307,27 @@ def roadster():
             front = y<0
             wheel = Mesh('wheel_'+('front' if front else 'back')+('_l' if side>0 else '_r'),'skin')
             radius = .355 if front else .401
-            for x,r,col in [(0,radius,rubber),(.168,radius*.713,silver),(.179,radius*.581,wine),(.196,.116,red),(.206,.072,amber)]:
-                wheel.oval((side*x,0,0),(.177 if x==0 else .025,r,r),col,24,16,.83 if x==0 else 1)
+            # Revolve the tyre cross section about the axle, with a recessed alloy rim.
+            wheel.transform = Matrix.Rotation(side*pi/2,4,'Y')
+            profile = [(-.17,.74),(-.17,.89),(-.122,.99),(-.089,1),(.091,1),
+                       (.13,.983),(.171,.91),(.177,.75),(.159,.67)]
+            wheel.spin(V(),[(x,r*radius) for x,r in profile],rubber,24)
+            wheel.spin(V(),[(.158,.7*radius),(.187,.688*radius),(.19,.6*radius)],silver,20)
+            wheel.spin(V(),[(.189,.59*radius),(.191,.58*radius)],dark,20)
+            wheel.spin(V(),[(.19,.102),(.222,.094),(.225,.053)],red,14)
+            wheel.spin(V(),[(.223,.053),(.232,.046)],amber,10)
+            wheel.transform = Matrix.Identity(4)
             for a in range(8):
                 d = V((0,sin(a*pi/4),cos(a*pi/4)))
-                wheel.tube([side*.192*X+d*.08,side*.192*X+d*.21],.017,silver,6)
+                wheel.tube([side*.205*X+d*.08,side*.201*X+d*(radius*.606)],.017,silver,5)
             objects.append(wheel.build((side*.876,y*1.008,radius)))
     dragon = Mesh('huobao','skin')
-    dragon.oval((0,.094,1.232),(.315,.262,.406),red,20,12)
+    dragon.oval((0,.062,1.279),(.314,.264,.443),red,20,12)
+    dragon.oval((0,.033,1.5),(.245,.237,.291),'ed3023',18,10)
     dragon.oval((0,-.095,1.264),(.213,.114,.289),'ffa44b')
     for s in (-1,1):
-        dragon.tube([(s*.19,.06,1.361),(s*.327,.004,1.28),(s*.31,-.163,1.224),(s*.185,-.326,1.29)],
-                    [.105,.107,.082,.074],red,10)
+        dragon.tube([(s*.19,.06,1.409),(s*.347,.004,1.326),(s*.31,-.163,1.224),(s*.185,-.326,1.29)],
+                    [.114,.119,.091,.074],red,10)
         dragon.oval((s*.19,-.318,1.305),(.091,.086,.105),red)
         for j in range(3):
             dragon.oval((s*(.154+j*.034),-.36,1.365),(.029,.044,.04),ruby,8,5)
@@ -265,31 +335,53 @@ def roadster():
             dragon.oval((s*.145,.31,1.14+j*.082),(.059,.023,.059),ruby,8,5)
         # Three scalloped membranes, each framed by a swept spar.
         wing = Mesh('wing_'+('l' if s>0 else 'r'),'skin')
-        knuckle = V((s*.276,.098,.238))
-        edge = [V((s*x,y,z)) for x,y,z in [(.033,.08,-.084),(.212,.15,-.121),(.422,.192,-.083),(.696,.177,.036)]]
+        knuckle = V((s*.288,.103,.241))
+        edge = [V((s*x,y,z)) for x,y,z in [(.041,.08,-.089),(.237,.158,-.155),(.486,.236,-.107),(.776,.172,.024)]]
         for j in range(3):
             a,b = edge[j:j+2]
-            mid = a.lerp(b,.5)+Z*.077
-            wing.quad(knuckle,a,mid,b,[orange,amber,'ffce52',amber])
-            wing.tube([knuckle,a],[.025,.007],ruby)
-        wing.tube([V(),knuckle,knuckle.lerp(edge[-1],.51)+Z*.036,edge[-1]],[.056,.044,.029,.006],red)
-        objects.append(wing.build((s*.153,.26,1.33)))
+            for u in range(5):
+                def sail(f,t):
+                    bulge = sin(f*pi)
+                    hem = a.lerp(b,f)+Z*.062*bulge
+                    return knuckle.lerp(hem,t)+Y*(.061*bulge*sin(t*pi))
+                for v in range(3):
+                    lo,hi = v/3,(v+1)/3
+                    hue = ['da3419','ff7d1f','ffb932','ffda67']
+                    wing.quad(sail(u/5,lo),sail(u/5,hi),sail((u+1)/5,hi),sail((u+1)/5,lo),
+                              [hue[v],hue[v+1],hue[v+1],hue[v]])
+            wing.tube([knuckle,knuckle.lerp(a,.47)+Y*.014,a],[.028,.022,.004],ruby,6)
+        wing.tube([V(),knuckle*.74,knuckle,knuckle.lerp(edge[-1],.36)+Z*.043,
+                   knuckle.lerp(edge[-1],.7)+Z*.042,edge[-1]],[.054,.046,.042,.036,.023,.004],red)
+        wing.tube([knuckle,knuckle+Z*.073-X*s*.014],[.029,.002],cream,6)
+        objects.append(wing.build((s*.157,.23,1.382)))
     objects.append(dragon.build())
     head = Mesh('huobao_head','skin')
     head.oval((0,0,.02),(.343,.345,.355),red,24,16)
     head.oval((0,-.209,-.115),(.301,.272,.169),'ffab52',20,12)
-    head.oval((0,-.349,-.096),(.269,.218,.09),wine,20,10)
-    head.oval((0,-.363,-.005),(.267,.236,.124),'ff4933',20,12)
+    head.oval((0,-.349,-.096),(.275,.219,.103),'531429',20,10)
+    head.oval((0,-.439,-.153),(.191,.118,.042),'ff6279',14,8)
+    head.oval((0,-.363,.014),(.267,.236,.115),'ff4933',20,12)
+    eyes = Mesh('iris','skin')
     for s in (-1,1):
         head.oval((s*.135,-.527,.066),(.037,.038,.019),wine)
         head.tube([(s*.174,-.49,-.063),(s*.168,-.482,-.151)],[.039,.003],cream)
-        head.oval((s*.195,-.257,.114),(.106,.081,.129),white,16,10)
-        head.oval((s*.204,-.319,.113),(.072,.045,.098),dark)
-        head.oval((s*.21,-.361,.137),(.021,.012,.029),white,8,6)
-        head.tube([(s*.085,-.327,.199),(s*.193,-.28,.26),(s*.292,-.174,.252)],[.021,.048,.008],wine)
-        head.tube([(s*.242,.056,.218),(s*.297,.142,.29),(s*.362,.221,.35),(s*.405,.251,.475)],
-                  [.099,.083,.057,.004],amber,14)
-        head.tube([(s*.35,.207,.337),(s*.392,.242,.404),(s*.405,.251,.479)],[.06,.035,.003],cream,12)
+        head.tube([(s*.114,-.526,-.065),(s*.112,-.52,-.118)],[.022,.002],cream,8)
+        eyes.oval((s*.208,-.247,0),(.11,.091,.132),white,12,8)
+        eyes.oval((s*.237,-.303,-.005),(.075,.057,.096),'703321',10,6)
+        eyes.oval((s*.245,-.319,.001),(.064,.053,.083),'210e23',10,6)
+        eyes.oval((s*.273,-.357,.036),(.023,.02,.026),white,7,4)
+        head.tube([(s*.09,-.332,.212),(s*.183,-.294,.265),(s*.247,-.239,.274),
+                   (s*.308,-.162,.232)],[.019,.042,.037,.004],wine)
+        # Bent swept-back horn with raised growth rings.
+        horn = [V((s*x,y,z)) for x,y,z in [(.206,.04,.224),(.282,.152,.25),
+                (.35,.245,.285),(.4,.341,.344),(.418,.397,.432),(.397,.413,.558)]]
+        radii = [.103,.099,.086,.066,.043,.003]
+        head.tube(horn,radii,'ffb13e',12)
+        for k in [1,2,3]:
+            d = (horn[k+1]-horn[k-1]).normalized()
+            head.tube([horn[k]-d*.012,horn[k],horn[k]+d*.008],
+                      [radii[k]+.004,radii[k]+.008,radii[k]],'e99135',10)
+        head.tube([horn[-2],horn[-2].lerp(horn[-1],.52)+X*s*.004,horn[-1]],[.045,.023,.002],cream,10)
         head.tube([(s*.251,.04,.02),(s*.359,.165,.06),(s*.459,.264,.147)],[.087,.071,.002],ruby)
         for i in range(3):
             head.oval((s*(.106+i*.059),.306-i*.032,.069-i*.047),(.051,.028,.061),'dc2330',8,6)
@@ -297,7 +389,8 @@ def roadster():
         a = i*.52
         head.tube([(0,.24*sin(a),.24*cos(a)),(0,.364*sin(a)+.023,.352*cos(a)),
                    (0,.485*sin(a)+.132,.416*cos(a))],[.11,.083,.004],ruby,10)
-    objects.append(head.build((0,.061,1.69)))
+    face = head.build((0,.035,1.784))
+    objects.extend([face,eyes.build((0,0,.121),face)])
     save('huobao_p1',objects)
 
 
@@ -328,35 +421,78 @@ def island():
     tile = Mesh('sunset_palace','tiles')
     falls = Mesh('twin_falls','water')
     road = Mesh('terrace_viaduct')
+    def leaf(base,d,span,width,color):
+        side = Z.cross(d).normalized()
+        top = base+d*span
+        middle = base.lerp(top,.54)+Z*span*.17
+        spine = middle+Z*width*.31
+        garden.add([base,middle+side*width,top,middle-side*width,spine],
+                   [(0,1,4),(1,2,4),(2,3,4),(3,0,4)],
+                   ['225b39',color,'b3de49',color,'8ccc44'])
+
+    def vine(root,rad,length):
+        path = [root+rad*(.07+.24*sin(pi*j/7))+Z*(-j*length/7)+Z.cross(rad)*(.17*sin(1.3*j)) for j in range(8)]
+        garden.tube(path,[.065,.062,.055,.046,.036,.03,.022,.009],'436530',4)
+        for j,point in enumerate(path):
+            side = Z.cross(rad)*(-1 if j%2 else 1)
+            leaf(point,(side*.76+rad*.3-Z*.7),.58-j*.041,.19-j*.013,'69b32a')
+
     def cliff(x,y,h,rx,ry,base=-.5,far=False):
         p = V((x,y,base))
-        n = 14 if far else 36
-        edges = [V((rx*cos(tau*i/n),ry*sin(tau*i/n),0))*rng.uniform(.926,1.047) for i in range(n)]
+        n = 16 if far else 40
         height = h-base
+        local = Random(321+int(37*x+11*y+h))
+        edges = []
+        for i in range(n):
+            a = tau*i/n
+            r = .986+.046*sin(5*a+rx)+.036*sin(8*a+ry)+local.uniform(-.035,.035)
+            edges.append(V((rx*cos(a),ry*sin(a),0))*r)
+        # Share each broken seam between the two beds above and below it.
         rings,colors = [],[]
-        for k,r,col in [(0,1.06,'656084'),(.19,1,'817599'),(.6,.96,'9a8792'),(.81,1,'bf9d98'),
-                        (.88,.998,'7d7454'),(.94,1.024,'74aa32'),(1,.966,'a6d735'),(1,.8,'bade4c')]:
-            rings.append([p+Z*height*k+e*r for e in edges])
-            colors.extend([col]*n)
+        for f,r,c in [(0,1.1,'565774'),(.17,1.02,'756981'),(.24,.964,'63607a'),
+                      (.255,1.009,'b8a3a1'),(.52,.963,'9087a0'),(.547,.93,'6c617a'),
+                      (.572,1,'b39a92'),(.81,.99,'a4888b'),(.925,1.01,'83715d'),
+                      (.964,1.017,'46873a'),(.994,.976,'91ca27'),(1,.78,'bce24a')]:
+            row = []
+            for i,e in enumerate(edges):
+                a = i*tau/n
+                offset = .057*sin(3*a+f*3+x)+.022*sin(9*a+f*6)
+                relief = (.043*sin(i*2.06+f*5)+.027*cos(a*5+f*9))*min(1,height/6)
+                row.append(p+e*(r+relief)+Z*height*(f+offset*min(1,(1-f)*8,f*10)))
+            rings.append(row)
+            colors.extend([c]*n)
         stone.loft(rings,colors)
         for i,e in enumerate(edges):
-            if far and i%2:
-                continue
-            size = min(rx,ry)*rng.uniform(.084,.179)
-            tip = height*rng.uniform(.72,.978)
-            point = p+e*.947
-            stone.spin(point,[(0,size*1.26),(tip*.28,size),(tip*.72,size*.91),(tip,size*.55)],
-                       rng.choice(['95849a','8f8498','be9fa1','82768c','ad9398']),6)
-            if i%2==0:
-                garden.oval(point+Z*height*.948,(size,size*.92,min(.99,size*.58)),'82be25',8,4)
-                garden.tube([point+Z*height*.965,point+e*.108+Z*height*.87,point+e*.13+Z*height*rng.uniform(.68,.82)],
-                            [size*.47,size*.36,.17],'71ab29',6)
-                for j in range(0 if far else 2):
-                    patch = point+Z*height*.97+radial(i+j*1.8)*size*.67
-                    garden.oval(patch,(size*.74,size*.68,.62),['75af22','368533'][j],6,3)
-                    garden.oval(patch+Z*.55,(.32,.32,.32),rose if i%4 else amber,5,2)
+            normal = e.normalized()
+            if not far and height>5 and i%3!=1:
+                radius = local.uniform(.9,2.38)*min(1,rx/10)
+                bottom = height*local.uniform(.012,.61)
+                rise = min(height*.93-bottom,local.uniform(2.2,6.9))
+                center = p+e*.954+Z*bottom
+                rows = []
+                for v,w in [(0,.58),(.23,1),(.76,.88),(1,.42)]:
+                    tilt = radial(i+.2)*v*radius*.37
+                    inset = -normal*radius*.65 if v==0 else V()
+                    rows.append([center+tilt+inset+Z*(v*rise+local.uniform(-.23,.23))+
+                                 radial(j*tau/6+i)*radius*w*local.uniform(.79,1.2) for j in range(6)])
+                stone.loft(rows,local.choice(['978791','ac968d','998594','7b7789','b9a7a2']))
+            if i%2==0 or (not far and height>6):
+                size = min(rx,ry)*local.uniform(.068,.143)
+                root = rings[-3][i]
+                garden.oval(root,(size,size*.82,min(.86,size*.61)),local.choice(['78af23','68a52b','9dc738']),7,4)
+                if not far and height>5:
+                    for _ in range(3):
+                        patch = root+radial(local.random()*tau)*size*.81
+                        garden.oval(patch,(.65,.64,local.uniform(.43,.84)),local.choice(['509132','88c429','3a8733']),6,3)
+                    if i%3!=0:
+                        vine(root+normal*(size*.73),normal,local.uniform(1.24,4.6))
+                    for j in range(5):
+                        side = Z.cross(normal)*(j-2)*.27
+                        leaf(root+side+Z*.27,normal+side+Z*local.uniform(.35,1.12),.81,.164,'95cb2c')
+                if i%4==0 and height>5:
+                    garden.oval(root+Z*.64,(.31,.37,.29),rose if i%8 else amber,6,3)
             if base<0 and i%3==0:
-                falls.oval(point+e*.144+Z*.51,(size*1.34,size,.14),'bffffb',8,4)
+                falls.oval(p+e*1.096+Z*.5,(1.5,1.1,.12),'bffffb',8,4)
     def tower(p,s,roof=rose):
         tile.transform = Matrix.Translation(p) @ Matrix.Scale(s,4)
         tile.spin(V(),[(0,3.2),(.49,3.2),(.69,2.86),(6.9,2.51),(7.49,2.69)],'ffae81')
@@ -418,7 +554,22 @@ def island():
                 road.quad(edge(j,a,z),edge(j,b,z),edge(j+1,b,z),edge(j+1,a,z),c)
             road.quad(edge(j,1.91),edge(j,1.91,-.68),edge(j+1,1.91,-.68),edge(j+1,1.91),peach)
             if j%4==0:
-                road.tube([edge(j,.64,-9.6),edge(j,.64,-1.99),edge(j,.64,-.3)],[.87,.78,1.78],'ffe1b0',7)
+                # Continuous arched stone spandrels tie the scenic road into the cliff.
+                road.tube([edge(j,.94,-10),edge(j,.94,-3.45),edge(j,.94,-2.8)],[1.25,.93,1.01],'c29e96',8)
+                span,deck = [],[]
+                for k in range(11):
+                    t = k*pi/10
+                    u = j+2-1.62*cos(t)
+                    span.append(edge(u,1.86,-3.73+2.54*sin(t)))
+                    deck.append(edge(u,1.86,-.54))
+                for k in range(10):
+                    road.quad(span[k],span[k+1],deck[k+1],deck[k],'d6b7a2')
+                road.quad(edge(j-.4,1.86,-3.75),span[0],deck[0],edge(j-.4,1.86,-.54),'cbaea0')
+                road.tube(span,.19,'ffe6c9',6)
+                for k in range(4):
+                    garden.oval(edge(j+k,1.9,-.33),(.87,.87,.49),rng.choice(['83be38','60a133','76b325']),7,4)
+                if j%12==0:
+                    vine(edge(j,1.88,-.27),radial(j*tau/96),rng.uniform(1.4,3.7))
                 road.tube([edge(j,1.66),edge(j,1.66,.99)],.088,amber,5)
                 road.tube([edge(j,1.66,.92),edge(j+4,1.66,.92)],.095,cream,5)
     for i in range(4):
@@ -433,38 +584,61 @@ def island():
     mill((109,-87,15),.72,.08)
     tower((115,-90,6),.72)
     for y in (-55,-62):
-        for i in range(12):
-            p = V((72.12+rng.uniform(-.24,.24),y+i*.38,0))
-            points = [p+V((dx,0,h)) for dx,h in [(9,20.12),(2,20.09),(.71,19.3),(0,17.4),(-.9,9.8),(-2.7,0)]]
-            col = rng.choice(['4edffa','83f1ff','a6f8ff','3acafa'])
-            for a,b in zip(points,points[1:]):
-                falls.quad(a,b,b+Y*.406,a+Y*.406,col)
-            falls.oval(p-X*2.62+Z*.43,(1.87,.91,rng.uniform(.66,1.64)),'eeffff',8,5)
+        width = 24
+        rows = []
+        for i in range(width+1):
+            p = V((72.07+rng.uniform(-.09,.09),y+i*.19,0))
+            profile = [(9,20.12),(2.27,20.16),(1.47,20.05),(.84,19.74),(.45,19.3),
+                       (.17,18.51),(0,17.4),(-.92,9.8),(-1.73,4),(-2.7,0)]
+            rows.append([p+V((dx,(i-12)*max(0,15-h)**2*.00031,h)) for dx,h in profile])
+            if i%2==0:
+                falls.oval(p-X*2.62+Z*.43,(1.87,.91,rng.uniform(.66,1.64)),'eeffff',8,5)
+        for a,b in zip(rows,rows[1:]):
+            col = rng.choice(['42d6f8','79e5ff','72edff','37c4ec'])
+            for j in range(len(a)-1):
+                falls.quad(a[j],a[j+1],b[j+1],b[j],cream if j==2 else col)
     cliff(13,-59,2.68,4.3,4)
     tower((13,-59,2.65),1.02)
     cliff(30,-56.35,3.04,3.19,3.09)
     mill((30,-56.35,3),1.06,-.44)
     track = json.loads((HERE.parent/'track.json').read_text())
     samples = track['points']
-    for k in range(55):
-        point = samples[round((-9+k*.899)/track['spacing']) % len(samples)]
-        offset = 7.44+rng.uniform(-.37,.37)
-        p = V((point['x']+offset*point['nx'],-point['z']-offset*point['nz'],point['y']+.03))
-        garden.oval(p,(1,.72,.82),rng.choice(['4f9f37','73b72a','398f3c']),8,5)
-        for j in range(4):
-            d = radial(rng.uniform(0,tau))
-            side = Z.cross(d)
-            tip = p+d*.98+Z*rng.uniform(.83,1.67)
-            mid = p.lerp(tip,.6)
-            garden.quad(p,mid+side*.28,tip,mid-side*.28,'aada2b' if j%2 else '389424')
-        if k%3==0:
+    for k in range(68):
+        station = -11+k*.802+rng.uniform(-.22,.22)
+        point = samples[round(station/track['spacing']) % len(samples)]
+        offset = 7.38+rng.uniform(-.24,.42)
+        p = V((point['x']+offset*point['nx'],-point['z']-offset*point['nz'],point['y']-.02))
+        size = rng.uniform(.46,1.04)
+        garden.oval(p,(size,.77,size),rng.choice(['538e26','589829','327538']),7,4)
+        for j in range(10):
+            d = radial(rng.uniform(0,tau))+Z*rng.uniform(.42,1.9)
+            leaf(p+Z*.23,d,rng.uniform(.58,1.12),rng.uniform(.146,.34),rng.choice(['a9ce28','27833a','72c041']))
+        if rng.random()<.23:
             continue
-        center = p+Z*rng.uniform(.79,1.73)-Y*.29
-        color = rng.choice(['ff5835','ff5aa2','ffad21','fc64c1'])
+        # Overlapping cupped petals with a warm throat and a projecting stamen.
+        center = p+Z*rng.uniform(1.02,2.04)-Y*.342
+        axis = V((-.64+rng.uniform(-.3,.3),-.64,rng.uniform(.1,.73))).normalized()
+        u = Z.cross(axis).normalized()
+        v = axis.cross(u)
+        color,tip = rng.choice([('ff3a14','ff9b46'),('eb2982','ff93cb'),('f89115','ffdb43'),('b721ae','fa84ef')])
+        radius = rng.uniform(.28,.59)
         for i in range(5):
-            d = radial(tau*i/5)
-            garden.oval(center+V((d.x,.23*d.y,d.y))*.29,(.234,.131,.237),color,8,5)
-        garden.oval(center-Y*.145,(.153,.144,.15),amber,8,5)
+            a = i*tau/5+k
+            d = u*cos(a)+v*sin(a)
+            across = axis.cross(d)
+            rows = []
+            for t,w in [(.03,.065),(.36,.31),(.75,.45),(.955,.29),(1,.03)]:
+                rows.append([center+radius*(d*t+across*w*j+axis*(.35*sin(t*2.3)+.16*j*j*t+.08*j))
+                             for j in (-1,-.35,.35,1)])
+            for j in range(4):
+                for m in range(3):
+                    c = [ruby,color,color,tip,tip]
+                    garden.quad(rows[j][m],rows[j+1][m],rows[j+1][m+1],rows[j][m+1],[c[j],c[j+1],c[j+1],c[j]])
+        garden.tube([center,center+axis*.29,center+axis*.38+Z*.11],[.045,.028,.018],amber,6)
+        garden.oval(center+axis*.38+Z*.115,(.061,.061,.069),cream,7,4)
+    for j in range(19):
+        a = tau*j/19
+        vine(V((13,-59,5.04))+radial(a)*2.88,radial(a),rng.uniform(.58,1.77))
     # Break up the open-water horizon on the climb and the descent.
     for x,y,h in [(22,121,31),(-42,145,40),(-101,36,22),(-124,-33,32),(-69,-107,19)]:
         cliff(x,y,h*.59,20,16,far=True)
