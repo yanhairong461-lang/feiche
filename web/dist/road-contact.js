@@ -22,12 +22,17 @@ export function roadSampler(mesh){
       }
     }
   }
-  return (x,z,fallback)=>{
+  // A bridge and the covered road may occupy the same XZ cell. Restrict
+  // candidates to the expected deck before resolving paint and kerb heights.
+  return (x,z,fallback,deck=fallback)=>{
     let top=-Infinity;
     for(const {a,e,f,det} of cells.get(key(cell(x),cell(z)))||[]){
       const u=((x-a.x)*f.z-(z-a.z)*f.x)/det;
       const v=((z-a.z)*e.x-(x-a.x)*e.z)/det;
-      if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)top=Math.max(top,a.y+e.y*u+f.y*v);
+      if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001){
+        const y=a.y+e.y*u+f.y*v;
+        if(!Number.isFinite(deck)||Math.abs(y-deck)<1.25)top=Math.max(top,y);
+      }
     }
     return Number.isFinite(top)?top:fallback;
   };

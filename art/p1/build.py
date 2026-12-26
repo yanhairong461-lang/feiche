@@ -17,9 +17,10 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / 'web/dist/assets'
 OUT.mkdir(parents=True, exist_ok=True)
 if __name__ == '__main__' and '--replace' not in sys.argv:
-    for model in ('huobao_p1','windmill_p1'):
-        if (HERE/(model+'.blend')).exists() or (OUT/(model+'.glb')).exists():
-            raise FileExistsError('Archive any hand edits first. Pass -- --replace to rebuild P1 variants.')
+    output_dir=HERE.parent/'mountain' if '--mountain' in sys.argv else HERE
+    for model in (('windmill_mountain',) if '--mountain' in sys.argv else ('huobao_p1','windmill_p1')):
+        if (output_dir/(model+'.blend')).exists() or (OUT/(model+'.glb')).exists():
+            raise FileExistsError('Archive any hand edits first. Pass -- --replace to rebuild generated assets.')
 Z = V((0,0,1))
 X = V((1,0,0))
 Y = V((0,1,0))
@@ -406,8 +407,12 @@ def roadster():
     save('huobao_p1',objects)
 
 
-def island():
-    bpy.ops.wm.open_mainfile(filepath=str(HERE.parent/'deluxe_island.blend'),load_ui=False)
+def island(mountain=False):
+    if mountain:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.context.preferences.filepaths.save_version=0
+    else:
+        bpy.ops.wm.open_mainfile(filepath=str(HERE.parent/'deluxe_island.blend'),load_ui=False)
     scene = bpy.context.scene
     objects = []
     for obj in list(scene.objects):
@@ -439,7 +444,7 @@ def island():
         normal = d.cross(side).normalized()
         twist = .48*sin(base.x*3.8+base.y*2.4+d.z)
         # Roll the margins away from the raised midrib. Vines use a shorter profile.
-        steps = 7 if span>.65 else 4
+        steps = 3 if mountain and span<=.82 else (7 if span>.65 else 4)
         pts,faces,colors = [],[],[]
         for j in range(steps+1):
             f = j/steps
@@ -579,8 +584,14 @@ def island():
         blade.scale = (s,)*3
         blade.rotation_euler.z = angle
         objects.append(blade)
-    # A rising scenic ribbon and stone arches on the far island.
-    for i in range(3):
+    track=json.loads(((HERE.parent/'track.json') if mountain else (HERE/'track_original.json')).read_text())
+    if mountain:
+        sys.dont_write_bytecode=True
+        sys.path.insert(0,str(HERE.parent/'mountain'))
+        import course
+        course.build(track,Mesh,objects,road,falls,garden,cliff,mill,tower)
+    # Legacy scenic ribbon only for the archived P1 build.
+    for i in range(0 if mountain else 3):
         h = 1+i*10
         terrace_radius = 32-i*6
         def edge(k,delta,z=0):
@@ -615,18 +626,19 @@ def island():
                     vine(edge(j,1.88,-.27),radial(j*tau/96),rng.uniform(1.4,3.7))
                 road.tube([edge(j,1.66),edge(j,1.66,.99)],.088,amber,5)
                 road.tube([edge(j,1.66,.92),edge(j+4,1.66,.92)],.095,cream,5)
-    for i in range(4):
-        cliff(113,-73,6+9*i,26-i*5.8,22-i*5, -1 if i==0 else 9*i-4)
-    tower((113,-73,33),.97)
-    for i in range(5):
-        d = radial(tau*i/5)
-        tower(V((113,-73,33))+d*5,.53,'6693ef' if i%2 else rose)
-    cliff(84,-56,20,10,13)
-    cliff(94,-54,26,8,10,17)
-    mill((85,-54,20),.81,.08)
-    mill((109,-87,15),.72,.08)
-    tower((115,-90,6),.72)
-    for y in (-55,-62):
+    if not mountain:
+        for i in range(4):
+            cliff(113,-73,6+9*i,26-i*5.8,22-i*5, -1 if i==0 else 9*i-4)
+        tower((113,-73,33),.97)
+        for i in range(5):
+            d = radial(tau*i/5)
+            tower(V((113,-73,33))+d*5,.53,'6693ef' if i%2 else rose)
+        cliff(84,-56,20,10,13)
+        cliff(94,-54,26,8,10,17)
+        mill((85,-54,20),.81,.08)
+        mill((109,-87,15),.72,.08)
+        tower((115,-90,6),.72)
+    for y in ((-47.8,-69.4) if mountain else (-55,-62)):
         width = 36
         rows = []
         for i in range(width+1):
@@ -647,15 +659,21 @@ def island():
         falls.add([pt for row in rows for pt in row],quads,'44d6f3')
     cliff(13,-59,2.68,4.3,4)
     tower((13,-59,2.65),1.02)
-    cliff(30,-56.35,3.04,3.19,3.09)
-    mill((30,-56.35,3),1.06,-.44)
-    track = json.loads((HERE.parent/'track.json').read_text())
+    verge=53.8 if mountain else 56.35
+    cliff(30,-verge,3.04,3.19,3.09)
+    mill((30,-verge,3),1.06,-.44)
     samples = track['points']
     # Arch the fronds over the verge while leaving the driving corridor clear.
-    for station,offset,size in [(6,8.45,1.09),(20,8.38,.88),(34,8.49,1.04),(47,8.6,.71)]:
+    palms=[(6,7.17,1.09),(20,7.18,.88),(34,7.17,1.04),(47,7.13,.71)] if mountain else [(6,8.45,1.09),(20,8.38,.88),(34,8.49,1.04),(47,8.6,.71)]
+    if mountain:
+        palms.extend((s,(-1 if i%2 else 1)*7.15,.74+.065*(i%4)) for i,s in enumerate(
+            [131,158,180,203,223,449,457,492,517,551,575,661,704,726,755,792,812,829]))
+    for station,offset,size in palms:
         point = samples[round(station/track['spacing'])]
         bottom = V((point['x']+offset*point['nx'],-point['z']-offset*point['nz'],point['y']-.65))
         crown = bottom+V((-.72,-.45,6.24))*size
+        if mountain:
+            crown.z=max(crown.z,bottom.z+7.55)
         for j in range(9):
             def trunk(t):
                 return bottom.lerp(crown,t)+X*(.42*sin(t*pi))
@@ -666,7 +684,7 @@ def island():
             def frond(t):
                 return crown+size*(d*(3.24*t)+Z*((2.9+j%3)*t-4.34*t*t))
             foliage.tube([frond(k/8) for k in range(9)],.04,'77a324',5)
-            for k in range(1,10):
+            for k in range(1,10,2 if mountain and station>50 else 1):
                 t = k/10
                 for sign in (-1,1):
                     leaf(frond(t),across*sign*.93+d*.62-Z*(.42+.59*t),
@@ -674,7 +692,7 @@ def island():
     for k in range(68):
         station = -11+k*.802+rng.uniform(-.22,.22)
         point = samples[round(station/track['spacing']) % len(samples)]
-        offset = 7.38+rng.uniform(-.24,.42)
+        offset = 7.18+rng.uniform(-.14,.25) if mountain else 7.38+rng.uniform(-.24,.42)
         p = V((point['x']+offset*point['nx'],-point['z']-offset*point['nz'],point['y']-.02))
         size = rng.uniform(.46,1.04)
         garden.oval(p,(size,.77,size),rng.choice(['538e26','589829','327538']),7,4)
@@ -719,10 +737,22 @@ def island():
     assert min(pt.x for pt in road.points)<84 and max(pt.y for pt in road.points)>-49
     for part in [tile,stone,garden,foliage,falls,road]:
         objects.append(part.build())
-    save('windmill_p1',objects)
+    if mountain:
+        if '--draft' not in sys.argv:
+            ambient_occlusion([o for o in objects if not o.name.startswith(('Timber_','Clifftop_','Road_'))],False)
+        name='windmill_mountain'
+        bpy.ops.object.select_all(action='SELECT')
+        bpy.context.view_layer.objects.active=objects[0]
+        bpy.ops.wm.save_as_mainfile(filepath=str(HERE.parent/'mountain'/(name+'.blend')),compress=True)
+        bpy.ops.export_scene.gltf(filepath=str(OUT/(name+'.glb')),use_selection=True,export_yup=True,
+                                   export_texcoords=False,export_animations=False)
+        pack_colors(OUT/(name+'.glb'))
+        print('EXPORTED',name,len(objects),flush=True)
+    else:
+        save('windmill_p1',objects)
 
 
 if __name__ == '__main__':
-    if '--island-only' not in sys.argv:
+    if '--island-only' not in sys.argv and '--mountain' not in sys.argv:
         roadster()
-    island()
+    island('--mountain' in sys.argv)

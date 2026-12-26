@@ -16,7 +16,7 @@ function message(p,m){
  if(m.type==='create'){if(rooms.size>=100)return notice(p,'房间过多，请稍后重试。');const r={code:code(),host:null,peers:new Set(),sim:null};rooms.set(r.code,r);join(p,r,m.racer);}
  else if(m.type==='join'){const r=rooms.get(String(m.code||'').toUpperCase());if(!r)return notice(p,'没有找到该房间。');join(p,r,m.racer);}
  else if(m.type==='leave'){leave(p);}
- else if(m.type==='start'){const r=p.room;if(!r||r.host!==p||r.sim)return;if(r.peers.size<2)return notice(p,'至少需要两名真实玩家加入。');let ids=[...r.peers].map(q=>q.racer);r.sim=new RaceSimulation(p.racer,TRACK,ids);for(const q of r.peers)q.cmd={};broadcast(r,{type:'start'});}
+ else if(m.type==='start'){const r=p.room;if(!r||r.host!==p||r.sim)return;if(r.peers.size<2)return notice(p,'至少需要两名真实玩家加入。');let ids=[...r.peers].map(q=>q.racer);r.sim=new RaceSimulation(p.racer,TRACK,ids);for(const q of r.peers)q.cmd={};broadcast(r,{type:'start',course:TRACK.id});}
  else if(m.type==='input'&&p.room?.sim){const t=Date.now();if(t-p.lastInput<12)return;p.lastInput=t;p.cmd={steer:clamp(Number(m.steer)||0,-1,1),drift:m.drift===true,boost:m.boost===true};}
 }
 function frame(p){while(p.inbox.length>=2){const b=p.inbox,op=b[0]&15;if(!(b[0]&128)||!(b[1]&128)){p.socket.destroy();return;}let n=b[1]&127,head=2;if(n===126){if(b.length<4)return;n=b.readUInt16BE(2);head=4;}else if(n===127){p.socket.destroy();return;}if(n>4096){p.socket.destroy();return;}if(b.length<head+4+n)return;const mask=b.subarray(head,head+4),body=Buffer.from(b.subarray(head+4,head+4+n));p.inbox=b.subarray(head+4+n);for(let i=0;i<n;i++)body[i]^=mask[i%4];if(op===8){p.socket.end(Buffer.from([0x88,0]));return;}if(op===9){p.socket.write(Buffer.concat([Buffer.from([0x8a,n]),body]));continue;}if(op!==1){p.socket.destroy();return;}try{message(p,JSON.parse(body.toString('utf8')));}catch{notice(p,'无效消息');}}}
@@ -30,6 +30,6 @@ export function attachRooms(server){
  let tick=0;
  const timer=setInterval(()=>{tick++;for(const r of rooms.values()){if(!r.sim)continue;let cmds={};for(const p of r.peers)cmds[p.racer]=Date.now()-p.lastInput>500?{}:p.cmd;
  // 30 Hz authority, send 15 Hz snapshots. Clients only send bounded controls.
- r.sim.step(1/30,cmds);if(tick%2===0)broadcast(r,{type:'snapshot',elapsed:r.sim.elapsed,countdown:r.sim.countdown,phase:r.sim.phase,lastEvent:r.sim.lastEvent,eventUntil:r.sim.eventUntil,cars:r.sim.cars.map(({id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer})=>({id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer}))});
+ r.sim.step(1/30,cmds);if(tick%2===0)broadcast(r,{type:'snapshot',course:TRACK.id,elapsed:r.sim.elapsed,countdown:r.sim.countdown,phase:r.sim.phase,lastEvent:r.sim.lastEvent,eventUntil:r.sim.eventUntil,cars:r.sim.cars.map(({id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps})=>({id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps}))});
  }},1000/30);timer.unref();server.once('close',()=>clearInterval(timer));
 }

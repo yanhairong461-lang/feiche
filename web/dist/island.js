@@ -429,7 +429,7 @@ function waterfallSpray(scene,time){
         float layer=mod(floor(id*.5),4.);
         float seed=fract((id+1.)*.618034);
         float side=sin(id*4.6);
-        float z=mix(52.72,59.72,channel);
+        float z=mix(45.52,67.12,channel);
         float speed=layer<1. ? .64 : .22;
         float f=fract(clock*speed*(1.+seed*.57)+fract(id*.32851));
         vec3 center;
@@ -470,7 +470,7 @@ function waterfallSpray(scene,time){
 
 export async function createIslandRenderer(canvas){
   const loader=new GLTFLoader();
-  const [island,...racers]=await Promise.all(['windmill_p1',...models].map(
+  const [island,...racers]=await Promise.all(['windmill_mountain',...models].map(
     name=>loader.loadAsync('./assets/'+name+'.glb').then(result=>result.scene)
   ));
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -488,7 +488,7 @@ export async function createIslandRenderer(canvas){
   sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);
   sun.shadow.radius=2.25;
-  Object.assign(sun.shadow.camera,{left:-108,right:108,top:108,bottom:-108,near:2,far:320});
+  Object.assign(sun.shadow.camera,{left:-157,right:157,top:157,bottom:-157,near:1,far:377});
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.062;
   sun.shadow.bias=-.00019;
@@ -523,6 +523,8 @@ export async function createIslandRenderer(canvas){
   const cars=racers.map((racer,id)=>makeCar(scene,racer,soft,id));
   const preview={s:9,lat:0,steer:0,boost:0};
   const focus=new T.Vector3();
+  const eye=new T.Vector3(),aim=new T.Vector3(),lastAnchor=new T.Vector3();
+  let trailing=false;
   let fieldOfView=58;
   return {
     render(race,selected,home,t,dt){
@@ -536,16 +538,31 @@ export async function createIslandRenderer(canvas){
       const driver=home?preview:race.player;
       const p=TRACK.at(driver.s,driver.lat);
       if(home){
+        trailing=false;
         const a=Math.atan2(p.dx,p.dz)+.81+Math.sin(t*.42)*.29;
         camera.position.set(p.x+Math.sin(a)*7.96,p.y+3.68,p.z+Math.cos(a)*7.96);
         focus.set(p.x,p.y-.21,p.z);
       }else{
-        const ahead=TRACK.at(driver.s+9,driver.lat);
-        const angle=Math.atan2(p.dx,p.dz)+clamp(p.curve*1.9,-.115,.115);
-        const dist=7.8;
-        camera.position.set(p.x-Math.sin(angle)*dist,p.y+3.48-dist*p.grade,p.z-Math.cos(angle)*dist);
-        focus.set(p.x+(ahead.x-p.x)*.51+Math.sin(angle)*4,p.y+.91+p.grade*8.5,
-                  p.z+(ahead.z-p.z)*.51+Math.cos(angle)*4);
+        const bend=Math.min(1,Math.abs(p.curve)*16);
+        const dist=7.8-bend*.55;
+        const ahead=TRACK.at(driver.s+9,driver.lat*.74);
+        const behind=TRACK.at(driver.s-dist,driver.lat*.62);
+        const axis=Math.atan2(p.dx,p.dz)+clamp(p.curve*1.22,-.082,.082);
+        eye.set(p.x-Math.sin(axis)*dist,behind.y+3.49+bend*.54,p.z-Math.cos(axis)*dist);
+        // Keep the camera inside the rails on tight outside lines.
+        const lateral=(eye.x-behind.x)*behind.nx+(eye.z-behind.z)*behind.nz;
+        const correction=clamp(lateral,-5.28,5.28)-lateral;
+        eye.x+=correction*behind.nx;
+        eye.z+=correction*behind.nz;
+        aim.set(p.x+(ahead.x-p.x)*.42+Math.sin(axis)*4.4,
+          .94+ahead.y*.64+(p.y+p.grade*8)*.36+bend*.12,
+          p.z+(ahead.z-p.z)*.42+Math.cos(axis)*4.4);
+        // Smooth relative offsets only, without lagging behind a fast moving kart.
+        const follow=trailing&&lastAnchor.distanceTo(p)<9?1-Math.exp(-dt*17):1;
+        camera.position.sub(lastAnchor).lerp(eye.sub(p),follow).add(p);
+        focus.sub(lastAnchor).lerp(aim.sub(p),follow).add(p);
+        lastAnchor.copy(p);
+        trailing=true;
       }
       camera.aspect=width/height;
       const targetFov=driver.boost>0?65:58;
@@ -558,8 +575,9 @@ export async function createIslandRenderer(canvas){
         const vehicle=cars[car.id];
         vehicle.shadow.visible=car.id!==selected;
         const gap=T.MathUtils.euclideanModulo(driver.s-car.s+TRACK.length/2,TRACK.length)-TRACK.length/2;
-        const fade=1-T.MathUtils.smoothstep(gap,1.45,3.3);
-        setVisibility(vehicle,home ? Number(car.id===selected) : (gap<10 ? fade : 1));
+        const fade=1-T.MathUtils.smoothstep(gap,1.25,2.82);
+        const retired=car.finished!==null&&car.id!==selected;
+        setVisibility(vehicle,home ? Number(car.id===selected) : (retired?0:gap<10?fade:1));
         if(vehicle.group.visible)pose(vehicle,home?preview:car,t,home,sample);
       }
       shadow.update(renderer,cars[selected]);

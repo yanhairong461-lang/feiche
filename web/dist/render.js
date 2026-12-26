@@ -66,53 +66,60 @@ export function environment(gl){
  const b=new Builder(.70),tr=TRACK;randSeed=821;const n=tr.pts.length;
  b.group('Ocean_and_foam');
  b.box(0,-.30,0,720,.18,720,'#20b8d5');
- // Low rocky islets, coves and sea foam. Water is animated in the fragment shader.
- for(let i=0;i<15;i++){let a=i/15*TAU,r=120+rand()*90,x=Math.cos(a)*r,z=Math.sin(a)*r;cliff(b,x,z,5+rand()*9,5+rand()*9,-.4,2.2+rand()*5,i);for(let j=0;j<6;j++){let aa=j/6*TAU;b.ellipsoid(x+Math.cos(aa)*9,.015,z+Math.sin(aa)*9,1.8,.025,.48,'#b8f6f5',9,3,aa);}}
+ // Simplified decks for the WebGL fallback. Keep the underpass open.
  b.group('Clifftop_Coastal_Road_Support');
- // The playable circuit is a continuous 3D ribbon carved into a rising cliff.
- // Road height is shared by render, track, vehicles, camera and Blender export.
- for(let i=0;i<n;i++){let p=tr.pts[i],q=tr.pts[(i+1)%n];for(let side of [-1,1]){
- const o=8.8+.65*Math.sin(i*.093),oo=8.8+.65*Math.sin((i+1)*.093);
- let a=roadPoint(p,side*5.7,.05),c=roadPoint(q,side*5.7,.05),d=roadPoint(q,side*oo,-.30),e=roadPoint(p,side*o,-.30);b.quad(a,c,d,e,side===1?'#7dbb42':'#8bd048');
- let bottomA=[e[0]+p.nx*side*1.6,-.3,e[2]+p.nz*side*1.6],bottomB=[d[0]+q.nx*side*1.6,-.3,d[2]+q.nz*side*1.6],midA=[e[0]+p.nx*side*.40,(p.y-.2)*.42,e[2]+p.nz*side*.4],midB=[d[0]+q.nx*side*.4,(q.y-.2)*.42,d[2]+q.nz*side*.4];let col=['#a6a0a0','#9c9b9e','#b3a89c','#b9b1a8'][Math.floor(i/4)%4];b.quad(e,d,midB,midA,col);b.quad(midA,midB,bottomB,bottomA,mix(col,'#68778b',.25));
- if(i%7===0&&p.y>4){b.ellipsoid(e[0]+p.nx*side*.45,p.y*.49,e[2]+p.nz*side*.45,1.35,p.y*.48,1.65,mix(col,'#c2b7a9',.25),9,5);}
- if(i%9===0&&p.y<11)b.ellipsoid(bottomA[0],.09,bottomA[2],1.5,.045,.75,'#a5eef2',11,3);
- }}
+ for(let i=0;i<n;i++){
+   const p=tr.pts[i],q=tr.pts[(i+1)%n],s=i*tr.ds;
+   const bridge=(s>53&&s<105)||(s>237&&s<446)||(s>592&&s<650);
+   for(const side of [-1,1]){
+     const a=roadPoint(p,side*7.55,.08),c=roadPoint(q,side*7.55,.08);
+     b.quad(roadPoint(p,side*5.66,.09),roadPoint(q,side*5.66,.09),c,a,bridge?'#ffe2b2':'#90cc4e');
+     b.quad(a,c,[c[0],bridge?q.y-.78:-.4,c[2]],[a[0],bridge?p.y-.78:-.4,a[2]],bridge?'#ecac86':'#978289');
+   }
+   if(bridge){
+     b.quad(roadPoint(p,-7.55,-.78),roadPoint(p,7.55,-.78),roadPoint(q,7.55,-.78),roadPoint(q,-7.55,-.78),'#ce997f');
+     if(i%29===0&&!(s>258&&s<353))for(const side of [-1,1]){
+       const a=roadPoint(p,side*6.78,-.45);
+       b.rod([a[0],-.3,a[2]],a,1.12,.86,'#d59979',9);
+     }
+   }
+ }
  // Render road, markings, boost pad, safety kerbs.
  b.group('Road_Surface_and_Markings');roadStrip(b,tr,-5.65,5.65,.12,'#424c5c');roadStrip(b,tr,-5.25,5.25,.126,'#555b68');
  roadStrip(b,tr,-4.96,-4.83,.14,'#f9d95e');roadStrip(b,tr,4.83,4.96,.14,'#f9d95e');
  for(let i=0;i<n;i++){let p=tr.pts[i],q=tr.pts[(i+1)%n];for(let side of [-1,1]){let col=Math.floor(i/3)%2?'#f47b68':'#fff5dd';b.quad(roadPoint(p,side*5.10,.175),roadPoint(q,side*5.10,.175),roadPoint(q,side*5.74,.175),roadPoint(p,side*5.74,.175),col);}
  if(Math.floor(i/5)%3===0)b.quad(roadPoint(p,-.11,.145),roadPoint(q,-.11,.145),roadPoint(q,.11,.145),roadPoint(p,.11,.145),'#fcf9ef');}
  for(let r=0;r<2;r++)for(let c=0;c<14;c++){let p=tr.at(-.68+r*.58),q=tr.at(-.10+r*.58),l=-5.05+c*.72;b.quad(roadPoint(p,l,.155),roadPoint(q,l,.155),roadPoint(q,l+.72,.155),roadPoint(p,l+.72,.155),(r+c)%2?'#fffaf0':'#353b49');}
- // Three cyan arrow strips at each boost trigger, synchronized with simulation.
+ // Cyan arrow strips at each boost trigger, synchronized with simulation.
  for(const pad of tr.pads){for(let k=0;k<3;k++){let s=pad-2+k*1.22,p=tr.at(s),m=tr.at(s+.68),q=tr.at(s+1.0);b.quad(roadPoint(p,-2.15,.166),roadPoint(m,0,.166),roadPoint(p,2.15,.166),roadPoint(tr.at(s-.25),0,.166),'#12aceb');b.quad(roadPoint(p,-1.72,.173),roadPoint(m,0,.173),roadPoint(p,1.72,.173),roadPoint(tr.at(s-.15),0,.173),'#9bf8ff');}}
  b.group('Timber_Rails_and_Bunting');
- for(let i=0;i<n;i+=5){let p=tr.pts[i],q=tr.pts[(i+5)%n];for(let side of [-1,1]){let a=roadPoint(p,side*6.23,.15),c=roadPoint(q,side*6.23,.15);b.rod(a,[a[0],a[1]+1.16,a[2]],.16,.15,'#bc8b50',10);b.rod([a[0],a[1]+1.16,a[2]],[a[0],a[1]+1.24,a[2]],.17,.17,'#ffe6a9',10);b.rod([a[0],a[1]+.98,a[2]],[c[0],c[1]+.98,c[2]],.11,.11,'#e1b36e',8);b.rod([a[0],a[1]+.38,a[2]],[c[0],c[1]+.38,c[2]],.084,.084,'#c89250',8);}
+ for(let i=0;i<n;i+=5){let p=tr.pts[i],q=tr.pts[Math.min(n,i+5)%n];for(let side of [-1,1]){let a=roadPoint(p,side*6.23,.15),c=roadPoint(q,side*6.23,.15);b.rod(a,[a[0],a[1]+1.16,a[2]],.16,.15,'#bc8b50',10);b.rod([a[0],a[1]+1.16,a[2]],[a[0],a[1]+1.24,a[2]],.17,.17,'#ffe6a9',10);b.rod([a[0],a[1]+.98,a[2]],[c[0],c[1]+.98,c[2]],.11,.11,'#e1b36e',8);b.rod([a[0],a[1]+.38,a[2]],[c[0],c[1]+.38,c[2]],.084,.084,'#c89250',8);}
  if(i%20===0){let side=i%40===0?1:-1,a=roadPoint(p,side*7.40,.05),q2=tr.pts[(i+15)%n],c=roadPoint(q2,side*7.40,.05);b.rod(a,[a[0],a[1]+3.6,a[2]],.095,.075,'#c38b4c',9);b.rod(c,[c[0],c[1]+3.6,c[2]],.095,.075,'#c38b4c',9);
  for(let k=0;k<9;k++){let f=k/9,g=(k+1)/9,A=a.map((v,j)=>v+(c[j]-v)*f),B=a.map((v,j)=>v+(c[j]-v)*g);A[1]+=3.55-Math.sin(PI*f)*.5;B[1]+=3.55-Math.sin(PI*g)*.5;b.rod(A,B,.022,.022,'#fff1b8',6);let M=A.map((v,j)=>(v+B[j])*.5);M[1]-=.47;b.tri(A,B,M,['#f47c71','#ffc952','#4dc8ed','#e995b7'][k%4]);}}
  }
  b.group('Roadside_Palace_Village_and_Flowers');
- // The first bend is deliberately a hero vista: a peach tower, a pink/yellow pinwheel, large blooms.
- for(let [s,side,dist,typ,sz] of [[13,1,10.2,'tower',1.04],[24,1,10.0,'wind',1.16],[40,-1,10.0,'tower',.82],[66,1,10.1,'wind',.95],[99,-1,10.0,'tower',.83],[147,1,10.1,'wind',.85],[190,1,10.0,'tower',1.08],[246,-1,10.3,'wind',1.0],[312,1,10.1,'tower',.82],[354,-1,10.0,'wind',.80]]){
- let p=tr.at(s,side*dist),q=tr.at(s),yaw=Math.atan2(q.x-p.x,q.z-p.z);cliff(b,p.x,p.z,3.2*sz,3.2*sz,-.3,p.y-.15,Math.floor(s));b.place(p.x,p.y-.15,p.z,yaw,()=>typ==='tower'?turret(b,sz,s%2?'#ef839c':'#66bde7'):flowerWind(b,sz));}
- for(let i=0;i<72;i++){let s=(i+.3)*tr.length/72,side=i%3===0?-1:1,p=tr.at(s,side*(7.5+rand()*.65));b.place(p.x,p.y-.17,p.z,rand()*TAU,()=>{if(i%4===0)palm(b,0,0,.55+rand()*.34);else if(i%4===1)tree(b,0,0,.42+rand()*.31);else{b.ellipsoid(0,.35,0,.78,.40,.55,'#4fae47',11,6);for(let k=0;k<4;k++)flower(b,(rand()-.5)*1.2,(rand()-.5)*.75,.80+rand()*.35,['#f176a1','#ffb65c','#f6e462','#bb8de8'][i%4]);}});}
- // Near camera oversize hibiscus clusters.
- for(let i=0;i<12;i++){let p=tr.at(5+i*1.5,6.8+.55*(i%2));b.place(p.x,p.y-.10,p.z,0,()=>{b.ellipsoid(0,.28,0,.66,.41,.56,'#439b3b',11,7);flower(b,0,0,1.5+i%2*.30,i%3?'#f476a1':'#f68c40');});}
+ for(const s of tr.checks){
+   for(const side of [-1,1]){
+     const p=tr.at(s);
+     b.rod(roadPoint(p,side*6.65),roadPoint(p,side*6.65,4.5),.13,.13,'#38deff',7);
+   }
+ }
+ for(let i=0;i<88;i++){
+   const p=tr.at((i+.3)*tr.length/88,(i%2?1:-1)*7.14);
+   b.place(p.x,p.y,p.z,0,()=>i%4?flower(b,0,0,1.3,'#ff8780'):palm(b,0,0,.71));
+ }
  b.group('Multi_Level_Landmark_Islands');
- // Spectacular terraced scenic island beyond the first bend; the playable loop remains on its own cliff ribbon.
- b.place(0,0,23,0,()=>{cliff(b,121,51,31,25,-.4,9,2);cliff(b,112,39,24,20,8,19,3);cliff(b,107,29,18,15,18,29,4);cliff(b,103,25,11.7,11.4,28,36,5);
- b.place(103,36,25,-.8,()=>turret(b,1.45,'#75bde4'));for(let i=0;i<4;i++){let a=i*PI/2,p=[103+7.8*Math.cos(a),25+7.8*Math.sin(a)];b.place(p[0],36,p[1],a,()=>turret(b,.62,'#f096ac'));}
- // Walkway winding around terraces, intentionally a scenic vista, not a player route.
- const terraces=[[121,51,27,20,9],[112,39,20,15,19],[107,29,14,11,29]];
- for(let [x,z,rx,rz,y] of terraces){for(let i=0;i<60;i++){let a=i*TAU/60,d=(i+1)*TAU/60,P=(t,o,h)=>[x+Math.cos(t)*(rx+o),y+h,z+Math.sin(t)*(rz+o)];b.quad(P(a,-1.25,.085),P(d,-1.25,.085),P(d,1.25,.085),P(a,1.25,.085),'#7a8090');for(let o of [-1.3,1.3])b.quad(P(a,o,.16),P(d,o,.16),P(d,o+.15,.16),P(a,o+.15,.16),'#ffe1a5');if(i%6===0){let p=P(a,1.55,.10),q=P(d,1.55,.10);b.rod(p,[p[0],p[1]+.65,p[2]],.09,.09,'#f9dc99',6);b.rod([p[0],p[1]+.60,p[2]],[q[0],q[1]+.60,q[2]],.055,.055,'#f7d6a0',6);}}}
- for(let [x,z,y,s] of [[99,53,9,1.1],[128,45,9,.9],[98,44,19,.85],[119,37,19,.9],[101,18,29,.71]])b.place(x,y,z,-1.2,()=>flowerWind(b,s));
- // Coastal waterfalls, foamy plunge pools, warm arched viaduct and a distant observation wheel.
- cascade(b,94,57,19,.20,5.8,-1.15);cascade(b,96,40,29,8.8,5.0,-1.05);cascade(b,106,74,9,.20,4.0,-.2);
- for(let k=0;k<5;k++)archSpan(b,133+k*7.6,0,72,1,0);
- cliff(b,171,77,13,12,-.2,8.1,11);b.place(172,8.1,77,-.75,()=>wheelLandmark(b,1.5));b.place(167,8.1,79,-.85,()=>turret(b,.9,'#f49aad'));});
- // A second central ridge is visible on the raised part of the playable road.
- cliff(b,4,5,29,21,-.4,8,12);cliff(b,-6,0,20,16,7,15,13);cliff(b,-8,-2,12,10,14,23,14);b.place(-8,23,-2,.32,()=>turret(b,1.25,'#e99abd'));cascade(b,25,8,8,.2,4,-1.57);
- for(let i=0;i<25;i++){let a=i/25*TAU,x=4+Math.cos(a)*20,z=5+Math.sin(a)*15;b.place(x,8,z,rand()*TAU,()=>{if(i%3===0)flowerWind(b,.50);else if(i%3===1)palm(b,0,0,.80);else tree(b,0,0,.65);});}
+ for(const [x,z,r,h] of [[113,86,18,33],[15,-4,13,21],[-35,-35,12,23],[60,-39,8,30]]){
+   cliff(b,x,z,r,r,-.4,h*.52,3);
+   cliff(b,x,z,r*.63,r*.63,h*.49,h,4);
+   b.place(x,h,z,0,()=>turret(b,1.16,'#ff5981'));
+   b.place(x+r*.75,h*.51,z,0,()=>flowerWind(b,.79));
+ }
+ b.box(75,16,56,7,5,25,'#b89a89');
+ for(const z of [45,67]){
+   cliff(b,75,z,4,3,-.4,18,5);
+   cascade(b,71,z,18,0,4,-1.57);
+ }
  b.group('Sky_Clouds');
  for(let i=0;i<22;i++){let a=i/22*TAU,x=Math.cos(a)*(150+rand()*70),z=Math.sin(a)*(150+rand()*70),y=42+rand()*28;for(let k=0;k<5;k++){b.ellipsoid(x+(k-2)*5.1,y+4*Math.sin(k*1.1)*.20,z+Math.sin(k)*2,7.2+rand()*3,3.3+rand()*2,5+rand()*2,'#ffffff',15,9);}}
  return gl?worldChunks(gl,b):b.mesh(null);
@@ -181,12 +188,12 @@ export class Renderer{
  draw(mesh,m,kind=0){const g=this.gl;g.uniform1f(this.u.uKind,kind);g.bindBuffer(g.ARRAY_BUFFER,mesh.b);for(let i=0;i<3;i++){g.enableVertexAttribArray(this.a[i]);g.vertexAttribPointer(this.a[i],3,g.FLOAT,false,36,i*12);}g.uniformMatrix4fv(this.u.uModel,false,m);g.drawArrays(g.TRIANGLES,0,mesh.count);}
  render(race,selected,home,time,dt){
   const tr=TRACK,gl=this.gl,aspect=this.resize();gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  let player=home?{s:tr.length*.095,lat:.15,steer:0,id:selected,boost:0,vel:0}:race.player,p=tr.at(player.s,player.lat),e,t;
+  let player=home?{s:9,lat:.15,steer:0,id:selected,boost:0,vel:0}:race.player,p=tr.at(player.s,player.lat),e,t;
   if(home){const yaw=Math.atan2(p.dx,p.dz)+.95+Math.sin(time*.40)*.22;const dx=Math.sin(yaw),dz=Math.cos(yaw);e=[p.x+dx*8.1,p.y+3.3,p.z+dz*8.1];t=[p.x,p.y+1.0,p.z];this.eye=e;this.target=t;}
   else {let look=tr.at(player.s+11.0,player.lat*.30),behind=tr.at(player.s-7.8,player.lat*.82);e=[behind.x,behind.y+4.40+(player.boost>0?.25:0),behind.z];t=[look.x,look.y+1.65,look.z];if(!this.eye||dt<=0||Math.hypot(this.eye[0]-e[0],this.eye[2]-e[2])>25){this.eye=e;this.target=t;}else{let f=1-Math.exp(-dt*11);this.eye=this.eye.map((v,i)=>v+(e[i]-v)*f);this.target=this.target.map((v,i)=>v+(t[i]-v)*f);}e=this.eye;t=this.target;}
   const vp=mat4mul(perspective((home?48:(player.boost>0?69:63))*PI/180,aspect,.12,360),view(e,t));gl.uniformMatrix4fv(this.u.uVP,false,vp);gl.uniform3fv(this.u.uEye,e);gl.uniform1f(this.u.uTime,time);
   let planes=frustum(vp);for(const chunk of this.world.chunks)if(sphereVisible(planes,chunk.center,chunk.radius))this.draw(chunk,this.identity);
   const cars=home?[player]:race.cars;
-  for(const c of cars){let q=tr.at(c.s,c.lat),angle=Math.atan2(q.dx,q.dz)+(c.drift?c.steer*.31:c.steer*.10);let m=model(q.x,q.y+.17,q.z,angle,Math.atan(q.grade||0));this.draw(this.shadow,model(q.x,q.y+.18,q.z,angle,Math.atan(q.grade||0)));this.draw(this.cars[c.id],m,1);if(c.boost>0)this.draw(this.boost,m,2);if(c.drift||c.boost>0){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(let k=1;k<=4;k++){let r=tr.at(c.s-1.3-k*.55,c.lat+Math.sin(time*4+k)*.24);this.draw(this.smoke,model(r.x,r.y+.26+k*.045,r.z,angle),3);}gl.depthMask(true);gl.disable(gl.BLEND);}}
+  for(const c of cars){if(c.finished!=null&&c.id!==selected)continue;let q=tr.at(c.s,c.lat),angle=Math.atan2(q.dx,q.dz)+(c.drift?c.steer*.31:c.steer*.10);let m=model(q.x,q.y+.17,q.z,angle,Math.atan(q.grade||0));this.draw(this.shadow,model(q.x,q.y+.18,q.z,angle,Math.atan(q.grade||0)));this.draw(this.cars[c.id],m,1);if(c.boost>0)this.draw(this.boost,m,2);if(c.drift||c.boost>0){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(let k=1;k<=4;k++){let r=tr.at(c.s-1.3-k*.55,c.lat+Math.sin(time*4+k)*.24);this.draw(this.smoke,model(r.x,r.y+.26+k*.045,r.z,angle),3);}gl.depthMask(true);gl.disable(gl.BLEND);}}
  }
 }

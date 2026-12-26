@@ -34,9 +34,52 @@ window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',clearInput);
 document.addEventListener('visibilitychange',()=>{clearInput();if(document.hidden&&scene==='race'&&race.phase==='running'&&!paused)$('pause').click();});
 const map=$('minimap'),ctx=map.getContext('2d'),pts=TRACK.pts,minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),minZ=Math.min(...pts.map(p=>p.z)),maxZ=Math.max(...pts.map(p=>p.z));
-function mapXY(p){return [12+(p.x-minX)/(maxX-minX)*122,11+(p.z-minZ)/(maxZ-minZ)*96];}
-function mini(){ctx.clearRect(0,0,map.width,map.height);ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();for(let i=0;i<pts.length;i+=6){let [x,y]=mapXY(pts[i]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.strokeStyle='#051f37';ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle='#d7f2fa';ctx.lineWidth=6;ctx.stroke();for(const c of race.cars.filter(c=>c.id!==race.player.id).concat(race.player)){let [x,y]=mapXY(TRACK.at(c.s));ctx.beginPath();ctx.arc(x,y,c.id===race.player.id?5.7:4.2,0,Math.PI*2);ctx.fillStyle=c.id===race.player.id?'#ffe160':RACERS[c.id].color;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=c.id===race.player.id?2:1;ctx.stroke();}}
-function controls(){let k=(keys.has('arrowright')||keys.has('d')?1:0)-(keys.has('arrowleft')||keys.has('a')?1:0);input.steer=clamp(steerTouch+k,-1,1);input.drift=pointerDrift!==null||keys.has(' ')||keys.has('shift');input.boost=pointerBoost!==null||boostPulse||keys.has('b')||keys.has('arrowup');$('steerDot').style.left=(50+input.steer*30)+'%';$('drift').classList.toggle('active',input.drift);$('boost').classList.toggle('active',input.boost);}
+// Cache the relief map. The rising ramp is drawn over the coastal underpass.
+const mapLayer=document.createElement('canvas');
+mapLayer.width=map.width;
+mapLayer.height=map.height;
+const pen=mapLayer.getContext('2d');
+function mapXY(p){
+ return [11+(p.x-minX)/(maxX-minX)*123,14+(p.z-minZ)/(maxZ-minZ)*95-(p.y-3)*.26];
+}
+function path(from,to,color,width){
+ pen.beginPath();
+ for(let i=from;i<=to;i+=2){
+   const [x,y]=mapXY(pts[i%pts.length]);
+   if(i===from)pen.moveTo(x,y);else pen.lineTo(x,y);
+ }
+ pen.strokeStyle=color;pen.lineJoin='round';pen.lineCap='round';pen.lineWidth=width;pen.stroke();
+}
+pen.scale(2,2);
+path(0,pts.length+2,'#092a47',9);
+path(0,pts.length+2,'#e2fbff',5);
+const high=TRACK.stations.slice(11,20).map(s=>Math.round(s/TRACK.ds));
+path(high[0],high.at(-1),'#092a47',8);
+path(high[0],high.at(-1),'#69dcff',4.5);
+const gates=TRACK.checks.map(s=>mapXY(TRACK.at(s)));
+function mini(){
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.clearRect(0,0,map.width,map.height);
+ ctx.drawImage(mapLayer,0,0);
+ ctx.scale(2,2);
+ const p=race.player;
+ const [gx,gy]=gates[p.gate]||mapXY(pts[0]);
+ ctx.fillStyle='#fff18e';ctx.strokeStyle='#573206';ctx.lineWidth=1.3;
+ ctx.fillRect(gx-3,gy-3,6,6);ctx.strokeRect(gx-3,gy-3,6,6);
+ for(const c of [...race.cars.filter(c=>c.id!==p.id),p]){
+   const q=TRACK.at(c.s,c.lat);
+   const [x,y]=mapXY(q);
+   ctx.save();ctx.translate(x,y);ctx.beginPath();
+   if(c===p){
+     ctx.rotate(Math.atan2(q.dx,-q.dz));
+     ctx.moveTo(0,-8);ctx.lineTo(5.8,5.8);ctx.lineTo(0,3.5);ctx.lineTo(-5.8,5.8);ctx.closePath();
+   }else ctx.arc(0,0,3.7,0,Math.PI*2);
+   ctx.fillStyle=c===p?'#ffce32':RACERS[c.id].color;
+   ctx.fill();ctx.strokeStyle=c===p?'#102947':'white';ctx.lineWidth=c===p?1.9:1.3;ctx.stroke();ctx.restore();
+ }
+ $('sector').textContent='◇ '+(p.finished!==null?TRACK.checks.length:p.gate)+'/'+TRACK.checks.length+' · '+Math.round(TRACK.at(p.s).y)+'m';
+}
+function controls(){let k=(keys.has('arrowright')||keys.has('d')?1:0)-(keys.has('arrowleft')||keys.has('a')?1:0);input.steer=-clamp(steerTouch+k,-1,1);input.drift=pointerDrift!==null||keys.has(' ')||keys.has('shift');input.boost=pointerBoost!==null||boostPulse||keys.has('b')||keys.has('arrowup');$('steerDot').style.left=(50-input.steer*30)+'%';$('drift').classList.toggle('active',input.drift);$('boost').classList.toggle('active',input.boost);}
 function updateHUD(){const p=race.player;$('rank').textContent=race.rank();$('lap').textContent=race.lap()+'/3';$('timer').textContent=timeString(race.elapsed);$('speed').textContent=String(Math.round(p.vel*3.6*1.6));$('nitro').style.width=(p.energy*100).toFixed(1)+'%';let call=$('callout');if(race.phase==='countdown'){call.textContent=Math.max(1,Math.ceil(race.countdown));call.classList.add('big');}else{call.textContent=race.eventUntil>race.elapsed?race.lastEvent:'';call.classList.toggle('big',call.textContent==='GO!');}mini();}
 function frame(now){let dt=Math.min(.25,(now-last)/1000||.016);last=now;const t=(now-first)/1000;
  if(scene==='race'){
@@ -66,8 +109,8 @@ const roomModal=$('roomModal');
 const roomStatus=$('roomStatus');
 const rooms=new Rooms(d=>{
  if(d.type==='room'){roomStatus.textContent='房间码：'+d.code+' · '+d.players.length+'/6 真人（不足6人由AI补位）';$('roomCode').value=d.code;$('roomPeople').replaceChildren();for(const p of d.players){let row=document.createElement('div');row.className='result';row.textContent=p.name+(p.peer===rooms.peer?'（你）':'')+(p.peer===d.host?' · 房主':'');$('roomPeople').append(row);}$('launchRoom').classList.toggle('hidden',d.host!==rooms.peer||d.active);$('launchRoom').disabled=d.players.length<2;}
- else if(d.type==='start'){if(rooms.racer===null)return;online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
- else if(d.type==='snapshot'&&online){race.elapsed=d.elapsed;race.countdown=d.countdown;race.phase=d.phase;race.lastEvent=d.lastEvent;race.eventUntil=d.eventUntil;race.cars=d.cars;race.player=race.cars.find(c=>c.id===selected);race.finishedAt=race.player.finished;if(race.player.finished!==null){race.phase='finished';finish();}}
+ else if(d.type==='start'){if(rooms.racer===null)return;if(d.course!==TRACK.id){rooms.close();roomStatus.textContent='赛道版本不同，请更新服务器和网页。';return;}online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
+ else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.elapsed>=race.elapsed){race.elapsed=d.elapsed;race.countdown=d.countdown;race.phase=d.phase;race.lastEvent=d.lastEvent;race.eventUntil=d.eventUntil;race.cars=d.cars;race.player=race.cars.find(c=>c.id===selected);race.finishedAt=race.player.finished;if(race.player.finished!==null){race.phase='finished';finish();}}
  else if(d.type==='error')roomStatus.textContent=d.message;
  else if(d.type==='disconnected'){if(online){back();roomModal.classList.remove('hidden');}roomStatus.textContent='连接已断开，请重新创建或加入房间。';}
 });

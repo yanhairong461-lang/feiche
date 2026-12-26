@@ -6,7 +6,8 @@
 
 ## 已有成果，禁止推倒重做
 - web/dist/race.js 共享模拟和高度路径；render.js GLSL/WebGL 真3D和程序化几何；game.js 控制/HUD；rooms.js 客户端；web/room-server.mjs 权威联机。
-- 403.25m 水平路径参数，高度 2.7–26.7m；当前真实主环路沿悬崖，外围塔岛环路为景观。共享 track.json 与代码中的 y/坡度必须一致。若要增加真实可行驶盘山盘旋，确保闭合、可驾驶、检查点/AI/碰撞/相机和联网状态全部同步，先在独立分支完成。
+- 原版本 backup/pre-mountain-1753a18 使用 403.25m 水平路径参数，高度 2.7–26.7m；当前真实主环路沿悬崖，外围塔岛环路为景观。共享 track.json 与代码中的 y/坡度必须一致。若要增加真实可行驶盘山盘旋，确保闭合、可驾驶、检查点/AI/碰撞/相机和联网状态全部同步，先在独立分支完成。
+- 立体赛道在 feature/windmill-mountain 分支开发，水平长度 858.15m。海滨、瀑布下穿、宫殿盘山和上层拱桥已连为同一条比赛路线。修改路线以 web/dist/course.js 为源，运行 node art/export_track.mjs 更新 art/track.json。跨层时按预期路面高度采样。重建、验证和备份方法见 verification/mountain/README.md。
 - Blender/GLB 模型来自相同的网页几何生成器；当前有七类场景mesh与六车mesh。不能通过只编辑离线文件就声称网页精修完成。
 - 基础真实房间已实现，不可把 AI 当真人。Node运行本机支持；公网未部署。
 - 所有数据、UI和 assets 保留用户已有代码。优先增量改造，保存可回滚 Git 版本。

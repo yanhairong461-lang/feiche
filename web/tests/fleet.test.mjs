@@ -13,10 +13,10 @@ const {fleetModels,driverRig}=await import('../dist/drivers.js');
 const loader=new GLTFLoader();
 async function load(name){
   const file=await readFile(new URL('../dist/assets/'+name+'.glb',import.meta.url));
-  if(name!=='windmill_p1')assert(file.length<512000,name);
+  if(name!=='windmill_mountain')assert(file.length<512000,name);
   return (await loader.parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.length),'')).scene;
 }
-const sample=roadSampler((await load('windmill_p1')).getObjectByName('Road_Surface_and_Markings'));
+const sample=roadSampler((await load('windmill_mountain')).getObjectByName('Road_Surface_and_Markings'));
 assert.equal(fleetModels.length,RACERS.length);
 const bodies=new Set();
 let contacts=0, maxError=0;
@@ -67,7 +67,7 @@ for(const [id,name] of fleetModels.entries()){
           const foot=w.position.clone();
           foot.y-=w.userData.radius;
           foot.applyQuaternion(group.quaternion).add(group.position);
-          const error=Math.abs(foot.y-sample(foot.x,foot.z,NaN));
+          const error=Math.abs(foot.y-sample(foot.x,foot.z,NaN,q.y));
           assert(error<.0001,[name,i,lat,slip,w.name,error].join(' '));
           maxError=Math.max(maxError,error);
           contacts++;
