@@ -68,6 +68,9 @@ export async function mountDragon(loader,car,canvas){
   if(old.some(o=>!o))return;
   const pilots=[null,null];
   const mount=(p,i)=>{
+    const scale=car.model.userData.redline?.pilotScale??1;
+    p.root.scale.setScalar(scale);
+    p.root.position.y=-.042*(scale-1);
     p.root.visible=false;
     car.model.add(p.root);
     pilots[i]=p;

@@ -60,6 +60,9 @@ def frame(scene,key):
         'chase':(pi-.43,.296,5.2,(0,.17,.834),7.7),
         'dash':(pi-1.214,.756,2.045,(0,-.049,1.13),4.42)
     }[key]
+    if key in ('front','rear','side','seat','chase'):
+        target=(0,target[1],1.04)
+        w*=1.26 if key in ('front','rear') else 1.12
     cam.location=V(target)+V((sin(a)*cos(h),-cos(a)*cos(h),sin(h)))*d
     cam.rotation_euler=(V(target)-cam.location).to_track_quat('-Z','Y').to_euler()
     cam.data.lens=36*d/w
@@ -70,6 +73,6 @@ def render(scene,key,quick,label=None):
     scene.render.resolution_y=480 if quick else 960
     folder=HERE/('proofs' if quick else 'views')
     folder.mkdir(exist_ok=True)
-    scene.render.filepath=str(folder/((label or key)+'.png'))
+    scene.render.filepath=str(folder/((label or ('fit_'+key))+'.png'))
     bpy.ops.render.render(write_still=True)
     print('VIEW',key,flush=True)

@@ -1,0 +1,20 @@
+{
+  "device": "desktop",
+  "safari": false,
+  "renderer": "p1",
+  "selected": "火宝",
+  "driver": "v09-lod0",
+  "car": "v010-lod0",
+  "readyMs": 1307,
+  "sixFrames": 556,
+  "sixMs": 10009,
+  "sixFps": 55.55,
+  "width": 792,
+  "height": 1408,
+  "frames": 556,
+  "elapsedMs": 10009,
+  "fps": 55.55,
+  "p95Ms": 24.4,
+  "over50": 3,
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+}

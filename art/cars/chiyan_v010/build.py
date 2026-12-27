@@ -9,6 +9,10 @@ ROOT=HERE.parents[2]
 DIST=ROOT/'web/dist/assets/cars'
 BLEND=HERE/'chiyan_master.blend'
 args=sys.argv[sys.argv.index('--')+1:]
+import proportion
+factor=float(next((v.split('=')[1] for v in args if v.startswith('--scale=')),'1'))
+stem='chiyan_fit' if factor!=1 else 'chiyan'
+if factor!=1:BLEND=HERE/'chiyan_fit.blend'
 def create(level):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene=bpy.context.scene
@@ -19,6 +23,7 @@ def create(level):
     motor.nose(ws)
     motor.supercharger(ws)
     running.wheels(ws)
+    proportion.adjust(ws,factor)
     objects=ws.finish()
     print('MODEL',level,len(objects),sum(len(o.data.loop_triangles) for o in objects),flush=True)
     return objects
@@ -27,19 +32,21 @@ def master():
     scene=bpy.context.scene
     studio.setup(scene)
     if '--publish' in args:
+        if factor!=1:proportion.mount(fit.rider()[0],factor)
         bpy.ops.object.select_all(action='DESELECT')
         bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=str(BLEND),compress=True,copy=True)
     views=[a for a in args if not a.startswith('--')]
+    mounted=('front','side','rear','seat','chase') if factor!=1 else ('seat','chase')
     for key in views:
-        if key not in ('seat','chase'):studio.render(scene,key,'--draft' in args)
-    if any(v in views for v in ('seat','chase')):
-        fit.rider()
+        if key not in mounted:studio.render(scene,key,'--draft' in args)
+    if any(v in mounted for v in views):
+        if factor==1 or '--publish' not in args:proportion.mount(fit.rider()[0],factor)
         for key in views:
-            if key in ('seat','chase'):studio.render(scene,key,'--draft' in args)
+            if key in mounted:studio.render(scene,key,'--draft' in args)
 def export(level):
     objects=create(level)
-    filepath=DIST/('chiyan_lod%d.glb'%(level-1))
+    filepath=DIST/(stem+'_lod%d.glb'%(level-1))
     bpy.ops.object.select_all(action='DESELECT')
     for obj in objects:obj.select_set(True)
     bpy.context.view_layer.objects.active=objects[0]
@@ -72,7 +79,7 @@ def export(level):
         studio.render(bpy.context.scene,'hero',True,'level_'+str(level))
 if __name__=='__main__':
     if '--publish' in args and '--replace' not in args:
-        assert not BLEND.exists() and not any(DIST.glob('chiyan*.glb'))
+        assert not BLEND.exists() and not any(DIST.glob(stem+'_lod*.glb'))
     bpy.context.preferences.filepaths.save_version=0
     finish.atlas()
     if '--publish' in args:

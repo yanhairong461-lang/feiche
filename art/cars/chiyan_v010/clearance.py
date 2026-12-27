@@ -15,13 +15,14 @@ def run():
     else:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.context.scene.render.fps=30
-        bpy.ops.import_scene.gltf(filepath=str(DIST/('chiyan_'+mode+'.glb')))
+        bpy.ops.import_scene.gltf(filepath=str(DIST/(stem+'_'+mode+'.glb')))
         car=list(bpy.context.scene.objects)
     support={}
     grips=[]
     far='--far-driver' in sys.argv
     arm,rider=fit.rider(int(far))
     if far:mode+='_far'
+    proportion.mount(arm,factor)
     parts={o.name:geometry(o) for o in car}
     mesh=rider.data
     index=[tuple(p.vertices) for p in mesh.polygons]
@@ -55,9 +56,10 @@ def run():
                         pts=v[[index[j][0] for i,j in overlap if groups[index[j][0]]==k]]
                         metrics[pair]=dict(hits=n,frame=f,point=pts.mean(axis=0).round(3).tolist())
     for k,val in metrics.items():print('CHECK',k,val)
+    if '--trial' in sys.argv:return
     folder=HERE/'checks'
     folder.mkdir(exist_ok=True)
-    (folder/('clearance_'+mode+'.json')).write_text(json.dumps(dict(samples=91 if '--full' in sys.argv else 3,support_mm=support,contacts=metrics,both_grips=len(grips)),indent=2))
+    (folder/(stem+'_clearance_'+mode+'.json')).write_text(json.dumps(dict(samples=91 if '--full' in sys.argv else 3,support_mm=support,contacts=metrics,both_grips=len(grips)),indent=2))
     assert not set(metrics)-{'steering / hand.L','steering / hand.R'}
     assert len(grips)==(91 if '--full' in sys.argv else 3)
     print('PASS',mode,len(grips))

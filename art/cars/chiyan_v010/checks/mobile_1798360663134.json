@@ -1,0 +1,19 @@
+{
+  "car": "v010-lod0",
+  "width": 804,
+  "height": 1332,
+  "frames": 1108,
+  "elapsedMs": 20015,
+  "fps": 55.36,
+  "p95Ms": 20,
+  "over50": 3,
+  "readyMs": 1543,
+  "sixFrames": 936,
+  "sixMs": 17021,
+  "sixFps": 54.99,
+  "device": "iPhone",
+  "safari": true,
+  "driver": "v09-lod0",
+  "three": true,
+  "huobao": true
+}

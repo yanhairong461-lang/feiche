@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
 ;(async()=>{
  const glb=[]
  for(const level of [0,1]){
-   const bytes=fs.readFileSync(path.join(__dirname,'../../../web/dist/assets/cars/chiyan_lod'+level+'.glb'))
+   const bytes=fs.readFileSync(path.join(__dirname,'../../../web/dist/assets/cars/chiyan_fit_lod'+level+'.glb'))
    const {issues}=await require('gltf-validator').validateBytes(bytes)
    assert.equal(issues.numErrors+issues.numWarnings,0)
    assert(bytes.length<512000)
@@ -87,11 +87,12 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
           if(win)won=Math.max(won,hand.y)
         }
         if(win)continue
+        const scale=model.userData.redline.pilotScale
         const angle0=.107*Math.PI
-        const socket=find('steering').localToWorld(v(s*.215*Math.cos(angle0),.192*Math.sin(angle0),-.064*Math.sin(angle0)))
+        const socket=find('steering').localToWorld(v(s*.215*Math.cos(angle0),.192*Math.sin(angle0),-.064*Math.sin(angle0)).multiplyScalar(scale))
         if(drift)driftOffset=Math.max(driftOffset,socket.distanceTo(hand))
         else gripOffset=Math.max(gripOffset,socket.distanceTo(hand))
-        const local=hand.sub(v(0,1.19,.317)),up=v(0,.192,-.064)
+        const local=hand.clone().sub(v(0,-.042*(scale-1),0)).divideScalar(scale).sub(v(0,1.19,.317)),up=v(0,.192,-.064)
         const y=local.dot(up)/up.lengthSq()
         const angle=Math.atan2(y,local.x/.218)
         const err=local.distanceTo(up.multiplyScalar(Math.sin(angle)).add(v(.218*Math.cos(angle),0,0)))
@@ -114,13 +115,13 @@ const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
   console.log(output)
   assert(output.maxError<.0001&&output.swing>0&&output.travel>0)
   assert(output.brake>output.cruise)
-  assert(output.gripOffset<.02&&output.driftOffset<.026)
+  assert(output.gripOffset<.022&&output.driftOffset<.026)
   assert.deepEqual(output.switchLog.map(x=>x.triangles),[14000,8278,14000])
   assert.deepEqual(output.levels,['v09-lod0','v09-lod1','v09-lod1','v09-lod0'])
   assert.equal(output.overlap,0)
   assert(output.maxJump<.07)
   assert(output.won>1.7&&output.handError<.018&&output.driftError<.048)
-  fs.writeFileSync(path.join(__dirname,'checks/verify.json'),JSON.stringify(output,null,2)+'\n')
+  fs.writeFileSync(path.join(__dirname,'checks/fit_verify.json'),JSON.stringify(output,null,2)+'\n')
   console.log('PASS runtime gestures')
  }finally{if(browser)await browser.close();srv.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,29 @@
+{
+  "samples": 91,
+  "support_mm": {
+    "foot.L": 0.5,
+    "foot.R": 4.98,
+    "pelvis": 0.26
+  },
+  "contacts": {
+    "steering / hand.R": {
+      "hits": 392,
+      "frame": 53,
+      "point": [
+        -0.214,
+        -0.34,
+        1.459
+      ]
+    },
+    "steering / hand.L": {
+      "hits": 393,
+      "frame": 8,
+      "point": [
+        0.215,
+        -0.34,
+        1.459
+      ]
+    }
+  },
+  "both_grips": 91
+}

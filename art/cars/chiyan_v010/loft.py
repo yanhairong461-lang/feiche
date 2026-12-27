@@ -20,12 +20,23 @@ class Workshop:
         self.hi=level==0;self.near=level==1
         self.mats=mats
         self.parts={}
+        self.static=[]
     def n(self,h,l,d):return (h,l,d)[self.level]
     def part(self,name,kind='coach',pivot=(0,0,0),move=False):
-        if not self.hi and not move and kind=='coach':name='scarlet_body'
+        if not self.hi and not move and kind=='coach' and name not in self.static:
+            self.static.append(name)
         if name not in self.parts:self.parts[name]=Panel(self,name,kind,pivot)
         return self.parts[name]
     def finish(self):
+        if self.static:
+            body=Panel(self,'scarlet_body','coach',(0,0,0))
+            for name in self.static:
+                part=self.parts.pop(name)
+                offset=len(body.v)
+                body.v.extend(part.v)
+                body.st.extend(part.st)
+                body.faces.extend(tuple(i+offset for i in face) for face in part.faces)
+            self.parts[body.name]=body
         return [part.finish() for part in self.parts.values() if part.v]
 class Panel:
     def __init__(self,ws,name,kind,pivot):

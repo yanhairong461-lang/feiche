@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
 async function inspect(level){
-  const data=await readFile(new URL('../dist/assets/cars/chiyan_lod'+level+'.glb',import.meta.url));
+  const data=await readFile(new URL('../dist/assets/cars/chiyan_fit_lod'+level+'.glb',import.meta.url));
   assert.equal(data.toString('ascii',0,4),'glTF');
   assert.equal(data.readUInt32LE(4),2);
   assert.equal(data.readUInt32LE(8),data.length);

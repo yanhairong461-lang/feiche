@@ -1,0 +1,60 @@
+{
+  "travel": 0.04947722911126106,
+  "swing": 0.0761196369800026,
+  "maxError": 7.105427357601002e-15,
+  "contacts": 217932,
+  "brake": 4.2,
+  "cruise": 0.32,
+  "switchLog": [
+    {
+      "level": "v010-lod0",
+      "triangles": 14000
+    },
+    {
+      "level": "v010-lod1",
+      "triangles": 8278
+    },
+    {
+      "level": "v010-lod0",
+      "triangles": 14000
+    }
+  ],
+  "gripOffset": 0.014124988461724594,
+  "driftOffset": 0.02208960522951535,
+  "spikes": [],
+  "levels": [
+    "v09-lod0",
+    "v09-lod1",
+    "v09-lod1",
+    "v09-lod0"
+  ],
+  "overlap": 0,
+  "handError": 0.0019397171792501931,
+  "driftError": 0.006884254978015094,
+  "maxJump": 0.045508066942225985,
+  "won": 2.231177024383044,
+  "glb": [
+    {
+      "bytes": 425764,
+      "issues": {
+        "numErrors": 0,
+        "numWarnings": 0,
+        "numInfos": 0,
+        "numHints": 0,
+        "messages": [],
+        "truncated": false
+      }
+    },
+    {
+      "bytes": 263792,
+      "issues": {
+        "numErrors": 0,
+        "numWarnings": 0,
+        "numInfos": 0,
+        "numHints": 0,
+        "messages": [],
+        "truncated": false
+      }
+    }
+  ]
+}

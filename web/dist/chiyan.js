@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-const asset=level=>'./assets/cars/chiyan_lod'+level+'.glb';
+const asset=level=>'./assets/cars/chiyan_fit_lod'+level+'.glb';
 const column=new T.Vector3(0,1,3).normalize();
 
 export async function loadChiyan(loader,legacy){
@@ -10,7 +10,7 @@ export async function loadChiyan(loader,legacy){
   const level=mode==='low'?1:0;
   try{
     const {scene}=await loader.loadAsync(asset(level));
-    scene.userData.redline={level,fixed:mode==='low'||mode==='high'};
+    scene.userData.redline={level,pilotScale:1.15,fixed:mode==='low'||mode==='high'};
     return scene;
   }catch(error){
     console.warn('赤焰号载入失败，使用旧车',error);
