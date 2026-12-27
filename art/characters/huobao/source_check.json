@@ -1,0 +1,56 @@
+{
+  "packed": [
+    "base_color.png",
+    "normal.png",
+    "orm.png"
+  ],
+  "parts": 55,
+  "render_triangles": 475360,
+  "weighted_transitions": 2397,
+  "standing_edge_ratios_over_1mm": {
+    "02 \u2022 Neck and throat": [
+      0.9793,
+      1.0741
+    ],
+    "04 \u2022 Smile interior and lip": [
+      0.8752,
+      1.1566
+    ],
+    "26 \u2022 Deltoid to wrist.L": [
+      0.8494,
+      1.0622
+    ],
+    "26 \u2022 Deltoid to wrist.R": [
+      0.9558,
+      1.0454
+    ],
+    "32 \u2022 Knee and calf.L": [
+      1,
+      1
+    ],
+    "32 \u2022 Knee and calf.R": [
+      1,
+      1
+    ],
+    "40 \u2022 Tail counterweight": [
+      0.9626,
+      1.0293
+    ],
+    "42 \u2022 Wing fingers.L": [
+      0.8589,
+      1.0661
+    ],
+    "42 \u2022 Wing fingers.R": [
+      0.8576,
+      1.0662
+    ],
+    "43 \u2022 Wing membrane.L": [
+      0.885,
+      1.0545
+    ],
+    "43 \u2022 Wing membrane.R": [
+      0.885,
+      1.0545
+    ]
+  }
+}

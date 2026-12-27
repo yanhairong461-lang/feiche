@@ -1,0 +1,62 @@
+{
+  "sha256": "6b9ea442544b970d46e799eda1e4672a1739f47548e9844a237c2fe44ce12e1f",
+  "validator": "2.0.0-dev.3.10",
+  "issues": {
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 0,
+    "numHints": 0,
+    "messages": [],
+    "truncated": false
+  },
+  "chrome": "159.0.8154.113",
+  "three": "175",
+  "skinned": 1,
+  "joints": 37,
+  "clip": "huobao_standing_idle",
+  "seconds": 3,
+  "maps": [
+    "map",
+    "normalMap",
+    "roughnessMap",
+    "metalnessMap",
+    "aoMap"
+  ],
+  "frames": [
+    {
+      "time": 0,
+      "red": 49446,
+      "glError": 0,
+      "calls": 1,
+      "triangles": 9790
+    },
+    {
+      "time": 1.0333333333333334,
+      "red": 51348,
+      "glError": 0,
+      "calls": 1,
+      "triangles": 9790
+    },
+    {
+      "time": 1.5,
+      "red": 50945,
+      "glError": 0,
+      "calls": 1,
+      "triangles": 9790
+    },
+    {
+      "time": 2.6,
+      "red": 49695,
+      "glError": 0,
+      "calls": 1,
+      "triangles": 9790
+    },
+    {
+      "time": 3,
+      "red": 49446,
+      "glError": 0,
+      "calls": 1,
+      "triangles": 9790
+    }
+  ]
+}

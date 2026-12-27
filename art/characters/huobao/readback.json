@@ -1,0 +1,36 @@
+{
+  "blender": "5.3.1",
+  "sha256": "6b9ea442544b970d46e799eda1e4672a1739f47548e9844a237c2fe44ce12e1f",
+  "bytes": 1464368,
+  "triangles": 9790,
+  "primitives": 1,
+  "vertices": 7897,
+  "joints": 37,
+  "textures": [
+    [
+      1024,
+      1024
+    ],
+    [
+      1024,
+      1024
+    ],
+    [
+      1024,
+      1024
+    ]
+  ],
+  "clip": "huobao_standing_idle",
+  "frames": 91,
+  "height_m": 1.975,
+  "foot_error_mm": 0.00034,
+  "loop_error_mm": 0.0,
+  "peak_displacement_mm": {
+    "head": 33.695,
+    "lid.R": 121.996,
+    "jaw": 20.812,
+    "fore.L": 26.943,
+    "wing.R": 21.835,
+    "tail.06": 87.793
+  }
+}
