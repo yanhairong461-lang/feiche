@@ -1,0 +1,56 @@
+[
+  {
+    "name": "huobao",
+    "contacts": 217932,
+    "maxError": 7.105427357601002e-15,
+    "travel": 0.04556244474313333,
+    "handError": 2.482534153247273e-16,
+    "brake": true,
+    "switched": true
+  },
+  {
+    "name": "mika",
+    "contacts": 217932,
+    "maxError": 7.105427357601002e-15,
+    "travel": 0.04826209571327666,
+    "handError": 2.482534153247273e-16,
+    "brake": true,
+    "switched": true
+  },
+  {
+    "name": "shanshan",
+    "contacts": 217932,
+    "maxError": 7.105427357601002e-15,
+    "travel": 0.044072173986872784,
+    "handError": 2.482534153247273e-16,
+    "brake": true,
+    "switched": true
+  },
+  {
+    "name": "gulu",
+    "contacts": 217932,
+    "maxError": 7.105427357601002e-15,
+    "travel": 0.049057071434136325,
+    "handError": 2.482534153247273e-16,
+    "brake": true,
+    "switched": true
+  },
+  {
+    "name": "shidun",
+    "contacts": 217932,
+    "maxError": 7.105427357601002e-15,
+    "travel": 0.044204749595534644,
+    "handError": 2.498001805406602e-16,
+    "brake": true,
+    "switched": true
+  },
+  {
+    "name": "paopao",
+    "contacts": 217932,
+    "maxError": 7.105427357601002e-15,
+    "travel": 0.04406104185915891,
+    "handError": 2.2887833992611187e-16,
+    "brake": true,
+    "switched": true
+  }
+]

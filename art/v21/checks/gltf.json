@@ -1,0 +1,146 @@
+{
+  "huobao_kart0.glb": {
+    "tris": 9912,
+    "size": 260724,
+    "errors": 0,
+    "warnings": 0
+  },
+  "huobao_kart1.glb": {
+    "tris": 6120,
+    "size": 182520,
+    "errors": 0,
+    "warnings": 0
+  },
+  "huobao_driver0.glb": {
+    "tris": 7452,
+    "size": 240808,
+    "errors": 0,
+    "warnings": 0
+  },
+  "huobao_driver1.glb": {
+    "tris": 5132,
+    "size": 180888,
+    "errors": 0,
+    "warnings": 0
+  },
+  "mika_kart0.glb": {
+    "tris": 8296,
+    "size": 202036,
+    "errors": 0,
+    "warnings": 0
+  },
+  "mika_kart1.glb": {
+    "tris": 5272,
+    "size": 150756,
+    "errors": 0,
+    "warnings": 0
+  },
+  "mika_driver0.glb": {
+    "tris": 3740,
+    "size": 125308,
+    "errors": 0,
+    "warnings": 0
+  },
+  "mika_driver1.glb": {
+    "tris": 2326,
+    "size": 89132,
+    "errors": 0,
+    "warnings": 0
+  },
+  "shanshan_kart0.glb": {
+    "tris": 12728,
+    "size": 320592,
+    "errors": 0,
+    "warnings": 0
+  },
+  "shanshan_kart1.glb": {
+    "tris": 7280,
+    "size": 220100,
+    "errors": 0,
+    "warnings": 0
+  },
+  "shanshan_driver0.glb": {
+    "tris": 5024,
+    "size": 166836,
+    "errors": 0,
+    "warnings": 0
+  },
+  "shanshan_driver1.glb": {
+    "tris": 3418,
+    "size": 124088,
+    "errors": 0,
+    "warnings": 0
+  },
+  "gulu_kart0.glb": {
+    "tris": 7288,
+    "size": 171820,
+    "errors": 0,
+    "warnings": 0
+  },
+  "gulu_kart1.glb": {
+    "tris": 4944,
+    "size": 132740,
+    "errors": 0,
+    "warnings": 0
+  },
+  "gulu_driver0.glb": {
+    "tris": 5118,
+    "size": 164888,
+    "errors": 0,
+    "warnings": 0
+  },
+  "gulu_driver1.glb": {
+    "tris": 3510,
+    "size": 124380,
+    "errors": 0,
+    "warnings": 0
+  },
+  "shidun_kart0.glb": {
+    "tris": 12148,
+    "size": 283760,
+    "errors": 0,
+    "warnings": 0
+  },
+  "shidun_kart1.glb": {
+    "tris": 8084,
+    "size": 215788,
+    "errors": 0,
+    "warnings": 0
+  },
+  "shidun_driver0.glb": {
+    "tris": 9634,
+    "size": 316136,
+    "errors": 0,
+    "warnings": 0
+  },
+  "shidun_driver1.glb": {
+    "tris": 6772,
+    "size": 238952,
+    "errors": 0,
+    "warnings": 0
+  },
+  "paopao_kart0.glb": {
+    "tris": 8712,
+    "size": 215736,
+    "errors": 0,
+    "warnings": 0
+  },
+  "paopao_kart1.glb": {
+    "tris": 5936,
+    "size": 167116,
+    "errors": 0,
+    "warnings": 0
+  },
+  "paopao_driver0.glb": {
+    "tris": 5580,
+    "size": 183264,
+    "errors": 0,
+    "warnings": 0
+  },
+  "paopao_driver1.glb": {
+    "tris": 3790,
+    "size": 135520,
+    "errors": 0,
+    "warnings": 0
+  }
+}

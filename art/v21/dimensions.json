@@ -1,0 +1,404 @@
+{
+  "huobao": [
+    {
+      "bounds": [
+        [
+          -1.06,
+          1.06
+        ],
+        [
+          -1.5542,
+          1.5542
+        ],
+        [
+          0.0,
+          1.498
+        ]
+      ],
+      "length": 3.1084,
+      "width": 2.12,
+      "wheelbase": 1.755,
+      "track": 1.678,
+      "seat": 0.842,
+      "shoulder": 1.366,
+      "head": 1.895,
+      "tip": 2.4433,
+      "kart": {
+        "triangles": 9912,
+        "bytes": 260724
+      },
+      "driver": {
+        "triangles": 7452,
+        "bytes": 240808
+      }
+    },
+    {
+      "bounds": [
+        [
+          -1.0569,
+          1.0569
+        ],
+        [
+          -1.5542,
+          1.5476
+        ],
+        [
+          0.0,
+          1.4894
+        ]
+      ],
+      "length": 3.1018,
+      "width": 2.1138,
+      "wheelbase": 1.755,
+      "track": 1.678,
+      "seat": 0.842,
+      "shoulder": 1.366,
+      "head": 1.895,
+      "tip": 2.4432,
+      "kart": {
+        "triangles": 6120,
+        "bytes": 182520
+      },
+      "driver": {
+        "triangles": 5132,
+        "bytes": 180888
+      }
+    },
+    84768
+  ],
+  "mika": [
+    {
+      "bounds": [
+        [
+          -1.063,
+          1.063
+        ],
+        [
+          -1.6011,
+          1.483
+        ],
+        [
+          0.0,
+          1.49
+        ]
+      ],
+      "length": 3.0841,
+      "width": 2.126,
+      "wheelbase": 1.723,
+      "track": 1.696,
+      "seat": 0.803,
+      "shoulder": 1.316,
+      "head": 1.87,
+      "tip": 2.2688,
+      "kart": {
+        "triangles": 8296,
+        "bytes": 202036
+      },
+      "driver": {
+        "triangles": 3740,
+        "bytes": 125308
+      }
+    },
+    {
+      "bounds": [
+        [
+          -1.0599,
+          1.0599
+        ],
+        [
+          -1.5999,
+          1.483
+        ],
+        [
+          0.0,
+          1.4394
+        ]
+      ],
+      "length": 3.0829,
+      "width": 2.1198,
+      "wheelbase": 1.723,
+      "track": 1.696,
+      "seat": 0.803,
+      "shoulder": 1.316,
+      "head": 1.87,
+      "tip": 2.2688,
+      "kart": {
+        "triangles": 5272,
+        "bytes": 150756
+      },
+      "driver": {
+        "triangles": 2326,
+        "bytes": 89132
+      }
+    },
+    53608
+  ],
+  "shanshan": [
+    {
+      "bounds": [
+        [
+          -1.129,
+          1.129
+        ],
+        [
+          -1.5844,
+          1.5075
+        ],
+        [
+          0.0,
+          1.893
+        ]
+      ],
+      "length": 3.0919,
+      "width": 2.258,
+      "wheelbase": 1.72,
+      "track": 1.736,
+      "seat": 0.943,
+      "shoulder": 1.444,
+      "head": 1.975,
+      "tip": 2.4864,
+      "kart": {
+        "triangles": 12728,
+        "bytes": 320592
+      },
+      "driver": {
+        "triangles": 5024,
+        "bytes": 166836
+      }
+    },
+    {
+      "bounds": [
+        [
+          -1.1259,
+          1.1259
+        ],
+        [
+          -1.5844,
+          1.5075
+        ],
+        [
+          0.0,
+          1.8916
+        ]
+      ],
+      "length": 3.0919,
+      "width": 2.2518,
+      "wheelbase": 1.72,
+      "track": 1.736,
+      "seat": 0.943,
+      "shoulder": 1.444,
+      "head": 1.975,
+      "tip": 2.4863,
+      "kart": {
+        "triangles": 7280,
+        "bytes": 220100
+      },
+      "driver": {
+        "triangles": 3418,
+        "bytes": 124088
+      }
+    },
+    95248
+  ],
+  "gulu": [
+    {
+      "bounds": [
+        [
+          -1.1359,
+          1.1365
+        ],
+        [
+          -1.4432,
+          1.461
+        ],
+        [
+          0.0,
+          1.516
+        ]
+      ],
+      "length": 2.9042,
+      "width": 2.2724,
+      "wheelbase": 1.412,
+      "track": 1.52,
+      "seat": 0.896,
+      "shoulder": 1.384,
+      "head": 1.723,
+      "tip": 2.4389,
+      "kart": {
+        "triangles": 7288,
+        "bytes": 171820
+      },
+      "driver": {
+        "triangles": 5118,
+        "bytes": 164888
+      }
+    },
+    {
+      "bounds": [
+        [
+          -1.1359,
+          1.1365
+        ],
+        [
+          -1.4432,
+          1.461
+        ],
+        [
+          0.0,
+          1.5074
+        ]
+      ],
+      "length": 2.9042,
+      "width": 2.2724,
+      "wheelbase": 1.412,
+      "track": 1.52,
+      "seat": 0.896,
+      "shoulder": 1.384,
+      "head": 1.723,
+      "tip": 2.4389,
+      "kart": {
+        "triangles": 4944,
+        "bytes": 132740
+      },
+      "driver": {
+        "triangles": 3510,
+        "bytes": 124380
+      }
+    },
+    64808
+  ],
+  "shidun": [
+    {
+      "bounds": [
+        [
+          -1.162,
+          1.162
+        ],
+        [
+          -1.6015,
+          1.5515
+        ],
+        [
+          0.0,
+          1.6771
+        ]
+      ],
+      "length": 3.153,
+      "width": 2.324,
+      "wheelbase": 1.79,
+      "track": 1.79,
+      "seat": 0.965,
+      "shoulder": 1.503,
+      "head": 1.963,
+      "tip": 2.4143,
+      "kart": {
+        "triangles": 12148,
+        "bytes": 283760
+      },
+      "driver": {
+        "triangles": 9634,
+        "bytes": 316136
+      }
+    },
+    {
+      "bounds": [
+        [
+          -1.159,
+          1.159
+        ],
+        [
+          -1.6015,
+          1.5515
+        ],
+        [
+          0.0,
+          1.6709
+        ]
+      ],
+      "length": 3.153,
+      "width": 2.318,
+      "wheelbase": 1.79,
+      "track": 1.79,
+      "seat": 0.965,
+      "shoulder": 1.503,
+      "head": 1.963,
+      "tip": 2.4144,
+      "kart": {
+        "triangles": 8084,
+        "bytes": 215788
+      },
+      "driver": {
+        "triangles": 6772,
+        "bytes": 238952
+      }
+    },
+    135064
+  ],
+  "paopao": [
+    {
+      "bounds": [
+        [
+          -1.073,
+          1.073
+        ],
+        [
+          -1.6011,
+          1.5265
+        ],
+        [
+          0.0,
+          1.461
+        ]
+      ],
+      "length": 3.1276,
+      "width": 2.146,
+      "wheelbase": 1.59,
+      "track": 1.692,
+      "seat": 0.774,
+      "shoulder": 1.29,
+      "head": 1.814,
+      "tip": 2.2401,
+      "kart": {
+        "triangles": 8712,
+        "bytes": 215736
+      },
+      "driver": {
+        "triangles": 5580,
+        "bytes": 183264
+      }
+    },
+    {
+      "bounds": [
+        [
+          -1.0699,
+          1.0699
+        ],
+        [
+          -1.5999,
+          1.5265
+        ],
+        [
+          0.0,
+          1.424
+        ]
+      ],
+      "length": 3.1264,
+      "width": 2.1398,
+      "wheelbase": 1.59,
+      "track": 1.692,
+      "seat": 0.774,
+      "shoulder": 1.29,
+      "head": 1.814,
+      "tip": 2.2414,
+      "kart": {
+        "triangles": 5936,
+        "bytes": 167116
+      },
+      "driver": {
+        "triangles": 3790,
+        "bytes": 135520
+      }
+    },
+    67832
+  ]
+}

@@ -4,6 +4,7 @@ import { TRACK, clamp } from './race.js';
 import { chassisHeading, groundRoadster, roadSampler, roadsterShadow } from './road-contact.js';
 
 import { fleetModels as models, driverRig, finishFleet } from './drivers.js';
+import { loadPair, ports, seatDriver } from './lineup.js';
 import { mountDragon } from './huobao.js';
 import { loadChiyan, rigChiyan } from './chiyan.js';
 
@@ -285,7 +286,7 @@ function makeCar(scene,model,soft,id){
   model.traverse(part=>{
     if(!part.isMesh)return;
     part.receiveShadow=true;
-    if(model.userData.redline){
+    if(model.userData.redline||model.userData.v21){
       part.userData.baseOpacity=part.material.opacity;
       part.material.envMapIntensity=1.16;
       if(part.name==='windscreen')part.material.depthWrite=false;
@@ -335,7 +336,7 @@ function makeCar(scene,model,soft,id){
         #include <colorspace_fragment>
       }`
   });
-  const [nozzleX,nozzleY,nozzleZ]=[
+  const [nozzleX,nozzleY,nozzleZ]=model.userData.v21?ports[id]:[
     [.365,.27,1.73],[.212,.423,1.373],[.365,.484,1.538],
     [.365,.501,1.074],[.365,.408,1.78],[.365,.383,1.819]
   ][id];
@@ -359,7 +360,7 @@ function makeCar(scene,model,soft,id){
   const front=wheels.find(w=>w.name.includes('front')).position;
   const rear=wheels.find(w=>w.name.includes('back')).position;
   const axles=new T.Vector4(Math.abs(front.x),front.z,Math.abs(rear.x),rear.z);
-  const pilot=id?driverRig(model,id):null;
+  const pilot=model.userData.v21?seatDriver(model,id):id?driverRig(model,id):null;
   return {group,model,head,eyes:model.getObjectByName('iris'),wheels,wings,jets,smoke,shadow,axles,pilot};
 }
 
@@ -403,7 +404,7 @@ function pose(vehicle,c,time,home,sample,camera,winner){
       wing.rotation.y=Math.sign(wing.position.x)*(.39+.14*Math.cos(time*5)+(c.boost>0 ? .27 : 0));
     }
   }else{
-    vehicle.pilot(c,time,home,bend);
+    vehicle.pilot(c,time,home,bend,camera.position.distanceTo(group.position),winner);
   }
   const angle=clamp(q.curve*(vehicle.axles.y-vehicle.axles.w)+turn*.22-slip*.26,-.39,.39);
   for(const wheel of wheels){
@@ -483,8 +484,16 @@ export async function createIslandRenderer(canvas){
   const loader=new GLTFLoader();
   const load=name=>loader.loadAsync('./assets/'+name+'.glb').then(result=>result.scene);
   const legacy=()=>load(models[0]);
-  const [island,...racers]=await Promise.all([load('windmill_mountain'),
-    loadChiyan(loader,legacy),...models.slice(1).map(load)]);
+  const oldRoster=new URLSearchParams(location.search).get('fleet')==='legacy';
+  const roster=models.map((name,id)=>{
+    const previous=()=>id?load(name):loadChiyan(loader,legacy);
+    if(oldRoster)return previous();
+    return loadPair(load,id).catch(error=>{
+      console.warn('恢复旧车',name,error);
+      return previous();
+    });
+  });
+  const [island,...racers]=await Promise.all([load('windmill_mountain'),...roster]);
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFShadowMap;
@@ -533,13 +542,17 @@ export async function createIslandRenderer(canvas){
   const soft=radialTexture();
   waterfallSpray(scene,time);
   const cars=racers.map((racer,id)=>makeCar(scene,racer,soft,id));
-  await mountDragon(loader,cars[0],canvas);
+  if(!cars[0].model.userData.v21)await mountDragon(loader,cars[0],canvas);
+  canvas.dataset.lineup=cars.map(c=>c.model.userData.v21?'1':'0').join('');
   if(cars[0].model.userData.redline&&!cars[0].dragon){
     scene.remove(cars[0].group);
     cars[0]=makeCar(scene,await legacy(),soft,0);
   }
   if(cars[0].model.userData.redline)cars[0].redline=rigChiyan(cars[0],loader,canvas);
-  else canvas.dataset.car='legacy';
+  else if(cars[0].model.userData.v21){
+    canvas.dataset.car='v21';
+    canvas.dataset.huobao='v21';
+  }else canvas.dataset.car='legacy';
   const bench=new URLSearchParams(location.search).has('bench');
   let drawn=0;
   if(bench)cars.forEach((car,id)=>car.model.traverse(node=>{

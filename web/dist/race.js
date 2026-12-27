@@ -4,7 +4,7 @@ export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const mod=(v,n)=>((v%n)+n)%n;
 export const RACERS=[
  {name:'火宝',car:'赤焰号',color:'#f24a32',accent:'#ffd170',top:23.1,acc:7.3,handling:1.02,mass:1.0,desc:'极速 · 复古火焰跑车'},
- {name:'米卡',car:'青澜号',color:'#12bcae',accent:'#e9fff6',top:22.1,acc:7.8,handling:1.18,mass:.85,desc:'操控 · 三轮电动赛车'},
+ {name:'米卡',car:'青澜号',color:'#12bcae',accent:'#e9fff6',top:22.1,acc:7.8,handling:1.18,mass:.85,desc:'操控 · 四轮科技赛车'},
  {name:'闪闪',car:'雷鸣号',color:'#ffc024',accent:'#fff4bc',top:22.5,acc:8.4,handling:1.04,mass:.93,desc:'加速 · 沙地越野车'},
  {name:'咕噜',car:'月影号',color:'#ac63ef',accent:'#fbd5ff',top:22.8,acc:7.2,handling:1.12,mass:.90,desc:'漂移 · 飞碟造型赛车'},
  {name:'石墩',car:'林虎号',color:'#79a948',accent:'#d6bf84',top:21.9,acc:6.9,handling:.88,mass:1.38,desc:'稳定 · 重型越野皮卡'},

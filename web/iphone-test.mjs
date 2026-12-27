@@ -10,7 +10,7 @@ if(!Object.values(os.networkInterfaces()).flat().some(i=>i.address===host)||
   !/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(host))throw Error('Select an assigned private Wi-Fi address');
 const root=fileURLToPath(new URL('./dist/',import.meta.url));
 const prefix='/'+randomBytes(9).toString('base64url')+'/';
-const dest=fileURLToPath(new URL('../art/cars/chiyan_v010/checks/',import.meta.url));
+const dest=fileURLToPath(new URL('../art/v21/checks/',import.meta.url));
 await fs.mkdir(dest,{recursive:true});
 let readings=0;
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.glb':'model/gltf-binary','.png':'image/png','.json':'application/json'};
@@ -28,13 +28,13 @@ const server=http.createServer(async(req,res)=>{
     let raw='';
     for await(const c of req){raw+=c;if(raw.length>2048)return stop(413);}
     const r=JSON.parse(raw),record={};
-    if(!['legacy','v010-lod0','v010-lod1'].includes(r.car))return stop(400);
+    if(!['v21','legacy','v010-lod0','v010-lod1'].includes(r.car))return stop(400);
     record.car=r.car;
     for(const k of ['width','height','frames','elapsedMs','fps','p95Ms','over50','readyMs','sixFrames','sixMs','sixFps']){
       if(!Number.isFinite(r[k])||r[k]<0)return stop(400);
       record[k]=r[k];
     }
-    if(!['iPhone','iPad','desktop'].includes(r.device)||!['legacy','v09-lod0','v09-lod1'].includes(r.driver))return stop(400);
+    if(!['iPhone','iPad','desktop'].includes(r.device)||!['v21','legacy','v09-lod0','v09-lod1'].includes(r.driver))return stop(400);
     Object.assign(record,{device:r.device,safari:r.safari===true,driver:r.driver,three:r.renderer==='p1',huobao:r.selected==='火宝'});
     readings++;
     await fs.writeFile(path.join(dest,'mobile_'+Date.now()+'.json'),JSON.stringify(record,null,2)+'\n',{flag:'wx'});
