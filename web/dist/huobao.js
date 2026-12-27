@@ -64,7 +64,7 @@ export async function mountDragon(loader,car,canvas){
   let first;
   try{first=createPilot(await loader.loadAsync(url(low?1:0)));}
   catch(e){console.warn('火宝沿用原版模型',e);return;}
-  const old=['huobao','huobao_head','wing_l','wing_r'].map(n=>car.model.getObjectByName(n));
+  const old=car.model.userData.redline?[]:['huobao','huobao_head','wing_l','wing_r'].map(n=>car.model.getObjectByName(n));
   if(old.some(o=>!o))return;
   const pilots=[null,null];
   const mount=(p,i)=>{
@@ -90,6 +90,7 @@ export async function mountDragon(loader,car,canvas){
     const elapsed=prev===undefined?0:Math.max(0,t-prev);
     prev=t;
     steer+=(clamp(c.steer||0,-1,1)-steer)*(1-Math.exp(-elapsed*14));
+    car.steerInput=clamp(steer*.91+bend*.4,-1,1);
     pilots[i].update(t,steer,bend,home,c.boost>0,c.drift,winner);
   };
   canvas.dataset.huobao='v09-lod'+last;

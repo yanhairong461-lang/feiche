@@ -1,0 +1,31 @@
+
+> turbo-island-web@0.8.0 test:all
+> npm test && npm run test:rooms
+
+
+> turbo-island-web@0.8.0 test
+> node tests/simulation.test.mjs && node tests/geometry.test.mjs && node tests/fleet.test.mjs && node tests/chiyan.test.mjs && node tests/mountain.test.mjs
+
+PASS: six cars, countdown, steering, drift, nitro, 3 laps, rank and finish. { trackLength: '858.15', rank: 1, finish: '110.07' }
+PASS: closed mountain circuit, seven named world groups, six genuine mesh models. {
+  metres: 858.1486577468412,
+  elevation: 33.96656980226007,
+  vertices: 656211,
+  groups: 7
+}
+PASS huobao_p1 14124 triangles 4 wheels
+PASS fleet/mika 13710 triangles 3 wheels
+PASS fleet/shanshan 14220 triangles 4 wheels
+PASS fleet/gulu 14567 triangles 4 wheels
+PASS fleet/shidun 14575 triangles 4 wheels
+PASS fleet/paopao 13126 triangles 4 wheels
+PASS 1253109 tyre contacts, max error (m) 1.4210854715202004e-14
+PASS chiyan LOD 0 14000 triangles 421344 bytes
+PASS chiyan LOD 1 8278 triangles 263788 bytes
+PASS chiyan pivots, material slots and shared atlas
+PASS: shared mountain profile, deck isolation, gates, pads, barriers, lap seam. { finished: 25, near: 64251 }
+
+> turbo-island-web@0.8.0 test:rooms
+> node tests/rooms.test.mjs
+
+PASS: real WebSocket two clients, unique racers, shared authority, two humans and four AI, synchronized movement.

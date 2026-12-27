@@ -1,0 +1,8 @@
+*.blend1
+__pycache__/
+proofs/
+clearance.json
+checks/*_garage.png
+checks/race_select_*.png
+checks/*_driving.png
+!checks/high_driving.png

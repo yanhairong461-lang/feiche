@@ -1,0 +1,22 @@
+{
+  "device": "desktop",
+  "safari": false,
+  "renderer": "p1",
+  "selected": "火宝",
+  "driver": "v09-lod0",
+  "car": "v010-lod0",
+  "readyMs": 2202,
+  "sixFrames": 953,
+  "sixMs": 10004,
+  "sixFps": 95.27,
+  "width": 396,
+  "height": 704,
+  "frames": 953,
+  "elapsedMs": 10004,
+  "fps": 95.27,
+  "p95Ms": 18.2,
+  "over50": 1,
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "finish": "第 4 名 · 01:54.11",
+  "results": 6
+}

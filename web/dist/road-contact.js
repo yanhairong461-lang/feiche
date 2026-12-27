@@ -147,6 +147,7 @@ export function roadsterShadow(sun){
       }
       group.updateMatrixWorld(true);
       for(const {node,mask} of parts){
+        mask.geometry=node.geometry;
         mask.visible=node.visible;
         for(let p=node.parent;p&&p!==model;p=p.parent)mask.visible=mask.visible&&p.visible;
         if(mask.visible)mask.matrix.copy(node.matrixWorld);

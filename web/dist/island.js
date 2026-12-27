@@ -5,6 +5,7 @@ import { chassisHeading, groundRoadster, roadSampler, roadsterShadow } from './r
 
 import { fleetModels as models, driverRig, finishFleet } from './drivers.js';
 import { mountDragon } from './huobao.js';
+import { loadChiyan, rigChiyan } from './chiyan.js';
 
 function skyDome(){
   return new T.Mesh(new T.SphereGeometry(350,32,18),new T.ShaderMaterial({
@@ -284,10 +285,16 @@ function makeCar(scene,model,soft,id){
   model.traverse(part=>{
     if(!part.isMesh)return;
     part.receiveShadow=true;
-    part.material.side=T.DoubleSide;
-    part.material.envMapIntensity=part.material.metalness>.5?1.55:.47;
-    dragonFinish(part);
-    if(id)finishFleet(part);
+    if(model.userData.redline){
+      part.userData.baseOpacity=part.material.opacity;
+      part.material.envMapIntensity=1.16;
+      if(part.name==='windscreen')part.material.depthWrite=false;
+    }else{
+      part.material.side=T.DoubleSide;
+      part.material.envMapIntensity=part.material.metalness>.5?1.55:.47;
+      dragonFinish(part);
+      if(id)finishFleet(part);
+    }
     if(part.name.startsWith('wheel_')){
       part.userData.radius=part.position.y;
       part.userData.rest=part.position.clone();
@@ -385,6 +392,7 @@ function pose(vehicle,c,time,home,sample,camera,winner){
   const bend=Math.atan2(Math.sin(ahead),Math.cos(ahead));
   if(vehicle.dragon){
     vehicle.dragon(c,time,home,bend,camera.position.distanceTo(group.position),winner);
+    vehicle.redline?.(c,time,home,camera.position.distanceTo(group.position));
   }else if(head){
     head.rotation.y=home ? .32+.14*Math.sin(time) : clamp(bend+.36*turn,-.56,.56);
     head.rotation.z=-turn*.095+.018*Math.sin(time*3);
@@ -473,9 +481,10 @@ function waterfallSpray(scene,time){
 
 export async function createIslandRenderer(canvas){
   const loader=new GLTFLoader();
-  const [island,...racers]=await Promise.all(['windmill_mountain',...models].map(
-    name=>loader.loadAsync('./assets/'+name+'.glb').then(result=>result.scene)
-  ));
+  const load=name=>loader.loadAsync('./assets/'+name+'.glb').then(result=>result.scene);
+  const legacy=()=>load(models[0]);
+  const [island,...racers]=await Promise.all([load('windmill_mountain'),
+    loadChiyan(loader,legacy),...models.slice(1).map(load)]);
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.PCFShadowMap;
@@ -525,6 +534,20 @@ export async function createIslandRenderer(canvas){
   waterfallSpray(scene,time);
   const cars=racers.map((racer,id)=>makeCar(scene,racer,soft,id));
   await mountDragon(loader,cars[0],canvas);
+  if(cars[0].model.userData.redline&&!cars[0].dragon){
+    scene.remove(cars[0].group);
+    cars[0]=makeCar(scene,await legacy(),soft,0);
+  }
+  if(cars[0].model.userData.redline)cars[0].redline=rigChiyan(cars[0],loader,canvas);
+  else canvas.dataset.car='legacy';
+  const bench=new URLSearchParams(location.search).has('bench');
+  let drawn=0;
+  if(bench)cars.forEach((car,id)=>car.model.traverse(node=>{
+    if(node.isMesh)node.onBeforeRender=(_renderer,_scene,view)=>{
+      if(view===camera)drawn|=1<<id;
+    };
+  }));
+  canvas.dataset.readyMs=String(Math.round(performance.now()));
   const preview={s:9,lat:0,steer:0,boost:0};
   const focus=new T.Vector3();
   const eye=new T.Vector3(),aim=new T.Vector3(),lastAnchor=new T.Vector3();
@@ -586,7 +609,9 @@ export async function createIslandRenderer(canvas){
           !home&&car.finished!==null&&race.ranking()[0].id===car.id);
       }
       shadow.update(renderer,cars[selected]);
+      drawn=0;
       renderer.render(scene,camera);
+      if(bench)canvas.dataset.six=drawn===63?'1':'0';
     }
   };
 }
