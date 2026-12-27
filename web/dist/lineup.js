@@ -96,8 +96,8 @@ export function seatDriver(model,id){
     }
     for(const wing of wings)wing.rotation.z=Math.sign(wing.position.x)*(.081*Math.sin(5*t)+(boost ? .22:0));
     for(const rod of feelers)rod.rotation.x=.14*Math.sin(5*t+rod.position.x*4)+(boost ? .24:0);
-    if(dt>0&&dt<.25&&velocity-c.vel>2*dt)brakeUntil=t+.19;
-    velocity=c.vel||0;
-    if(brake)brake.material.emissiveIntensity=brakeUntil>t||c.drift||c.finished!=null?3:.48;
+    if(dt>0&&dt<.25&&velocity-Math.abs(c.vel)>2*dt)brakeUntil=t+.19;
+    velocity=Math.abs(c.vel||0);
+    if(brake)brake.material.emissiveIntensity=(c.brake>0||brakeUntil>t||c.drift||c.finished!=null)?3:.48;
   };
 }

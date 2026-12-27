@@ -1,0 +1,223 @@
+import {clamp,mod,TRACK} from './race.js';
+
+// Each spectrum describes a repeating crank cycle. Odd partials carry irregular firing,
+// while the brighter second layer follows induction, motor or turbine speed.
+const engines=[
+  {order:2, partials:[.68,.26,1,.21,.5,.13,.35,.18,.2], overtone:2.03, tone:'triangle', cutoff:1800, air:.37},
+  {order:3, partials:[1,.17,.05,.18,.04], overtone:3.01, tone:'sine', cutoff:3200, air:.12},
+  {order:1.5, partials:[.66,1,.35,.47,.18,.32,.28,.06,.23,.13], overtone:3.98, tone:'sawtooth', cutoff:2550, air:.58},
+  {order:2.4, partials:[1,.23,.55,.12,.09], overtone:1.51, tone:'sine', cutoff:1400, air:.21},
+  {order:1, partials:[.42,1,.74,.54,.2,.48,.31,.13,.19,.1,.15], overtone:2.01, tone:'triangle', cutoff:1100, air:.73},
+  {order:2.5, partials:[.81,.55,.15,.27,.09,.12,.06], overtone:2.49, tone:'sine', cutoff:2800, air:.47}
+];
+
+function set(param,value,now,tau=.035){
+  param.setTargetAtTime(value,now,tau);
+}
+function gain(ctx,out,level=0){
+  const node=ctx.createGain();
+  node.gain.value=level;
+  node.connect(out);
+  return node;
+}
+function filter(ctx,out,type,hz,q){
+  const node=ctx.createBiquadFilter();
+  node.type=type;
+  node.frequency.value=hz;
+  node.Q.value=q;
+  node.connect(out);
+  return node;
+}
+function loop(ctx,buffer,out,offset){
+  const source=ctx.createBufferSource();
+  source.buffer=buffer;
+  source.loop=true;
+  source.connect(out);
+  source.start(0,offset);
+}
+
+function motor(ctx,out,spec){
+  const panner=ctx.createStereoPanner();
+  panner.connect(out);
+  const level=gain(ctx,panner);
+  const intake=filter(ctx,level,'lowpass',500,.68);
+  const crank=ctx.createOscillator();
+  const imag=Float32Array.from([0,...spec.partials]);
+  crank.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(imag.length),imag));
+  crank.frequency.value=40;
+  // Small irregular timing variations at idle and the beating of paired cylinders.
+  const flutter=ctx.createOscillator();
+  const wobble=gain(ctx,crank.detune);
+  flutter.frequency.value=4+spec.order;
+  flutter.connect(wobble);
+  flutter.start();
+  crank.connect(intake);
+  crank.start();
+  const whine=ctx.createOscillator();
+  whine.type=spec.tone;
+  const harmonics=gain(ctx,intake);
+  whine.connect(harmonics);
+  whine.start();
+  return (car,own,distance,pan,doppler,now)=>{
+    const rpm=car.rpm;
+    const hz=spec.order*rpm/60*doppler;
+    const drive=car.shift>0 ? .25 : 1;
+    set(wobble.gain,5+spec.air*(rpm<2000 ? 42 : 13),now);
+    set(flutter.frequency,4+spec.order+rpm/1650,now);
+    const power=car.load*.68+car.throttle*.32;
+    const volume=own ? .235 : .092/(1+(distance/6)**2);
+    set(panner.pan,pan,now);
+    set(level.gain,car.finished!=null||distance>38?0:volume*(.34+.58*power+.16*rpm/9000)*drive,now,.019);
+    set(crank.frequency,hz,now,.022);
+    set(whine.frequency,hz*spec.overtone,now,.028);
+    set(harmonics.gain,.07+.26*power+(car.boost>0 ? .14 : 0),now);
+    set(intake.frequency,Math.min(6400,300+hz*2+power*spec.cutoff)/(1+distance*.038),now);
+  };
+}
+
+export function createMixer(ctx,destination=ctx.destination){
+  const limit=ctx.createDynamicsCompressor();
+  limit.threshold.value=-11;
+  limit.ratio.value=5;
+  limit.attack.value=.004;
+  limit.release.value=.14;
+  // Round off overlapping exhaust and collision transients above half scale.
+  const output=ctx.createWaveShaper();
+  output.curve=Float32Array.from({length:2049},(_,i)=>{
+    const x=i/1024-1;
+    if(Math.abs(x)<=.5)return x;
+    return Math.sign(x)*(.5+.42*Math.tanh((Math.abs(x)-.5)/.42));
+  });
+  limit.connect(output);
+  output.connect(destination);
+  const main=gain(ctx,limit);
+  const motors=engines.map(spec=>motor(ctx,main,spec));
+  const noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+  const data=noise.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  const air=gain(ctx,main),rubber=gain(ctx,main),jet=gain(ctx,main),induction=gain(ctx,main);
+  const wind=filter(ctx,air,'lowpass',700,.65);
+  const squeal=filter(ctx,rubber,'bandpass',1100,4);
+  const hiss=filter(ctx,jet,'bandpass',1700,.75);
+  const throat=filter(ctx,induction,'bandpass',350,1.1);
+  [wind,squeal,hiss,throat].forEach((node,i)=>loop(ctx,noise,node,i*.37));
+  function transient(hz,end,amount,length,tonal=false){
+    const now=ctx.currentTime;
+    const envelope=gain(ctx,main);
+    envelope.gain.setValueAtTime(0,now);
+    envelope.gain.linearRampToValueAtTime(amount,now+.007);
+    envelope.gain.exponentialRampToValueAtTime(.0001,now+length);
+    const source=tonal?ctx.createOscillator():ctx.createBufferSource();
+    if(!tonal)source.buffer=noise;
+    const output=tonal?envelope:filter(ctx,envelope,'lowpass',hz,1.2);
+    source.connect(output);
+    const frequency=tonal?source.frequency:output.frequency;
+    frequency.setValueAtTime(hz,now);
+    frequency.exponentialRampToValueAtTime(end,now+length);
+    source.start(now);
+    source.stop(now+length+.01);
+  }
+  let previous,active=false,lastUpdate=-1;
+  return {
+    quiet(){
+      if(active)set(main.gain,0,ctx.currentTime,.012);
+      active=false;
+    },
+    update(race){
+      const p=race.player,now=ctx.currentTime;
+      if(active&&now-lastUpdate<.012)return;
+      lastUpdate=now;
+      if(!active)set(main.gain,.86,now,.02);
+      active=true;
+      if(previous?.race!==race){
+        previous={race,hits:p.hits,shifts:p.shifts,boost:false,pop:false};
+        transient(1900,240,.38,.36);
+        transient(42,142*engines[p.id].order,.15,.47,true);
+      }
+      for(const c of race.cars){
+        const own=c.id===p.id;
+        const gap=mod(c.s-p.s+TRACK.length*.5,TRACK.length)-TRACK.length*.5;
+        const side=p.lat-c.lat;
+        const distance=Math.hypot(gap,side);
+        const closing=(p.vel-c.vel)*gap/Math.max(1,distance);
+        motors[c.id](c,own,distance,side/Math.hypot(distance,2),clamp(1+closing/270,.9,1.11),now);
+      }
+      const speed=clamp(Math.abs(p.vel)/31,0,1);
+      set(air.gain,.35*speed**2,now,.11);
+      set(wind.frequency,360+speed*1100,now);
+      set(rubber.gain,p.skid*.34,now);
+      set(squeal.frequency,630+speed*650+Math.sin(now*32)*43,now);
+      set(induction.gain,p.load*engines[p.id].air*.35,now);
+      set(throat.frequency,165+p.rpm*.091,now);
+      set(jet.gain,p.boost>0 ? .19 : 0,now,.06);
+      set(hiss.frequency,1150+speed*1870,now);
+      if(p.boost>0&&!previous.boost)transient(500,4200,.32,.52);
+      if(p.shifts!==previous.shifts)transient(1500,105,.27,.115);
+      if(p.pop>0&&!previous.pop){
+        transient(2250,170,.35,.125);
+        transient(129,49,.18,.11,true);
+      }
+      if(p.hits!==previous.hits){
+        transient(3200,210,p.impact*.56,.28);
+        transient(146,36,p.impact*.38,.24,true);
+      }
+      previous.boost=p.boost>0;
+      previous.pop=p.pop>0;
+      previous.hits=p.hits;
+      previous.shifts=p.shifts;
+    }
+  };
+}
+
+export function raceAudio(button){
+  let context,mixer,muted=false;
+  function unlock(){
+    if(muted||document.hidden)return;
+    try{
+      if(!context){
+        const Audio=window.AudioContext||window.webkitAudioContext;
+        if(!Audio)throw Error('Web Audio unavailable');
+        context=new Audio();
+        mixer=createMixer(context);
+        const pulse=context.createBufferSource();
+        pulse.buffer=context.createBuffer(1,1,context.sampleRate);
+        pulse.connect(context.destination);
+        pulse.start();
+      }
+      if(context.state!=='running')context.resume().catch(()=>{});
+    }catch(error){
+      console.warn('赛车音效初始化失败',error);
+      muted=true;
+      button.textContent='音频不可用';
+      button.disabled=true;
+      context?.close().catch(()=>{});
+    }
+  }
+  function suspend(){
+    mixer?.quiet();
+    if(context?.state==='running')context.suspend().catch(()=>{});
+  }
+  button.onclick=()=>{
+    muted=!muted;
+    button.textContent=muted?'静音':'音效';
+    button.setAttribute('aria-pressed',String(!muted));
+    if(muted)suspend();
+    else unlock();
+  };
+  for(const event of ['pointerdown','touchend','keydown','click']){
+    window.addEventListener(event,()=>{
+      if(!context||context.state!=='running')unlock();
+    },{capture:true,passive:true});
+  }
+  window.addEventListener('pagehide',suspend);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)suspend();
+    else if(context)unlock();
+  });
+  window.addEventListener('pageshow',()=>{if(context)unlock()});
+  return (race,playing)=>{
+    if(!mixer)return;
+    if(playing&&!document.hidden&&!muted&&context.state==='running')mixer.update(race);
+    else mixer.quiet();
+  };
+}

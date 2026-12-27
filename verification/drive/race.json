@@ -1,0 +1,53 @@
+{
+  "idle": {
+    "speed": 0,
+    "rpm": 950,
+    "gear": "1",
+    "audio": "running",
+    "rms": 0.03327040690161576
+  },
+  "drive": {
+    "speed": 45,
+    "rpm": 5905,
+    "gear": "3",
+    "audio": "running",
+    "rms": 0.06687169721876354
+  },
+  "burst": {
+    "speed": 66,
+    "rpm": 6583,
+    "gear": "4",
+    "audio": "running",
+    "rms": 0.09283411498159379
+  },
+  "coast": {
+    "speed": 103,
+    "rpm": 7400,
+    "gear": "5",
+    "audio": "running",
+    "rms": 0.08207397721442253
+  },
+  "reverse": {
+    "speed": 10,
+    "rpm": 3167,
+    "gear": "R",
+    "audio": "running",
+    "rms": 0.055568695945466574
+  },
+  "paused": {
+    "speed": 9,
+    "rpm": 3016,
+    "gear": "R",
+    "audio": "running",
+    "rms": 0
+  },
+  "resumed": {
+    "speed": 36,
+    "rpm": 6242,
+    "gear": "2",
+    "audio": "running",
+    "rms": 0.07020729829042487
+  },
+  "errors": [],
+  "finish": "第 3 名 · 01:55.69"
+}

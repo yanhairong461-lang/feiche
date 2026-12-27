@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {RACERS,RaceSimulation} from '../dist/race.js';
+
+const report=[];
+for(const [id,car] of RACERS.entries()){
+  const sim=new RaceSimulation(id);
+  const p=sim.player;
+  sim.phase='running';
+  sim.cars=[p];
+  const step=(input={},frames=1)=>{
+    for(let i=0;i<frames;i++)sim.step(1/60,input);
+  };
+  const start=p.s;
+  step({steer:1},90);
+  assert.equal(p.s,start);
+  assert.equal(p.latVel,0);
+  const idle=p.rpm;
+  step({throttle:1},120);
+  const launch=p.vel;
+  assert(p.pitch<0&&p.rpm>idle&&p.shifts>0);
+  step({},40);
+  assert(p.vel<launch&&p.vel>launch*.7&&p.pitch>0);
+  step({throttle:1,steer:.62,drift:true},16);
+  assert(p.drift&&p.skid>0&&p.roll>0);
+  step({throttle:1,boost:true},30);
+  assert(p.boost>0&&p.vel>launch);
+  p.vel=20;
+  const brakeStart=p.s;
+  let frames=0;
+  while(p.vel>0&&frames++<150)step({brake:1,throttle:1});
+  assert.equal(p.vel,0);
+  assert.equal(p.boost,0);
+  const distance=p.s-brakeStart;
+  assert(distance>8&&distance<21);
+  step({brake:1},20);
+  assert.equal(p.vel,0);
+  const stop=p.s;
+  step({brake:1},90);
+  assert(p.gear===-1&&p.vel<0&&p.vel>=-6.2&&p.s<stop);
+  step({throttle:1},90);
+  assert(p.gear>=1&&p.vel>0);
+  report.push({car:car.name,kmhAt2s:(launch*3.6).toFixed(1),brakingFrom72m:distance.toFixed(2)});
+}
+console.table(report);
+const sim=new RaceSimulation();
+sim.phase='running';
+const driver=sim.player;
+const lead=sim.cars[0];
+sim.cars=[driver,lead];
+Object.assign(lead,{s:driver.s+4.34,lat:driver.lat,vel:8});
+driver.vel=20;
+sim.step(1/60,{throttle:1});
+assert(driver.hits===1&&lead.hits===1&&driver.impact>0);
+console.log('PASS pedals, idle, shift, grip, pitch, rollback, brakes, impact');

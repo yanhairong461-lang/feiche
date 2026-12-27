@@ -388,6 +388,12 @@ function pose(vehicle,c,time,home,sample,camera,winner){
   const slip=Math.atan2(c.latVel||0,Math.max(9,c.vel||0));
   const heading=chassisHeading(q,c.lat,slip*.65+turn*(c.drift ? .16 : .046));
   groundRoadster(vehicle,q,heading,sample);
+  // The wheels stay in the road frame, only the sprung body tilts.
+  if(model.userData.v21){
+    model.rotation.set(c.pitch||0,0,c.roll||0);
+    vehicle.inverseTilt??=new T.Quaternion();
+    vehicle.inverseTilt.copy(model.quaternion).invert();
+  }
   const look=TRACK.at(c.s+10,c.lat*.6);
   const ahead=Math.atan2(look.x-q.x,look.z-q.z)-heading;
   const bend=Math.atan2(Math.sin(ahead),Math.cos(ahead));
@@ -408,16 +414,23 @@ function pose(vehicle,c,time,home,sample,camera,winner){
   }
   const angle=clamp(q.curve*(vehicle.axles.y-vehicle.axles.w)+turn*.22-slip*.26,-.39,.39);
   for(const wheel of wheels){
+    if(vehicle.inverseTilt)wheel.position.applyQuaternion(vehicle.inverseTilt);
     const right=wheel.name.endsWith('_r');
-    wheel.rotation.set((right?-1:1)*c.s/wheel.userData.radius,
+    wheel.rotation.set((right?-1:1)*(c.travel??c.s)/wheel.userData.radius,
       (right?Math.PI:0)+(wheel.name.includes('front')?angle:0),0,'YXZ');
+    if(vehicle.inverseTilt)wheel.quaternion.premultiply(vehicle.inverseTilt);
   }
-  jets.visible=c.boost>0 && vehicle.opacity>.66;
+  jets.visible=(c.boost>0||c.pop>0) && vehicle.opacity>.66;
   jets.rotation.y=model.rotation.y;
   jets.position.x=jets.position.z*Math.sin(model.rotation.y);
-  jets.scale.z=.94+.08*Math.sin(time*42);
+  jets.scale.z=c.boost>0 ? (.74+.24*Math.min(1,c.vel/25))*(.94+.08*Math.sin(time*42)) : .17;
+  if(model.userData.v21){
+    jets.position.y=-jets.position.z*Math.sin(model.rotation.x);
+    jets.rotation.x=model.rotation.x;
+    jets.rotation.z=model.rotation.z;
+  }
   smoke.forEach((puff,i)=>{
-    puff.visible=vehicle.opacity>.66 && Boolean(c.drift||c.boost>0);
+    puff.visible=vehicle.opacity>.66 && Boolean(c.drift||c.boost>0||c.skid>.65);
     if(!puff.visible)return;
     const f=(time*1.84+Math.floor(i/2)*.2)%1;
     puff.position.set((i%2?1:-1)*(vehicle.axles.z+f*.33)-turn*.56,.14+f*.24,vehicle.axles.w-.08-2.6*f);
@@ -605,7 +618,7 @@ export async function createIslandRenderer(canvas){
         trailing=true;
       }
       camera.aspect=width/height;
-      const targetFov=driver.boost>0?65:58;
+      const targetFov=driver.boost>0?65:54+5*clamp((driver.vel||0)/24,0,1);
       fieldOfView=home?58:T.MathUtils.damp(fieldOfView,targetFov,9,dt);
       camera.fov=home?51:fieldOfView;
       camera.updateProjectionMatrix();

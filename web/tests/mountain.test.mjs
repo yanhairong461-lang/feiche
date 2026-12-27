@@ -54,7 +54,7 @@ for(let mode=0;mode<6;mode++){
     const cmds={};
     for(const c of sim.cars){
       const steer=mode===0?1:mode===1?-1:mode===2?Math.sin(i*.041+c.id*2.3):-c.lat*.34-c.latVel*.09;
-      cmds[c.id]={steer,boost:i%272===0,drift:i%200<92};
+      cmds[c.id]={throttle:1,steer,boost:i%272===0,drift:i%200<92};
     }
     sim.step(1/30,cmds);
     for(const a of sim.cars){

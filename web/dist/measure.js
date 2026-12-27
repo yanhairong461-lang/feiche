@@ -15,7 +15,7 @@ function capture(now){
  if(document.hidden||!racing){
    start=prev=null;frames.length=0;
    sixFrames=sixMs=0;
-   report.textContent='请选火宝并开始比赛，保持前台 '+seconds+' 秒';
+   report.textContent='火宝起跑后持续加速 '+seconds+' 秒';
    return;
  }
  if(!start){start=prev=now;return;}

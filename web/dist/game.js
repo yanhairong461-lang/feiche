@@ -1,19 +1,46 @@
 import {RACERS,TRACK,RaceSimulation,clamp,timeString} from './race.js';
 import {Renderer} from './render.js';
+import {raceAudio} from './engine-audio.js';
 import {Rooms} from './rooms.js';
 const $=id=>document.getElementById(id);
 let canvas=$('world');
 const ui=$('raceUI'),home=$('home'),modal=$('modal');
 let renderer,selected=0,race=new RaceSimulation(0),scene='home',paused=false,handledFinish=false;
-let input={steer:0,drift:false,boost:false},keys=new Set(),pointerSteer=null,pointerDrift=null,pointerBoost=null,steerTouch=0;
+const sound=raceAudio($('audio'));
+const keys=new Set(),pedals=new Map();
+let pointerSteer=null,steerTouch=0,boostPulse=false,automatic=false;
+let input=neutral();
+function neutral(){
+  return {steer:0,drift:false,boost:false,brake:0,throttle:0};
+}
+try{automatic=localStorage.getItem('turbo-auto')==='1'}catch{}
+function showMode(){
+  $('pedalMode').textContent=automatic?'自动油门':'手动油门';
+  $('pedalMode').setAttribute('aria-pressed',String(automatic));
+  $('hint').textContent=automatic?'自动加速 · 长按刹车倒车 · 点击氮气':'按住油门起步 · 长按刹车倒车 · 点击氮气';
+}
+$('pedalMode').onclick=()=>{
+  automatic=!automatic;
+  try{localStorage.setItem('turbo-auto',automatic?'1':'0')}catch{}
+  showMode();
+};
+showMode();
 let last=performance.now(),first=last,accumulator=0,online=false,sendClock=0;
 function safe(fn){try{fn();}catch(e){console.error(e);$('error').textContent='游戏暂时无法加载：'+e.message;$('error').classList.remove('hidden');$('loading').classList.add('hidden');}}
 function selectRacer(i){selected=i;const d=RACERS[i];$('racerName').textContent=d.name;$('racerDesc').textContent=d.desc;$('carName').textContent=d.car;[...$('roster').children].forEach((e,j)=>{e.classList.toggle('selected',j===i);e.setAttribute('aria-pressed',String(j===i));});}
 RACERS.forEach((d,i)=>{const b=document.createElement('button');b.className='racer';b.setAttribute('aria-label','选择'+d.name);const img=document.createElement('span');img.className='portrait';img.style.backgroundPosition=`${i%3*50}% ${i<3?0:100}%`;const name=document.createElement('span');name.className='rname';name.textContent=d.name;b.append(img,name);b.addEventListener('click',()=>selectRacer(i));$('roster').appendChild(b);});
 try{let saved=Number(localStorage.getItem('turbo-selected'));if(Number.isInteger(saved)&&saved>=0&&saved<6)selected=saved;}catch{}
 selectRacer(selected);
-function clearInput(){keys.clear();pointerSteer=null;steerTouch=0;pointerDrift=null;pointerBoost=null;boostPulse=false;input={steer:0,drift:false,boost:false};}
-function begin(){rooms.close();online=false;$('roomModal').classList.add('hidden');race=new RaceSimulation(selected);scene='race';paused=false;handledFinish=false;clearInput();accumulator=0;renderer.eye=null;renderer.target=null;home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');try{localStorage.setItem('turbo-selected',String(selected));}catch{};}
+function clearInput(){
+  keys.clear();
+  pedals.clear();
+  pointerSteer=null;
+  steerTouch=0;
+  boostPulse=false;
+  input=neutral();
+  if(online)rooms.send({type:'input',...input});
+}
+function begin(){rooms.close();online=false;$('roomModal').classList.add('hidden');race=new RaceSimulation(selected);updateHUD();scene='race';paused=false;handledFinish=false;clearInput();accumulator=0;renderer.eye=null;renderer.target=null;home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');try{localStorage.setItem('turbo-selected',String(selected));}catch{};}
 $('start').addEventListener('click',begin);
 function back(){rooms.close();online=false;$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');renderer.eye=null;}
 $('back').onclick=back;$('restart').onclick=begin;
@@ -22,17 +49,41 @@ $('resume').onclick=()=>{paused=false;clearInput();modal.classList.add('hidden')
 function finish(){if(handledFinish)return;handledFinish=true;clearInput();$('modalTitle').textContent=race.rank()===1?'夺得冠军！':'比赛完成！';$('modalText').textContent='第 '+race.rank()+' 名 · '+timeString(race.finishedAt??race.elapsed);let wrap=$('results');wrap.replaceChildren();race.ranking().forEach((c,i)=>{let row=document.createElement('div');row.className='result'+(c.id===race.player.id?' me':'');let name=document.createElement('span'),status=document.createElement('span');name.textContent=`${i+1}  ${RACERS[c.id].name}${c.player?'（你）':''}`;status.textContent=c.finished!==null?timeString(c.finished):'竞速中';row.append(name,status);wrap.appendChild(row);});$('resume').classList.add('hidden');modal.classList.remove('hidden');}
 const steer=$('steer');
 function steerAt(e){let r=steer.getBoundingClientRect();steerTouch=clamp((e.clientX-(r.left+r.width/2))/(r.width*.38),-1,1);if(Math.abs(steerTouch)<.10)steerTouch=0;}
-steer.addEventListener('pointerdown',e=>{e.preventDefault();pointerSteer=e.pointerId;steer.setPointerCapture(e.pointerId);steerAt(e);});
+steer.addEventListener('pointerdown',e=>{if(pointerSteer!==null)return;e.preventDefault();pointerSteer=e.pointerId;steer.setPointerCapture(e.pointerId);steerAt(e);});
 steer.addEventListener('pointermove',e=>{if(e.pointerId===pointerSteer)steerAt(e);});
 for(let event of ['pointerup','pointercancel','lostpointercapture'])steer.addEventListener(event,e=>{if(e.pointerId===pointerSteer){pointerSteer=null;steerTouch=0;}});
-function holdButton(el,which){el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);if(which==='drift')pointerDrift=e.pointerId;else {pointerBoost=e.pointerId;boostPulse=true;}});
- for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,e=>{if(which==='drift'&&e.pointerId===pointerDrift)pointerDrift=null;if(which==='boost'&&e.pointerId===pointerBoost)pointerBoost=null;});}
-let boostPulse=false;
-holdButton($('drift'),'drift');holdButton($('boost'),'boost');
-window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','Shift','ArrowUp','ArrowDown','a','d','b','A','D','B'].includes(e.key))e.preventDefault();if(e.key==='Escape'&&scene==='race'){if(paused)$('resume').click();else $('pause').click();}keys.add(e.key.toLowerCase());});
+for(const id of ['drift','boost','throttle','brake']){
+  const button=$(id);
+  button.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    pedals.set(e.pointerId,id);
+    if(id==='boost')boostPulse=true;
+  });
+  for(const ev of ['pointerup','pointercancel','lostpointercapture']){
+    button.addEventListener(ev,e=>pedals.delete(e.pointerId));
+  }
+}
+window.addEventListener('keydown',e=>{
+  if(scene!=='race')return;
+  const key=e.key.toLowerCase();
+  if(key==='escape'&&!e.repeat){
+    if(!modal.classList.contains('hidden'))$('resume').click();
+    else $('pause').click();
+    return;
+  }
+  if(!modal.classList.contains('hidden'))return;
+  if(['arrowleft','arrowright',' ','shift','arrowup','arrowdown','w','s','a','d','b'].includes(key))e.preventDefault();
+  if(key==='b'&&!e.repeat)boostPulse=true;
+  keys.add(key);
+});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-window.addEventListener('blur',clearInput);
-document.addEventListener('visibilitychange',()=>{clearInput();if(document.hidden&&scene==='race'&&race.phase==='running'&&!paused)$('pause').click();});
+let unfocused=false;
+window.addEventListener('blur',()=>{unfocused=true;clearInput()});
+window.addEventListener('focus',()=>{unfocused=false});
+window.addEventListener('pagehide',clearInput);
+window.addEventListener('pageshow',()=>{unfocused=false;last=performance.now()});
+document.addEventListener('visibilitychange',()=>{last=performance.now();clearInput();if(document.hidden&&scene==='race'&&race.phase==='running'&&!paused)$('pause').click();});
 const map=$('minimap'),ctx=map.getContext('2d'),pts=TRACK.pts,minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x)),minZ=Math.min(...pts.map(p=>p.z)),maxZ=Math.max(...pts.map(p=>p.z));
 // Cache the relief map. The rising ramp is drawn over the coastal underpass.
 const mapLayer=document.createElement('canvas');
@@ -79,16 +130,34 @@ function mini(){
  }
  $('sector').textContent='◇ '+(p.finished!==null?TRACK.checks.length:p.gate)+'/'+TRACK.checks.length+' · '+Math.round(TRACK.at(p.s).y)+'m';
 }
-function controls(){let k=(keys.has('arrowright')||keys.has('d')?1:0)-(keys.has('arrowleft')||keys.has('a')?1:0);input.steer=-clamp(steerTouch+k,-1,1);input.drift=pointerDrift!==null||keys.has(' ')||keys.has('shift');input.boost=pointerBoost!==null||boostPulse||keys.has('b')||keys.has('arrowup');$('steerDot').style.left=(50-input.steer*30)+'%';$('drift').classList.toggle('active',input.drift);$('boost').classList.toggle('active',input.boost);}
-function updateHUD(){const p=race.player;$('rank').textContent=race.rank();$('lap').textContent=race.lap()+'/3';$('timer').textContent=timeString(race.elapsed);$('speed').textContent=String(Math.round(p.vel*3.6*1.6));$('nitro').style.width=(p.energy*100).toFixed(1)+'%';let call=$('callout');if(race.phase==='countdown'){call.textContent=Math.max(1,Math.ceil(race.countdown));call.classList.add('big');}else{call.textContent=race.eventUntil>race.elapsed?race.lastEvent:'';call.classList.toggle('big',call.textContent==='GO!');}mini();}
+function controls(){
+  const enabled=!unfocused&&!document.hidden&&modal.classList.contains('hidden');
+  const pressed=new Set(pedals.values());
+  const k=Number(keys.has('arrowright')||keys.has('d'))-Number(keys.has('arrowleft')||keys.has('a'));
+  const brake=pressed.has('brake')||keys.has('s')||keys.has('arrowdown');
+  input=enabled?{
+    steer:-clamp(steerTouch+k,-1,1),
+    drift:pressed.has('drift')||keys.has(' ')||keys.has('shift'),
+    throttle:Number(!brake&&(automatic||pressed.has('throttle')||keys.has('w')||keys.has('arrowup'))),
+    brake:Number(brake),
+    boost:pressed.has('boost')||boostPulse||keys.has('b')
+  }:neutral();
+  $('steerDot').style.left=(50-input.steer*30)+'%';
+  for(const id of ['drift','boost','brake','throttle'])$(id).classList.toggle('active',Boolean(input[id]));
+}
+function updateHUD(){const p=race.player;$('rank').textContent=race.rank();$('lap').textContent=race.lap()+'/3';$('timer').textContent=timeString(race.elapsed);$('speed').textContent=String(Math.round(Math.abs(p.vel)*3.6));
+ $('gear').textContent=p.gear<0?'R':String(p.gear||1);
+ $('rpm').textContent=Math.round(p.rpm||0);
+ $('revs').style.width=Math.min(100,(p.rpm||0)/95)+'%';
+ $('nitro').style.width=(p.energy*100).toFixed(1)+'%';let call=$('callout');if(race.phase==='countdown'){call.textContent=Math.max(1,Math.ceil(race.countdown));call.classList.add('big');}else{call.textContent=race.eventUntil>race.elapsed?race.lastEvent:'';call.classList.toggle('big',call.textContent==='GO!');}mini();}
 function frame(now){let dt=Math.min(.25,(now-last)/1000||.016);last=now;const t=(now-first)/1000;
  if(scene==='race'){
   controls();
   if(online){
    sendClock+=dt;
-   if(sendClock>=1/30||boostPulse){
+   if(sendClock>=1/30){
     rooms.send({type:'input',...input});
-    sendClock=0;
+    sendClock%=1/30;
     boostPulse=false;
    }
   }else if(!paused){
@@ -103,13 +172,14 @@ function frame(now){let dt=Math.min(.25,(now-last)/1000||.016);last=now;const t=
   updateHUD();
   if(race.phase==='finished')finish();
  }
+ sound(race,scene==='race'&&!paused&&!handledFinish&&modal.classList.contains('hidden'));
  renderer.render(race,selected,scene==='home',t,dt);requestAnimationFrame(frame);
 }
 const roomModal=$('roomModal');
 const roomStatus=$('roomStatus');
 const rooms=new Rooms(d=>{
  if(d.type==='room'){roomStatus.textContent='房间码：'+d.code+' · '+d.players.length+'/6 真人（不足6人由AI补位）';$('roomCode').value=d.code;$('roomPeople').replaceChildren();for(const p of d.players){let row=document.createElement('div');row.className='result';row.textContent=p.name+(p.peer===rooms.peer?'（你）':'')+(p.peer===d.host?' · 房主':'');$('roomPeople').append(row);}$('launchRoom').classList.toggle('hidden',d.host!==rooms.peer||d.active);$('launchRoom').disabled=d.players.length<2;}
- else if(d.type==='start'){if(rooms.racer===null)return;if(d.course!==TRACK.id){rooms.close();roomStatus.textContent='赛道版本不同，请更新服务器和网页。';return;}online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
+ else if(d.type==='start'){if(rooms.racer===null)return;if(d.course!==TRACK.id){rooms.close();roomStatus.textContent='赛道版本不同，请更新服务器和网页。';return;}online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
  else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.elapsed>=race.elapsed){race.elapsed=d.elapsed;race.countdown=d.countdown;race.phase=d.phase;race.lastEvent=d.lastEvent;race.eventUntil=d.eventUntil;race.cars=d.cars;race.player=race.cars.find(c=>c.id===selected);race.finishedAt=race.player.finished;if(race.player.finished!==null){race.phase='finished';finish();}}
  else if(d.type==='error')roomStatus.textContent=d.message;
  else if(d.type==='disconnected'){if(online){back();roomModal.classList.remove('hidden');}roomStatus.textContent='连接已断开，请重新创建或加入房间。';}

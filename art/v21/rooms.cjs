@@ -1,6 +1,6 @@
 const {chromium}=require('playwright-core'),{spawn}=require('child_process')
 const fs=require('fs'),path=require('path'),assert=require('node:assert/strict')
-const root=path.join(__dirname,'../..'),out=path.join(__dirname,'checks')
+const root=path.join(__dirname,'../..'),out=process.env.RACE_CHECKS||path.join(__dirname,'checks')
 fs.mkdirSync(out,{recursive:true})
 ;(async()=>{
  const srv=spawn(process.execPath,['web/server.mjs'],{cwd:root,env:{...process.env,PORT:'0',LAN:'0'},windowsHide:true})
@@ -8,7 +8,7 @@ fs.mkdirSync(out,{recursive:true})
  let browser
  try{
   browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
-  const errors=[],pages=[],ticks=[0,0],gates=[0,0]
+  const errors=[],pages=[],ticks=[0,0],gates=[0,0],boosted=[false,false]
   for(let i=0;i<2;i++){
     const p=await browser.newPage({viewport:{width:396,height:704},deviceScaleFactor:i?1:2,isMobile:true,hasTouch:true})
     p.on('pageerror',e=>errors.push(e.message))
@@ -16,10 +16,11 @@ fs.mkdirSync(out,{recursive:true})
       const ev=JSON.parse(payload)
       if(ev.type!=='snapshot')return
       const dragon=ev.cars.find(c=>c.id===0)
-      if(ev.phase==='running'&&dragon.player&&ev.cars.filter(c=>c.player).length===2){ticks[i]++;gates[i]=dragon.gate}
+      if(ev.phase==='running'&&dragon.player&&ev.cars.filter(c=>c.player).length===2){ticks[i]++;gates[i]=dragon.gate;if(dragon.boost>0&&dragon.throttle===1&&dragon.rpm>1000)boosted[i]=true}
     }))
     await p.goto(base)
     await p.waitForSelector('#loading',{state:'hidden',timeout:90000})
+    await p.locator('#pedalMode[aria-pressed="false"]').tap()
     await p.locator('.racer').nth(i).tap()
     await p.waitForTimeout(450)
     assert.equal(await p.locator('#world').getAttribute('data-huobao'),'v21')
@@ -43,8 +44,9 @@ fs.mkdirSync(out,{recursive:true})
   for(let k=0;k<90&&!gates.every(v=>v>0);k++)await a.waitForTimeout(260)
   console.log('CHECK rooms',ticks,gates,errors)
   assert.deepEqual(errors,[])
+  assert(boosted.every(Boolean))
   assert(ticks.every(n=>n>50)&&gates.every(v=>v>0))
-  fs.writeFileSync(path.join(out,'rooms.json'),JSON.stringify({ticks,gates,errors},null,2)+'\n')
+  fs.writeFileSync(path.join(out,'rooms.json'),JSON.stringify({ticks,gates,boosted,errors},null,2)+'\n')
   console.log('PASS 2 Chrome clients')
  }finally{if(browser)await browser.close();srv.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1})

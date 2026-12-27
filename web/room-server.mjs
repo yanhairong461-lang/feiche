@@ -16,10 +16,23 @@ function message(p,m){
  if(m.type==='create'){if(rooms.size>=100)return notice(p,'房间过多，请稍后重试。');const r={code:code(),host:null,peers:new Set(),sim:null};rooms.set(r.code,r);join(p,r,m.racer);}
  else if(m.type==='join'){const r=rooms.get(String(m.code||'').toUpperCase());if(!r)return notice(p,'没有找到该房间。');join(p,r,m.racer);}
  else if(m.type==='leave'){leave(p);}
- else if(m.type==='start'){const r=p.room;if(!r||r.host!==p||r.sim)return;if(r.peers.size<2)return notice(p,'至少需要两名真实玩家加入。');let ids=[...r.peers].map(q=>q.racer);r.sim=new RaceSimulation(p.racer,TRACK,ids);for(const q of r.peers)q.cmd={};broadcast(r,{type:'start',course:TRACK.id});}
- else if(m.type==='input'&&p.room?.sim){const t=Date.now();if(t-p.lastInput<12)return;p.lastInput=t;p.cmd={steer:clamp(Number(m.steer)||0,-1,1),drift:m.drift===true,boost:m.boost===true};}
+ else if(m.type==='start'){const r=p.room;if(!r||r.host!==p||r.sim)return;if(r.peers.size<2)return notice(p,'至少需要两名真实玩家加入。');let ids=[...r.peers].map(q=>q.racer);r.sim=new RaceSimulation(p.racer,TRACK,ids);for(const q of r.peers){q.cmd={throttle:0};q.pendingBoost=false;}broadcast(r,{type:'start',course:TRACK.id});}
+ else if(m.type==='input'&&p.room?.sim){const t=Date.now();if(t-p.lastInput<12)return;p.lastInput=t;
+   if(m.boost===true&&!p.cmd.boost)p.pendingBoost=true;
+   p.cmd={
+   steer:clamp(Number(m.steer)||0,-1,1),drift:m.drift===true,
+   throttle:clamp(Number(m.throttle??1)||0,0,1),brake:clamp(Number(m.brake)||0,0,1),
+   boost:m.boost===true
+ };}
 }
 function frame(p){while(p.inbox.length>=2){const b=p.inbox,op=b[0]&15;if(!(b[0]&128)||!(b[1]&128)){p.socket.destroy();return;}let n=b[1]&127,head=2;if(n===126){if(b.length<4)return;n=b.readUInt16BE(2);head=4;}else if(n===127){p.socket.destroy();return;}if(n>4096){p.socket.destroy();return;}if(b.length<head+4+n)return;const mask=b.subarray(head,head+4),body=Buffer.from(b.subarray(head+4,head+4+n));p.inbox=b.subarray(head+4+n);for(let i=0;i<n;i++)body[i]^=mask[i%4];if(op===8){p.socket.end(Buffer.from([0x88,0]));return;}if(op===9){p.socket.write(Buffer.concat([Buffer.from([0x8a,n]),body]));continue;}if(op!==1){p.socket.destroy();return;}try{message(p,JSON.parse(body.toString('utf8')));}catch{notice(p,'无效消息');}}}
+function snapshot(c){
+ const {id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps,
+   throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel}=c;
+ return {id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps,
+   throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel};
+}
+
 export function attachRooms(server){
  server.on('upgrade',(req,socket,head)=>{let origin;try{origin=new URL(req.headers.origin||'http://invalid').host;}catch{origin='';}
  // Require same-origin WebSocket in production clients (local browser).
@@ -28,8 +41,11 @@ export function attachRooms(server){
  socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+accept+'\r\n\r\n');const p={socket,id:randomBytes(6).toString('hex'),room:null,racer:null,inbox:Buffer.from(head),cmd:{},lastInput:0};peers.add(p);socket.on('data',d=>{p.inbox=Buffer.concat([p.inbox,d]);if(p.inbox.length>16384){socket.destroy();return;}frame(p);});socket.on('error',()=>{});socket.on('close',()=>{leave(p);peers.delete(p);});frame(p);
  });
  let tick=0;
- const timer=setInterval(()=>{tick++;for(const r of rooms.values()){if(!r.sim)continue;let cmds={};for(const p of r.peers)cmds[p.racer]=Date.now()-p.lastInput>500?{}:p.cmd;
+ const timer=setInterval(()=>{tick++;for(const r of rooms.values()){if(!r.sim)continue;let cmds={};for(const p of r.peers){
+   cmds[p.racer]=Date.now()-p.lastInput>500?{throttle:0}:{...p.cmd,boost:p.cmd.boost||p.pendingBoost};
+   p.pendingBoost=false;
+ }
  // 30 Hz authority, send 15 Hz snapshots. Clients only send bounded controls.
- r.sim.step(1/30,cmds);if(tick%2===0)broadcast(r,{type:'snapshot',course:TRACK.id,elapsed:r.sim.elapsed,countdown:r.sim.countdown,phase:r.sim.phase,lastEvent:r.sim.lastEvent,eventUntil:r.sim.eventUntil,cars:r.sim.cars.map(({id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps})=>({id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps}))});
+ r.sim.step(1/30,cmds);if(tick%2===0)broadcast(r,{type:'snapshot',course:TRACK.id,elapsed:r.sim.elapsed,countdown:r.sim.countdown,phase:r.sim.phase,lastEvent:r.sim.lastEvent,eventUntil:r.sim.eventUntil,cars:r.sim.cars.map(snapshot)});
  }},1000/30);timer.unref();server.once('close',()=>clearInterval(timer));
 }

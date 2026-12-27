@@ -7,14 +7,14 @@ assert.equal(sim.cars.length,6);assert.equal(sim.player.id,2);
 for(let i=0;i<200;i++)sim.step(1/60,{});
 assert.equal(sim.phase,'running');
 let start=sim.player.energy,lat=sim.player.lat;
-for(let i=0;i<100;i++)sim.step(1/60,{steer:-.5});
+for(let i=0;i<100;i++)sim.step(1/60,{throttle:1,steer:-.5});
 assert(sim.player.lat<lat);assert(sim.player.vel>6);
-for(let i=0;i<180;i++)sim.step(1/60,{steer:.5,drift:true});
+for(let i=0;i<180;i++)sim.step(1/60,{throttle:1,steer:.5,drift:true});
 assert(sim.player.energy>start);
-sim.step(1/60,{boost:true});
+sim.step(1/60,{throttle:1,boost:true});
 assert(sim.player.boost>0);
 for(let i=0;i<19000&&sim.phase!=='finished';i++){
- const p=sim.player;sim.step(1/60,{steer:Math.max(-1,Math.min(1,-p.lat*.3-p.latVel*.08)),boost:i%600===0});
+ const p=sim.player;sim.step(1/60,{throttle:1,steer:Math.max(-1,Math.min(1,-p.lat*.3-p.latVel*.08)),boost:i%600===0});
 }
 assert.equal(sim.phase,'finished');assert(sim.finishedAt>0);assert.equal(sim.lap(),3);assert(sim.rank()>=1&&sim.rank()<=6);
 for(const car of sim.cars)assert(Number.isFinite(car.s)&&Math.abs(car.lat)<=4.65);

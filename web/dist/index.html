@@ -22,7 +22,8 @@
  <div class="selected-info"><div><h2 id="racerName">火宝</h2><p id="racerDesc">极速 · 复古火焰跑车</p></div><div id="carName" class="car-name">赤焰号</div></div>
  <div class="roster" id="roster" aria-label="选择赛车手"></div>
  <button id="start" class="start">开始比赛 <span>3圈 · 6车</span></button>
- <button id="online" class="secondary online-btn">创建 / 加入好友房间</button>
+ <div class="garage-actions"><button id="pedalMode" class="secondary" aria-pressed="false">手动油门</button>
+ <button id="online" class="secondary online-btn">创建 / 加入好友房间</button></div>
  </section>
 </div>
 <div id="raceUI" class="race-ui hidden">
@@ -33,13 +34,15 @@
  </div>
  <div id="callout" class="callout"></div>
  <div class="bottom">
-  <div class="speedrow"><span id="speed">0</span><small>KM/H</small><div class="meter" aria-label="氮气能量"><i id="nitro"></i><label>氮气</label></div></div>
+  <div class="speedrow"><span id="speed">0</span><small>KM/H</small><strong id="gear">1</strong><span class="tach"><span id="rpm">950</span> RPM<i id="revs"></i></span><button id="audio" aria-label="赛车音效" aria-pressed="true">音效</button><div class="meter" aria-label="氮气能量"><i id="nitro"></i><label>氮气</label></div></div>
   <div class="controls">
    <button class="drive-button" id="drift"><span class="drift-symbol" aria-hidden="true">↝</span>漂移</button>
    <div id="steer" class="steer" role="group" aria-label="左右转向"><button id="left" aria-label="向左转">‹</button><div class="steer-dot" id="steerDot"></div><button id="right" aria-label="向右转">›</button></div>
    <button class="drive-button boost" id="boost"><span class="boost-symbol" aria-hidden="true">⌃⌃</span>氮气</button>
+   <button class="pedal" id="brake" aria-label="刹车，停稳后按住倒车">刹车<small>倒车</small></button>
+   <button class="pedal" id="throttle">油门</button>
   </div>
-  <div class="control-hint">左右拖动转向 · 按住漂移 · 点击氮气</div>
+  <div class="control-hint" id="hint">按住油门起步 · 长按刹车倒车</div>
  </div>
 </div>
 <div id="modal" class="modal hidden">

@@ -1,0 +1,60 @@
+{
+  "visibilityRecovery": true,
+  "idle": {
+    "speed": 0,
+    "rpm": 950,
+    "gear": "1",
+    "audio": "running",
+    "rms": 0.03282501971034611
+  },
+  "drive": {
+    "speed": 45,
+    "rpm": 5905,
+    "gear": "3",
+    "audio": "running",
+    "rms": 0.06695221615182495
+  },
+  "burst": {
+    "speed": 66,
+    "rpm": 6615,
+    "gear": "4",
+    "audio": "running",
+    "rms": 0.08790108659922968
+  },
+  "coast": {
+    "speed": 103,
+    "rpm": 7400,
+    "gear": "5",
+    "audio": "running",
+    "rms": 0.07909082110875104
+  },
+  "reverse": {
+    "speed": 10,
+    "rpm": 3167,
+    "gear": "R",
+    "audio": "running",
+    "rms": 0.056991727171229085
+  },
+  "paused": {
+    "speed": 9,
+    "rpm": 2993,
+    "gear": "R",
+    "audio": "running",
+    "rms": 0
+  },
+  "resumed": {
+    "speed": 36,
+    "rpm": 6243,
+    "gear": "2",
+    "audio": "running",
+    "rms": 0.07238009774714707
+  },
+  "errors": [],
+  "auto": {
+    "speed": 31,
+    "rpm": 5570,
+    "gear": "2",
+    "audio": "running",
+    "rms": 0.07897694115618989
+  }
+}
