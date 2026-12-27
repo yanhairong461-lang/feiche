@@ -143,3 +143,7 @@ async function startRenderer(){
   requestAnimationFrame(frame);
 }
 startRenderer().catch(error=>safe(()=>{throw error;}));
+if(new URLSearchParams(location.search).has('bench')){
+  selectRacer(0);
+  import('./measure.js').catch(console.warn);
+}

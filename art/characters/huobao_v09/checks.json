@@ -1,0 +1,101 @@
+{
+  "blender": "5.3.1",
+  "master_triangles": 525728,
+  "master_parts": 55,
+  "lod": [
+    {
+      "triangles": 16117,
+      "sha256": "fe5ff5e027adbd2aed8f79397d7ba8f25cafecd9bf52905f33c33f6543ea1a8f",
+      "bytes": 3625224,
+      "mixed": 2398,
+      "clips": {
+        "huobao_drive": {
+          "frames": 91,
+          "loop_mm": 0.0,
+          "lid.L": 112.0849,
+          "hand.L": 129.0626,
+          "fore.R": 88.5418,
+          "wing.R": 10.6178,
+          "tail.06": 42.3728,
+          "head": 105.1577,
+          "jaw": 63.5005,
+          "foot.L": 0.0,
+          "grip_max_mm": 3.3149
+        },
+        "huobao_standing_idle": {
+          "frames": 91,
+          "loop_mm": 0.0,
+          "lid.L": 112.8397,
+          "hand.L": 32.2223,
+          "fore.R": 12.9279,
+          "wing.R": 16.259,
+          "tail.06": 93.6965,
+          "head": 41.2135,
+          "jaw": 27.6401,
+          "foot.L": 0.0,
+          "ground_mm": 0.0003
+        },
+        "huobao_victory": {
+          "frames": 91,
+          "loop_mm": 0.0,
+          "lid.L": 135.9463,
+          "hand.L": 332.636,
+          "fore.R": 191.3738,
+          "wing.R": 100.4925,
+          "tail.06": 108.8418,
+          "head": 226.1312,
+          "jaw": 121.5293,
+          "foot.L": 0.0,
+          "ground_mm": 0.0003
+        }
+      }
+    },
+    {
+      "triangles": 9327,
+      "sha256": "5a143d65a2d1830c3d6b7121d42146b48b537851e64acb37453dc12c2b115701",
+      "bytes": 1798256,
+      "mixed": 1120,
+      "clips": {
+        "huobao_drive": {
+          "frames": 91,
+          "loop_mm": 0.0,
+          "lid.L": 112.3403,
+          "hand.L": 129.0339,
+          "fore.R": 89.8159,
+          "wing.R": 10.5674,
+          "tail.06": 42.3662,
+          "head": 105.1577,
+          "jaw": 63.4846,
+          "foot.L": 0.0,
+          "grip_max_mm": 3.3149
+        },
+        "huobao_standing_idle": {
+          "frames": 91,
+          "loop_mm": 0.0,
+          "lid.L": 112.8397,
+          "hand.L": 32.2567,
+          "fore.R": 12.9683,
+          "wing.R": 16.1651,
+          "tail.06": 96.572,
+          "head": 41.2685,
+          "jaw": 27.6401,
+          "foot.L": 0.0,
+          "ground_mm": 0.0003
+        },
+        "huobao_victory": {
+          "frames": 91,
+          "loop_mm": 0.0,
+          "lid.L": 136.0747,
+          "hand.L": 333.2756,
+          "fore.R": 191.4878,
+          "wing.R": 100.4925,
+          "tail.06": 111.9386,
+          "head": 226.2011,
+          "jaw": 121.4299,
+          "foot.L": 0.0,
+          "ground_mm": 0.0003
+        }
+      }
+    }
+  ]
+}

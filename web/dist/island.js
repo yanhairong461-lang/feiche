@@ -4,6 +4,7 @@ import { TRACK, clamp } from './race.js';
 import { chassisHeading, groundRoadster, roadSampler, roadsterShadow } from './road-contact.js';
 
 import { fleetModels as models, driverRig, finishFleet } from './drivers.js';
+import { mountDragon } from './huobao.js';
 
 function skyDome(){
   return new T.Mesh(new T.SphereGeometry(350,32,18),new T.ShaderMaterial({
@@ -372,7 +373,7 @@ function setVisibility(vehicle,opacity){
   vehicle.shadow.material.opacity=.83*opacity;
 }
 
-function pose(vehicle,c,time,home,sample){
+function pose(vehicle,c,time,home,sample,camera,winner){
   const {group,model,head,wheels,wings,jets,smoke}=vehicle;
   const q=TRACK.at(c.s,c.lat);
   const turn=c.steer||0;
@@ -382,7 +383,9 @@ function pose(vehicle,c,time,home,sample){
   const look=TRACK.at(c.s+10,c.lat*.6);
   const ahead=Math.atan2(look.x-q.x,look.z-q.z)-heading;
   const bend=Math.atan2(Math.sin(ahead),Math.cos(ahead));
-  if(head){
+  if(vehicle.dragon){
+    vehicle.dragon(c,time,home,bend,camera.position.distanceTo(group.position),winner);
+  }else if(head){
     head.rotation.y=home ? .32+.14*Math.sin(time) : clamp(bend+.36*turn,-.56,.56);
     head.rotation.z=-turn*.095+.018*Math.sin(time*3);
     head.rotation.x=.018*Math.sin(time*2.1);
@@ -521,6 +524,7 @@ export async function createIslandRenderer(canvas){
   const soft=radialTexture();
   waterfallSpray(scene,time);
   const cars=racers.map((racer,id)=>makeCar(scene,racer,soft,id));
+  await mountDragon(loader,cars[0],canvas);
   const preview={s:9,lat:0,steer:0,boost:0};
   const focus=new T.Vector3();
   const eye=new T.Vector3(),aim=new T.Vector3(),lastAnchor=new T.Vector3();
@@ -578,7 +582,8 @@ export async function createIslandRenderer(canvas){
         const fade=1-T.MathUtils.smoothstep(gap,1.25,2.82);
         const retired=car.finished!==null&&car.id!==selected;
         setVisibility(vehicle,home ? Number(car.id===selected) : (retired?0:gap<10?fade:1));
-        if(vehicle.group.visible)pose(vehicle,home?preview:car,t,home,sample);
+        if(vehicle.group.visible)pose(vehicle,home?preview:car,t,home,sample,camera,
+          !home&&car.finished!==null&&race.ranking()[0].id===car.id);
       }
       shadow.update(renderer,cars[selected]);
       renderer.render(scene,camera);

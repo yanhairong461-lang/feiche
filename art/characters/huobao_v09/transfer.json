@@ -1,0 +1,6 @@
+{
+  "source_parts": 55,
+  "target_triangles": 16117,
+  "method": "Cycles selected-to-active tangent normals",
+  "nonflat_pixels": 680963
+}

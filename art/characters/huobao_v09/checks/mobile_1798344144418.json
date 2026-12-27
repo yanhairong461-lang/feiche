@@ -1,0 +1,14 @@
+{
+  "width": 804,
+  "height": 1428,
+  "frames": 1109,
+  "elapsedMs": 20008,
+  "fps": 55.43,
+  "p95Ms": 19,
+  "over50": 3,
+  "device": "iPhone",
+  "safari": true,
+  "driver": "v09-lod0",
+  "three": true,
+  "huobao": true
+}

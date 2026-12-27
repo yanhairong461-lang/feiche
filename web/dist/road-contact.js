@@ -111,7 +111,7 @@ export function roadsterShadow(sun){
   scene.background=new T.Color(0);
   const white=new T.MeshBasicMaterial({side:T.DoubleSide});
   const parts=[];
-  let active=null;
+  let active=null,childCount=0;
   const uniforms={
     axles:{value:new T.Vector4()},
     carMask:{value:target.texture},sunMatrix:{value:new T.Matrix4()},
@@ -127,21 +127,30 @@ export function roadsterShadow(sun){
       const {group,model}=vehicle;
       uniforms.carVisibility.value=vehicle.opacity;
       if(!group.visible)return;
-      if(active!==model){
+      if(active!==model||childCount!==model.children.length){
         active=model;
+        childCount=model.children.length;
         uniforms.axles.value.copy(vehicle.axles);
         scene.clear();
         parts.length=0;
         model.traverse(node=>{
           if(!node.isMesh||node.name==='canopy')return;
-          const mask=new T.Mesh(node.geometry,white);
+          const mask=node.isSkinnedMesh?new T.SkinnedMesh(node.geometry,white):new T.Mesh(node.geometry,white);
+          if(node.isSkinnedMesh){
+            mask.bind(node.skeleton,node.bindMatrix);
+            mask.frustumCulled=false;
+          }
           mask.matrixAutoUpdate=false;
           scene.add(mask);
           parts.push({node,mask});
         });
       }
       group.updateMatrixWorld(true);
-      for(const {node,mask} of parts)mask.matrix.copy(node.matrixWorld);
+      for(const {node,mask} of parts){
+        mask.visible=node.visible;
+        for(let p=node.parent;p&&p!==model;p=p.parent)mask.visible=mask.visible&&p.visible;
+        if(mask.visible)mask.matrix.copy(node.matrixWorld);
+      }
       camera.position.copy(sun.position).normalize().multiplyScalar(10).add(group.position);
       camera.lookAt(group.position);
       camera.updateMatrixWorld();
