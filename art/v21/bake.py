@@ -4,6 +4,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode=True
 from stage import *
+from optix import require_gpu
 import numpy as np
 def project(data):
     # Separate each part spatially so the cage never catches accessories or the other LOD.
@@ -33,7 +34,7 @@ def project(data):
                 groups[level].append((points,faces,coords))
                 records.setdefault(key,[]).append(2*len(faces))
     scene=reset()
-    scene.render.engine='CYCLES'
+    require_gpu(scene)
     scene.cycles.samples=1
     def mesh(parts,label):
         verts=[];polys=[];st=[]
@@ -86,7 +87,7 @@ def project(data):
 def bake():
     atlas()
     scene=reset()
-    scene.render.engine='CYCLES'
+    require_gpu(scene)
     scene.cycles.samples=1
     res=512
     y,x=np.indices((res+1,res+1),float)

@@ -2,7 +2,7 @@ const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const path=require('node:path')
-const shot=(p,file)=>p.screenshot({path:path.join(__dirname,file+'.png')})
+const shot=(p,file)=>p.screenshot({path:path.join(process.env.RACE_CHECKS||__dirname,file+'.png')})
 const finish=process.argv.includes('--finish')
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome'})
@@ -110,6 +110,6 @@ const finish=process.argv.includes('--finish')
     assert(report.auto.speed>30&&report.auto.rms>.001)
   }
   assert.deepEqual(errors,[])
-  fs.writeFileSync(path.join(__dirname,finish?'race.json':'controls.json'),JSON.stringify(report,null,2))
+  fs.writeFileSync(path.join(process.env.RACE_CHECKS||__dirname,finish?'race.json':'controls.json'),JSON.stringify(report,null,2))
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

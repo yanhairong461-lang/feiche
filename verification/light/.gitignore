@@ -1,0 +1,10 @@
+# Local intermediate captures. Retain baseline grid, primary run and preset checks.
+/pass1/*.png
+/before/*.png
+!/before/grid.png
+/high/*.png
+!/high/boost.png
+!/high/at8.png
+/mobile/*.png
+!/mobile/grid.png
+!/mobile/at8.png

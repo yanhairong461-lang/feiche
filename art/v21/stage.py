@@ -29,6 +29,8 @@ def model(i,l):
     from expression import face
     detail(w,b)
     face(w,head,body)
+    from polish import contour
+    contour(w,b,head)
     return w.finish()
 def render(label,angles,level,trial=False):
     from release import vehicle

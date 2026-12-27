@@ -9,13 +9,11 @@ def light(scene,name,pos,focus,power,w,h,rgb):
     scene.collection.objects.link(o)
     o.rotation_euler=(V(focus)-o.location).to_track_quat('-Z','Y').to_euler()
 def setup(scene):
-    scene.render.engine='CYCLES'
-    prefs=bpy.context.preferences.addons['cycles'].preferences
-    try:prefs.compute_device_type='CUDA'
-    except TypeError:pass
-    prefs.refresh_devices()
-    for device in prefs.devices:device.use=device.type=='CUDA'
-    if any(d.use for d in prefs.devices):scene.cycles.device='GPU'
+    import sys
+    from pathlib import Path
+    sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'v21'))
+    from optix import require_gpu
+    require_gpu(scene)
     scene.cycles.use_denoising=True
     scene.cycles.samples=18;scene.cycles.max_bounces=6
     scene.view_settings.view_transform='Khronos PBR Neutral'

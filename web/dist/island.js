@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {cinders,film,garden,lacquer,roadCoordinates} from './sunlight.js';
 import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
 import { TRACK, clamp } from './race.js';
 import { chassisHeading, groundRoadster, roadSampler, roadsterShadow } from './road-contact.js';
@@ -28,12 +29,12 @@ function skyDome(){
       }
       void main(){
         vec3 d=normalize(direction);
-        vec3 col=mix(vec3(.69,.91,1.),vec3(.029,.286,.84),smoothstep(-.08,.43,d.y));
-        vec2 uv=d.xz*2.6/max(.09,d.y+.12);
+        vec3 col=mix(vec3(.49,.85,1.),vec3(.012,.184,.67),smoothstep(-.065,.34,d.y));
+        vec2 uv=d.xz*2.1/max(.14,d.y+.22);
         uv+=.48*noise(uv*1.3)+.2*noise(uv*3.7);
         float puff=noise(uv)*.59+noise(uv*2.1)*.24+noise(uv*5.2)*.12+noise(uv*12.)*.05;
         float light=smoothstep(.56,.78,puff);
-        col=mix(col,mix(vec3(.65,.8,.97),vec3(1.,.985,.97),light),smoothstep(.51,.68,puff)*smoothstep(.005,.09,d.y));
+        col=mix(col,mix(vec3(.65,.8,.97),vec3(1.,.985,.97),light),smoothstep(.485,.64,puff)*smoothstep(-.01,.065,d.y));
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
       }`
@@ -41,8 +42,8 @@ function skyDome(){
 }
 
 // Prefilter the canyon, sky and warm road into one lighting probe for the paint and trim.
-function roadLight(renderer,scene,sky){
-  const target=new T.WebGLCubeRenderTarget(256);
+function roadLight(renderer,scene,sky,mobile){
+  const target=new T.WebGLCubeRenderTarget(mobile?128:256);
   const camera=new T.CubeCamera(.3,410,target);
   camera.position.set(2,4.7,70);
   sky.position.copy(camera.position);
@@ -85,6 +86,10 @@ const terrainNoise = `
 const cliffTexture=`
   if(diffuseColor.g<diffuseColor.r*1.18 && diffuseColor.b<diffuseColor.r*2.1){
     vec2 uv=vec2(point.x*.79+point.z*.84,point.y);
+    float cutX=texture2D(limestone,point.xy*vec2(.083,.105)).r;
+    float cutZ=texture2D(limestone,point.zy*vec2(.083,.105)).r;
+    vec3 wallNormal=normalize(cross(dFdx(point),dFdy(point)));
+    float relief=mix(cutX,cutZ,wallNormal.x*wallNormal.x);
     float warp=noise2(uv*.53)+.34*noise2(uv*1.7)+.095*noise2(uv*6.);
     vec2 warped=uv+vec2(.53,.47)*warp;
     float beds=warped.y*.58+.048*warped.x+.26*noise2(uv*.18);
@@ -94,9 +99,23 @@ const cliffTexture=`
     float strata=smoothstep(0.,.034,layers)*(1.-smoothstep(.91,1.,layers));
     float grain=noise2(uv*3.5)*.13+noise2(uv*14.)*.067;
     vec3 rock=mix(vec3(.57,.57,.77),vec3(1.13,.94,.81),noise2(warped*.6));
-    diffuseColor.rgb*=rock*(.75+grain+.18*strata-.43*crack+.09*noise2(vec2(floor(beds),2.)));
+    diffuseColor.rgb*=mix(vec3(.59,.56,.71),vec3(1.19,1.15,1.08),smoothstep(.29,.91,relief))*rock*(.75+grain+.18*strata-.43*crack+.09*noise2(vec2(floor(beds),2.)));
     float moss=smoothstep(.83,1.03,warp)*smoothstep(.53,.94,noise2(point.xz*.46));
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.139,.257,.035),moss*.7);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.19,.35,.042),max(moss*.7,.68*smoothstep(.54,.98,wallNormal.y)));
+  }`;
+
+// Keep strata, lichen and the baked relief on phones. Avoid the nine-cell
+// fissure search and two-axis sampling on fill-rate limited devices.
+const compactCliff=`
+  if(diffuseColor.g<diffuseColor.r*1.18 && diffuseColor.b<diffuseColor.r*2.1){
+    vec3 n=normalize(cross(dFdx(point),dFdy(point)));
+    vec2 uv=vec2(abs(n.x)>.72?point.z:point.x,point.y);
+    float relief=texture2D(limestone,uv*vec2(.083,.105)).r;
+    float warp=noise2(uv*.53)+.34*noise2(uv*1.7);
+    float y=fract((point.y+.47*warp)*.58+.048*uv.x);
+    float bed=smoothstep(0.,.044,y)*(1.-smoothstep(.91,1.,y));
+    diffuseColor.rgb*=mix(vec3(.49,.42,.54),vec3(1.19,1.09,.96),smoothstep(.25,.98,relief))*(.78+.22*bed);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.19,.35,.042),.62*max(smoothstep(1.,1.24,warp),smoothstep(.52,.99,n.y)));
   }`;
 
 const surfaceShaders={
@@ -109,11 +128,13 @@ const surfaceShaders={
       vec3 V=normalize(cameraPosition-point);
       vec3 reflected=reflect(-V,N);
       vec3 reflection=textureCube(lagoon,reflected).rgb;
-      float fresnel=.12+.46*pow(1.-max(dot(N,V),0.),3.);
-      vec3 blue=mix(vec3(.009,.23,.62),vec3(.008,.74,.65),noise2(uv*.043));
+      float fresnel=.075+.29*pow(1.-max(dot(N,V),0.),3.);
+      vec3 blue=mix(vec3(.004,.21,.56),vec3(.003,.72,.64),noise2(uv*.043));
       float crest=smoothstep(.69,.89,a*.55+b*.45);
       float sparkle=pow(max(0.,dot(reflected,normalize(vec3(-.53,.36,.66)))),175.);
       diffuseColor.rgb=mix(blue,reflection,fresnel)+vec3(.31,.59,.67)*crest+vec3(1.,.87,.59)*sparkle;
+      float glints=smoothstep(.765,.915,a*.77+b*.23)*smoothstep(.34,.81,b);
+      diffuseColor.rgb+=vec3(.88,.98,1.)*glints*1.6;
     }`,
   twin_falls:`
     float drop=max(0.,20.2-point.y);
@@ -124,14 +145,26 @@ const surfaceShaders={
     float sheets=noise2(vec2(u*3.8,t*1.1));
     float threads=noise2(vec2(u*17.,t*4.6));
     float flow=.51*sheets+.32*threads+.17*noise2(vec2(u*32.,t*9.));
-    vec3 depth=mix(vec3(.018,.38,.72),vec3(.12,.76,.90),sheets);
-    float foam=smoothstep(.31,.85,flow+widening*.12);
+    float ribbon=noise2(vec2(u*.81,t*.37));
+    vec3 depth=mix(vec3(.013,.26,.65),vec3(.086,.78,.97),ribbon);
+    flow+=.165*ribbon-.098;
+    float foam=smoothstep(.35,.79,flow+widening*.12);
     diffuseColor.rgb=mix(depth,vec3(.87,.99,1.),foam);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.89,.99,1.),.8*(1.-smoothstep(.0,3.6,point.y)));
     diffuseColor.rgb+=.34*exp(-drop*4.)*threads;`,
   coral_limestone:cliffTexture,
   Clifftop_Coastal_Road_Support:cliffTexture,
   Multi_Level_Landmark_Islands:cliffTexture,
+  sunset_palace:`
+    float occlusion=.83+.17*smoothstep(.05,.62,fract(point.y*.23));
+    diffuseColor.rgb*=occlusion*vec3(1.12,1.01,.95);
+  `,
+  Timber_Rails_and_Bunting:`
+    if(diffuseColor.r>diffuseColor.g*1.15 && diffuseColor.b<.19){
+      float grain=noise2(vec2((point.x+point.z)*1.71,point.y*19.));
+      diffuseColor.rgb*=vec3(1.04,.95,.85)*(.82+.28*grain);
+    }
+  `,
   hibiscus_gardens:`
     diffuseColor.rgb*=.86+.27*noise2(point.xz*6.+point.y);
   `,
@@ -141,25 +174,37 @@ const surfaceShaders={
     diffuseColor.rgb+=vec3(.018,.042,.009)*(1.-veins);
   `,
   Road_Surface_and_Markings:`
+    float margin=abs(roadLane.x);
+    diffuseColor.rgb*=1.-.31*smoothstep(4.15,5.9,margin);
     if(diffuseColor.b<.24 && diffuseColor.r<.2){
       vec2 grain=floor(point.xz*46.);
       float sand=fract(52.982*fract(dot(grain,vec2(.06711,.005837))));
-      diffuseColor.rgb=diffuseColor.rgb*vec3(1.28,1.01,1.05)+(sand-.5)*.032;
+      diffuseColor.rgb=diffuseColor.rgb*vec3(1.15,.97,.98)+(sand-.5)*.023;
+      float raceLine=abs(fract((roadLane.x+.12*noise2(point.xz*.26))*.52)-.5);
+      float wear=smoothstep(.21,.43,raceLine);
+      diffuseColor.rgb*=.91+.1*noise2(point.xz*1.76)-.084*wear;
     }
     if(diffuseColor.b>.65 && diffuseColor.r<.48) diffuseColor.rgb*=2.;`
 };
 
-function mapMaterial(node,time,lagoon,shadow){
+function mapMaterial(node,time,lagoon,shadow,rock,mobile){
+  const road=node.name==='Road_Surface_and_Markings';
+  if(road)roadCoordinates(node.geometry);
   const mat=node.material.clone();
   // The original strip exporter contains both windings, including the painted kerbs.
   mat.side=T.DoubleSide;
   mat.shadowSide=T.DoubleSide;
   mat.roughness=node.name==='tropical_leaves' ? .63 : .83;
   mat.envMapIntensity=.15;
-  const code=surfaceShaders[node.name];
+  const surface=surfaceShaders[node.name];
+  const code=mobile&&surface===cliffTexture?compactCliff:surface;
+  if(node.name==='sunset_palace')mat.roughness=.39;
+  if(road)mat.roughness=.71;
   mat.customProgramCacheKey=()=>code || 'terrain';
   mat.onBeforeCompile=shader=>{
-    if(node.name==='Road_Surface_and_Markings'){
+    if(road){
+      shader.vertexShader='attribute vec2 lane; varying vec2 roadLane;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nroadLane=lane;');
+      shader.fragmentShader='varying vec2 roadLane;\n'+shader.fragmentShader;
       shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',
         '#include <normal_fragment_begin>\n normal=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));');
     }
@@ -167,7 +212,11 @@ function mapMaterial(node,time,lagoon,shadow){
     shader.uniforms.clock=time;
     const ocean=node.name==='Ocean_and_foam';
     if(ocean)shader.uniforms.lagoon={value:lagoon};
-    const uniforms=ocean?'uniform samplerCube lagoon;\n':'';
+    let uniforms=ocean?'uniform samplerCube lagoon;\n':'';
+    if(surface===cliffTexture){
+      uniforms+='uniform sampler2D limestone;\n';
+      shader.uniforms.limestone={value:rock};
+    }
     shader.vertexShader='varying vec3 point;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>','#include <begin_vertex>\npoint=position;');
     shader.fragmentShader=uniforms+terrainNoise+'varying vec3 point; uniform float clock;\n'+shader.fragmentShader.replace(
@@ -286,9 +335,10 @@ function makeCar(scene,model,soft,id){
   model.traverse(part=>{
     if(!part.isMesh)return;
     part.receiveShadow=true;
+    if(model.userData.v21)lacquer(part,id);
     if(model.userData.redline||model.userData.v21){
       part.userData.baseOpacity=part.material.opacity;
-      part.material.envMapIntensity=1.16;
+      if(!model.userData.v21)part.material.envMapIntensity=1.16;
       if(part.name==='windscreen')part.material.depthWrite=false;
     }else{
       part.material.side=T.DoubleSide;
@@ -308,7 +358,7 @@ function makeCar(scene,model,soft,id){
   const group=new T.Group();
   group.add(model);
   scene.add(group);
-  const shadow=new T.Mesh(new T.PlaneGeometry(3.38,4.54),
+  const shadow=new T.Mesh(new T.PlaneGeometry(3.5,4.9),
     new T.MeshBasicMaterial({map:soft,color:0x180e29,transparent:true,opacity:.83,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;
   shadow.position.y=.039;
@@ -435,12 +485,12 @@ function pose(vehicle,c,time,home,sample,camera,winner){
     const f=(time*1.84+Math.floor(i/2)*.2)%1;
     puff.position.set((i%2?1:-1)*(vehicle.axles.z+f*.33)-turn*.56,.14+f*.24,vehicle.axles.w-.08-2.6*f);
     puff.scale.set(.52+f,.34+.66*f,1);
-    puff.material.opacity=.44*(1-f);
+    puff.material.opacity=(c.drift?.42:.23)*(1-f);
   });
 }
 
 // Each plume shares one billboard mesh. Follow the falling sheet, then scatter at the pool.
-function waterfallSpray(scene,time){
+function waterfallSpray(scene,time,mobile){
   const material=new T.ShaderMaterial({
     uniforms:{clock:time},transparent:true,depthWrite:false,
     vertexShader:`
@@ -464,10 +514,10 @@ function waterfallSpray(scene,time){
           size=vec2(.55+f*1.64,1.7+f*4.);
           opacity=.28;
         }else{
-          float h=(layer<2. ? 11. : 5.)+seed*3.;
-          center=vec3(69.2-f*(3.+4.*seed),.36+h*f,z+side*(2.3+2.2*f)+f*.95);
+          float h=(layer<2. ? 10. : 4.)+seed*3.;
+          center=vec3(69.2-f*(3.+4.*seed),.42+h*f,z+side*(2.3+2.2*f)+f*.95);
           size=vec2(3.5+f*6.+seed,2.9+f*5.);
-          opacity=layer<2. ? .24 : .57;
+          opacity=layer<2. ? .29 : .46;
         }
         opacity*=smoothstep(0.,.16,f)*(1.-smoothstep(.29,1.,f));
         phase=id*13.+f*2.;
@@ -488,7 +538,7 @@ function waterfallSpray(scene,time){
         #include <colorspace_fragment>
       }`
   });
-  const mist=new T.InstancedMesh(new T.PlaneGeometry(),material,88);
+  const mist=new T.InstancedMesh(new T.PlaneGeometry(),material,mobile?80:144);
   mist.boundingSphere=new T.Sphere(new T.Vector3(68,10,56),20);
   scene.add(mist);
 }
@@ -506,43 +556,57 @@ export async function createIslandRenderer(canvas){
       return previous();
     });
   });
-  const [island,...racers]=await Promise.all([load('windmill_mountain'),...roster]);
+  const quality=new URLSearchParams(location.search).get('quality');
+  const mobile=quality==='mobile'||(quality!=='high'&&(/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&navigator.platform==='MacIntel'));
+  const [island,gardens,rock,...racers]=await Promise.all([
+    load('windmill_mountain'),load('garden'),
+    new T.TextureLoader().loadAsync('./assets/limestone.png'),...roster]);
+  rock.wrapS=rock.wrapT=T.RepeatWrapping;
+  rock.anisotropy=4;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+  const gl=renderer.getContext();
+  const debug=gl.getExtension('WEBGL_debug_renderer_info');
+  const integrated=debug&&/Intel|SwiftShader/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+  const balanced=integrated&&quality!=='high'&&!mobile;
+  canvas.dataset.quality=mobile?'mobile':balanced?'balanced':'high';
+  const sparks=cinders();
+  const present=film(renderer,mobile||balanced);
   renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=T.PCFShadowMap;
+  renderer.shadowMap.type=mobile?T.PCFSoftShadowMap:T.PCFShadowMap;
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=true;
   const scene=new T.Scene();
   const camera=new T.PerspectiveCamera(58,.5625,.15,425);
   const sky=skyDome();
   scene.add(sky,island);
-  scene.fog=new T.Fog(0xb5dcfa,48,258);
-  const sun=new T.DirectionalLight(0xffe4be,2.65);
-  sun.position.set(-66,128,52);
+  scene.fog=new T.Fog(0x94d2fc,34,232);
+  const sun=new T.DirectionalLight(0xffe2ba,3.12);
+  sun.position.set(-77,113,66);
   sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);
+  sun.shadow.mapSize.setScalar(mobile?1536:2048);
   sun.shadow.radius=2.25;
   Object.assign(sun.shadow.camera,{left:-157,right:157,top:157,bottom:-157,near:1,far:377});
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias=.062;
   sun.shadow.bias=-.00019;
-  const rim=new T.DirectionalLight(0xc4eaff,.72);
+  const rim=new T.DirectionalLight(0xbadfff,.56);
   rim.position.set(68,45,-74);
-  scene.add(sun,rim,new T.HemisphereLight(0xd5eaff,0xffc298,1.31));
+  scene.add(sun,rim,new T.HemisphereLight(0xd6ecff,0xffb48c,1.04));
   const time={value:0};
   const rotors=[];
   const sample=roadSampler(island.getObjectByName('Road_Surface_and_Markings'));
   const shadow=roadsterShadow(sun);
-  const lagoon=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+  const lagoon=new T.WebGLCubeRenderTarget(mobile?128:256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   for(const node of [...island.children]){
     if(!node.isMesh)continue;
-    mapMaterial(node,time,lagoon.texture,shadow);
+    mapMaterial(node,time,lagoon.texture,shadow,rock,mobile);
     node.receiveShadow=true;
     const moving=node.name.startsWith('petals_');
-    if(moving)rotors.push(node);
+    if(moving){node.scale.multiplyScalar(1.24);rotors.push(node)}
     node.castShadow=!moving && !['Ocean_and_foam','Road_Surface_and_Markings','twin_falls'].includes(node.name);
     if(node.geometry.index.count>48000)splitScenery(scene,node);
   }
+  const trimGarden=garden(scene,gardens,mobile);
   // Sample the actual shoreline and sky once, excluding the reflective surface itself.
   const ocean=island.getObjectByName('Ocean_and_foam');
   ocean.visible=false;
@@ -551,9 +615,9 @@ export async function createIslandRenderer(canvas){
   sky.position.copy(probe.position);
   probe.update(renderer,scene);
   ocean.visible=true;
-  scene.environment=roadLight(renderer,scene,sky);
+  scene.environment=roadLight(renderer,scene,sky,mobile);
   const soft=radialTexture();
-  waterfallSpray(scene,time);
+  waterfallSpray(scene,time,mobile);
   const cars=racers.map((racer,id)=>makeCar(scene,racer,soft,id));
   if(!cars[0].model.userData.v21)await mountDragon(loader,cars[0],canvas);
   canvas.dataset.lineup=cars.map(c=>c.model.userData.v21?'1':'0').join('');
@@ -578,11 +642,11 @@ export async function createIslandRenderer(canvas){
   const focus=new T.Vector3();
   const eye=new T.Vector3(),aim=new T.Vector3(),lastAnchor=new T.Vector3();
   let trailing=false;
-  let fieldOfView=58;
+  let fieldOfView=58,bank=0;
   return {
     render(race,selected,home,t,dt){
       const width=canvas.clientWidth,height=canvas.clientHeight;
-      const scale=Math.min(devicePixelRatio||1,2,Math.sqrt(2100000/(width*height)));
+      const scale=Math.min(devicePixelRatio||1,mobile?1.5:balanced?1.8:2,Math.sqrt((mobile?740000:2100000)/(width*height)));
       if(canvas.width!==Math.floor(width*scale)||canvas.height!==Math.floor(height*scale)){
         renderer.setSize(width*scale,height*scale,false);
       }
@@ -597,19 +661,19 @@ export async function createIslandRenderer(canvas){
         focus.set(p.x,p.y-.21,p.z);
       }else{
         const bend=Math.min(1,Math.abs(p.curve)*16);
-        const dist=7.8-bend*.55;
+        const dist=7.98-bend*.34;
         const ahead=TRACK.at(driver.s+9,driver.lat*.74);
         const behind=TRACK.at(driver.s-dist,driver.lat*.62);
-        const axis=Math.atan2(p.dx,p.dz)+clamp(p.curve*1.22,-.082,.082);
-        eye.set(p.x-Math.sin(axis)*dist,behind.y+3.49+bend*.54,p.z-Math.cos(axis)*dist);
+        const axis=Math.atan2(p.dx,p.dz)+clamp(p.curve*4.5+(driver.steer||0)*(driver.drift ? .22 : .071),-.31,.31);
+        eye.set(p.x-Math.sin(axis)*dist,behind.y+3.89+bend*.28,p.z-Math.cos(axis)*dist);
         // Keep the camera inside the rails on tight outside lines.
         const lateral=(eye.x-behind.x)*behind.nx+(eye.z-behind.z)*behind.nz;
         const correction=clamp(lateral,-5.28,5.28)-lateral;
         eye.x+=correction*behind.nx;
         eye.z+=correction*behind.nz;
-        aim.set(p.x+(ahead.x-p.x)*.42+Math.sin(axis)*4.4,
-          .94+ahead.y*.64+(p.y+p.grade*8)*.36+bend*.12,
-          p.z+(ahead.z-p.z)*.42+Math.cos(axis)*4.4);
+        aim.set(p.x+(ahead.x-p.x)*.16+Math.sin(axis)*6.6,
+          -.21+ahead.y*.55+(p.y+p.grade*7)*.45+bend*.07,
+          p.z+(ahead.z-p.z)*.16+Math.cos(axis)*6.6);
         // Smooth relative offsets only, without lagging behind a fast moving kart.
         const follow=trailing&&lastAnchor.distanceTo(p)<9?1-Math.exp(-dt*17):1;
         camera.position.sub(lastAnchor).lerp(eye.sub(p),follow).add(p);
@@ -623,6 +687,8 @@ export async function createIslandRenderer(canvas){
       camera.fov=home?51:fieldOfView;
       camera.updateProjectionMatrix();
       camera.lookAt(focus);
+      bank=home?0:T.MathUtils.damp(bank,clamp(p.curve*1.13+(driver.roll||0)*.41,-.065,.065),5,dt);
+      camera.rotateZ(bank);
       sky.position.copy(camera.position);
       for(const car of race.cars){
         const vehicle=cars[car.id];
@@ -634,9 +700,11 @@ export async function createIslandRenderer(canvas){
         if(vehicle.group.visible)pose(vehicle,home?preview:car,t,home,sample,camera,
           !home&&car.finished!==null&&race.ranking()[0].id===car.id);
       }
+      sparks(cars[selected].jets,t,driver.boost);
       shadow.update(renderer,cars[selected]);
       drawn=0;
-      renderer.render(scene,camera);
+      trimGarden(camera.position);
+      present(scene,camera,driver,dt);
       if(bench)canvas.dataset.six=drawn===63?'1':'0';
     }
   };

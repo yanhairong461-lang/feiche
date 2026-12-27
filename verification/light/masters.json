@@ -1,0 +1,120 @@
+{
+  "huobao": {
+    "maps": 3,
+    "triangles": 97632,
+    "nodes": [
+      "coachwork",
+      "wheel_front_r",
+      "wheel_back_r",
+      "wheel_front_l",
+      "wheel_back_l",
+      "steering",
+      "pilot",
+      "arm_r",
+      "arm_l",
+      "helmet",
+      "wing_r",
+      "wing_l",
+      "running_lights",
+      "brake_lights",
+      "eyes"
+    ]
+  },
+  "mika": {
+    "maps": 3,
+    "triangles": 65992,
+    "nodes": [
+      "coachwork",
+      "wheel_front_r",
+      "wheel_back_r",
+      "wheel_front_l",
+      "wheel_back_l",
+      "steering",
+      "pilot",
+      "arm_r",
+      "arm_l",
+      "helmet",
+      "running_lights",
+      "brake_lights",
+      "smile"
+    ]
+  },
+  "shanshan": {
+    "maps": 3,
+    "triangles": 102152,
+    "nodes": [
+      "coachwork",
+      "wheel_front_r",
+      "wheel_back_r",
+      "wheel_front_l",
+      "wheel_back_l",
+      "steering",
+      "pilot",
+      "arm_r",
+      "arm_l",
+      "helmet",
+      "running_lights",
+      "brake_lights",
+      "eyes"
+    ]
+  },
+  "gulu": {
+    "maps": 3,
+    "triangles": 71432,
+    "nodes": [
+      "coachwork",
+      "wheel_front_r",
+      "wheel_back_r",
+      "wheel_front_l",
+      "wheel_back_l",
+      "steering",
+      "pilot",
+      "arm_r",
+      "arm_l",
+      "helmet",
+      "feel_r",
+      "feel_l",
+      "running_lights",
+      "brake_lights",
+      "eyes"
+    ]
+  },
+  "shidun": {
+    "maps": 3,
+    "triangles": 139352,
+    "nodes": [
+      "coachwork",
+      "wheel_front_r",
+      "wheel_back_r",
+      "wheel_front_l",
+      "wheel_back_l",
+      "steering",
+      "pilot",
+      "arm_r",
+      "arm_l",
+      "helmet",
+      "running_lights",
+      "brake_lights",
+      "eyes"
+    ]
+  },
+  "paopao": {
+    "maps": 3,
+    "triangles": 76232,
+    "nodes": [
+      "coachwork",
+      "wheel_front_r",
+      "wheel_back_r",
+      "wheel_front_l",
+      "wheel_back_l",
+      "steering",
+      "pilot",
+      "arm_r",
+      "arm_l",
+      "helmet",
+      "running_lights",
+      "brake_lights",
+      "eyes"
+    ]
+  }
+}

@@ -108,12 +108,12 @@ def board(w):
             b.block((side*.627,.032,ceiling-.222),(.237,.806,.449),.083,w.col)
             for y in (f,r):
                 rows=[]
-                for j in range(w.n(48,16,12)+1):
-                    start_angle=.255 if truck else .064
-                    t=start_angle+(pi-2*start_angle)*j/w.n(48,16,12)
+                for j in range(w.n(52,22,12)+1):
+                    start_angle=.155 if truck else .064
+                    t=start_angle+(pi-2*start_angle)*j/w.n(52,22,12)
                     u=sp(cos(t),.49 if truck else 1)
                     v=sp(sin(t),.49 if truck else 1)
-                    rows.append([(side*xx,y+u*(h+dr),h+v*(h+dr)) for xx,dr in [(.45,.051),(.474,.162),(.623,.218),(.804,.214),(.955,.154),(.989,.077),(.962,.054)]])
+                    rows.append([(side*xx,y+u*(h+dr),h+v*(h+dr)) for xx,dr in [(.45,.051),(.474,.162),(.623,.218),(.804,.214),(.901,.189),(.961,.145),(.989,.077),(.962,.054)]])
                 if truck:
                     for row in rows:
                         row.extend([(side*.584,row[-1][1],row[-1][2]-.03),(side*.523,row[-1][1],h+.037)])
@@ -127,6 +127,7 @@ def board(w):
             for d,end in [(-1,-nose),(1,tail)]:
                 rows=[]
                 profile=[(.509,.658,.98),(.65,.756,1.046),(.95,.812,1.04),(end-.192,.814,.962),(end-.063,.707,.84),(end,.57,.727)]
+                if w.level!=2:profile=loft.path(profile,3 if w.hi else 2)
                 for y,wid,k in profile:
                     if i==1:k-=.064*max(0,1-abs(y-.78))
                     top=ceiling*k+(.083 if d==1 else 0)

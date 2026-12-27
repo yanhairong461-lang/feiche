@@ -1,6 +1,6 @@
 const {chromium}=require('playwright-core'),{spawn}=require('node:child_process')
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
-const root=path.join(__dirname,'../..'),out=path.join(__dirname,'checks')
+const root=path.join(__dirname,'../..'),out=process.env.RACE_CHECKS||path.join(__dirname,'checks')
 ;(async()=>{
  const srv=spawn(process.execPath,['web/server.mjs'],{cwd:root,env:{...process.env,PORT:'0',LAN:'0'},windowsHide:true})
  let browser
@@ -11,6 +11,7 @@ const root=path.join(__dirname,'../..'),out=path.join(__dirname,'checks')
   for(let i=0;i<=6;i++){
     const p=await browser.newPage({viewport:{width:396,height:704},deviceScaleFactor:1,hasTouch:true,isMobile:true})
     p.on('pageerror',e=>errors.push(e.message))
+    p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
     await p.goto(base+(i===6?'/?fleet=legacy':'/'))
     await p.waitForSelector('#loading',{state:'hidden',timeout:90000})
     await p.locator('#pedalMode[aria-pressed="false"]').tap()

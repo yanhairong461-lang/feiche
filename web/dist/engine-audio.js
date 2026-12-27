@@ -58,6 +58,14 @@ function motor(ctx,out,spec){
   const harmonics=gain(ctx,intake);
   whine.connect(harmonics);
   whine.start();
+  // The longer firing cycle adds body under load, with less rumble on electric cars.
+  const exhaust=ctx.createOscillator();
+  const chest=gain(ctx,intake);
+  const cycle=Float32Array.from([0,1,.17,spec.air*.81,.09,spec.air*.35]);
+  exhaust.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(cycle.length),cycle));
+  exhaust.connect(chest);
+  flutter.connect(exhaust.detune);
+  exhaust.start();
   return (car,own,distance,pan,doppler,now)=>{
     const rpm=car.rpm;
     const hz=spec.order*rpm/60*doppler;
@@ -69,8 +77,10 @@ function motor(ctx,out,spec){
     set(panner.pan,pan,now);
     set(level.gain,car.finished!=null||distance>38?0:volume*(.34+.58*power+.16*rpm/9000)*drive,now,.019);
     set(crank.frequency,hz,now,.022);
+    set(exhaust.frequency,hz*.5,now,.031);
+    set(chest.gain,(.08+spec.air*.62)*(.32+power+.22*car.brake),now,.045);
     set(whine.frequency,hz*spec.overtone,now,.028);
-    set(harmonics.gain,.07+.26*power+(car.boost>0 ? .14 : 0),now);
+    set(harmonics.gain,.045+(.27-.16*spec.air)*power+(car.boost>0 ? .12 : 0),now);
     set(intake.frequency,Math.min(6400,300+hz*2+power*spec.cutoff)/(1+distance*.038),now);
   };
 }
@@ -130,7 +140,7 @@ export function createMixer(ctx,destination=ctx.destination){
       if(!active)set(main.gain,.86,now,.02);
       active=true;
       if(previous?.race!==race){
-        previous={race,hits:p.hits,shifts:p.shifts,boost:false,pop:false};
+        previous={race,hits:p.hits,shifts:p.shifts,gear:p.gear,throttle:0,boost:false,pop:false};
         transient(1900,240,.38,.36);
         transient(42,142*engines[p.id].order,.15,.47,true);
       }
@@ -147,12 +157,24 @@ export function createMixer(ctx,destination=ctx.destination){
       set(wind.frequency,360+speed*1100,now);
       set(rubber.gain,p.skid*.34,now);
       set(squeal.frequency,630+speed*650+Math.sin(now*32)*43,now);
-      set(induction.gain,p.load*engines[p.id].air*.35,now);
-      set(throat.frequency,165+p.rpm*.091,now);
+      const voice=engines[p.id];
+      const bite=Math.max(0,p.throttle-previous.throttle);
+      set(induction.gain,(p.load*.4+bite*.18)*voice.air,now,.025);
+      set(throat.frequency,130+voice.order*36+p.rpm*(.048+.063*voice.air),now);
+      if(bite>.5&&p.gear>0)transient(360,1600,.11*voice.air,.16);
+      previous.throttle=p.throttle;
       set(jet.gain,p.boost>0 ? .19 : 0,now,.06);
       set(hiss.frequency,1150+speed*1870,now);
       if(p.boost>0&&!previous.boost)transient(500,4200,.32,.52);
-      if(p.shifts!==previous.shifts)transient(1500,105,.27,.115);
+      if(p.shifts!==previous.shifts){
+        const down=p.gear>0&&p.gear<previous.gear;
+        transient(down?820:1500,105,down ? .18:.24,.115);
+        if(down){
+          const pulse=Math.max(60,p.rpm*voice.order/60);
+          transient(pulse*.83,pulse*1.23,.047+voice.air*.055,.19,true);
+        }
+      }
+      previous.gear=p.gear;
       if(p.pop>0&&!previous.pop){
         transient(2250,170,.35,.125);
         transient(129,49,.18,.11,true);

@@ -22,14 +22,14 @@
       "seat": 0.842,
       "shoulder": 1.366,
       "head": 1.895,
-      "tip": 2.4433,
+      "tip": 2.4458,
       "kart": {
-        "triangles": 9912,
-        "bytes": 260724
+        "triangles": 11784,
+        "bytes": 362596
       },
       "driver": {
-        "triangles": 7452,
-        "bytes": 240808
+        "triangles": 8168,
+        "bytes": 317112
       }
     },
     {
@@ -54,17 +54,17 @@
       "seat": 0.842,
       "shoulder": 1.366,
       "head": 1.895,
-      "tip": 2.4432,
+      "tip": 2.4458,
       "kart": {
-        "triangles": 6120,
-        "bytes": 182520
+        "triangles": 6688,
+        "bytes": 233028
       },
       "driver": {
-        "triangles": 5132,
-        "bytes": 180888
+        "triangles": 5644,
+        "bytes": 236312
       }
     },
-    84768
+    97632
   ],
   "mika": [
     {
@@ -89,14 +89,14 @@
       "seat": 0.803,
       "shoulder": 1.316,
       "head": 1.87,
-      "tip": 2.2688,
+      "tip": 2.2819,
       "kart": {
-        "triangles": 8296,
-        "bytes": 202036
+        "triangles": 9120,
+        "bytes": 261152
       },
       "driver": {
-        "triangles": 3740,
-        "bytes": 125308
+        "triangles": 4872,
+        "bytes": 180300
       }
     },
     {
@@ -121,17 +121,17 @@
       "seat": 0.803,
       "shoulder": 1.316,
       "head": 1.87,
-      "tip": 2.2688,
+      "tip": 2.2819,
       "kart": {
-        "triangles": 5272,
-        "bytes": 150756
+        "triangles": 5468,
+        "bytes": 183168
       },
       "driver": {
-        "triangles": 2326,
-        "bytes": 89132
+        "triangles": 3122,
+        "bytes": 127728
       }
     },
-    53608
+    65992
   ],
   "shanshan": [
     {
@@ -141,7 +141,7 @@
           1.129
         ],
         [
-          -1.5844,
+          -1.5911,
           1.5075
         ],
         [
@@ -149,21 +149,21 @@
           1.893
         ]
       ],
-      "length": 3.0919,
+      "length": 3.0986,
       "width": 2.258,
       "wheelbase": 1.72,
       "track": 1.736,
       "seat": 0.943,
       "shoulder": 1.444,
       "head": 1.975,
-      "tip": 2.4864,
+      "tip": 2.4885,
       "kart": {
-        "triangles": 12728,
-        "bytes": 320592
+        "triangles": 13640,
+        "bytes": 407528
       },
       "driver": {
-        "triangles": 5024,
-        "bytes": 166836
+        "triangles": 5572,
+        "bytes": 216320
       }
     },
     {
@@ -173,7 +173,7 @@
           1.1259
         ],
         [
-          -1.5844,
+          -1.5911,
           1.5075
         ],
         [
@@ -181,24 +181,24 @@
           1.8916
         ]
       ],
-      "length": 3.0919,
+      "length": 3.0986,
       "width": 2.2518,
       "wheelbase": 1.72,
       "track": 1.736,
       "seat": 0.943,
       "shoulder": 1.444,
       "head": 1.975,
-      "tip": 2.4863,
+      "tip": 2.4884,
       "kart": {
-        "triangles": 7280,
-        "bytes": 220100
+        "triangles": 7572,
+        "bytes": 269768
       },
       "driver": {
-        "triangles": 3418,
-        "bytes": 124088
+        "triangles": 3780,
+        "bytes": 157912
       }
     },
-    95248
+    102152
   ],
   "gulu": [
     {
@@ -225,12 +225,12 @@
       "head": 1.723,
       "tip": 2.4389,
       "kart": {
-        "triangles": 7288,
-        "bytes": 171820
+        "triangles": 7640,
+        "bytes": 211584
       },
       "driver": {
-        "triangles": 5118,
-        "bytes": 164888
+        "triangles": 5670,
+        "bytes": 211832
       }
     },
     {
@@ -257,15 +257,15 @@
       "head": 1.723,
       "tip": 2.4389,
       "kart": {
-        "triangles": 4944,
-        "bytes": 132740
+        "triangles": 5140,
+        "bytes": 161032
       },
       "driver": {
-        "triangles": 3510,
-        "bytes": 124380
+        "triangles": 3846,
+        "bytes": 157024
       }
     },
-    64808
+    71432
   ],
   "shidun": [
     {
@@ -275,15 +275,15 @@
           1.162
         ],
         [
-          -1.6015,
-          1.5515
+          -1.634,
+          1.604
         ],
         [
           0.0,
           1.6771
         ]
       ],
-      "length": 3.153,
+      "length": 3.238,
       "width": 2.324,
       "wheelbase": 1.79,
       "track": 1.79,
@@ -292,12 +292,12 @@
       "head": 1.963,
       "tip": 2.4143,
       "kart": {
-        "triangles": 12148,
-        "bytes": 283760
+        "triangles": 13012,
+        "bytes": 364516
       },
       "driver": {
-        "triangles": 9634,
-        "bytes": 316136
+        "triangles": 9826,
+        "bytes": 385612
       }
     },
     {
@@ -307,15 +307,15 @@
           1.159
         ],
         [
-          -1.6015,
-          1.5515
+          -1.634,
+          1.604
         ],
         [
           0.0,
           1.6709
         ]
       ],
-      "length": 3.153,
+      "length": 3.238,
       "width": 2.318,
       "wheelbase": 1.79,
       "track": 1.79,
@@ -324,15 +324,15 @@
       "head": 1.963,
       "tip": 2.4144,
       "kart": {
-        "triangles": 8084,
-        "bytes": 215788
+        "triangles": 8344,
+        "bytes": 266644
       },
       "driver": {
-        "triangles": 6772,
-        "bytes": 238952
+        "triangles": 6928,
+        "bytes": 291452
       }
     },
-    135064
+    139352
   ],
   "paopao": [
     {
@@ -359,12 +359,12 @@
       "head": 1.814,
       "tip": 2.2401,
       "kart": {
-        "triangles": 8712,
-        "bytes": 215736
+        "triangles": 9504,
+        "bytes": 277308
       },
       "driver": {
-        "triangles": 5580,
-        "bytes": 183264
+        "triangles": 6192,
+        "bytes": 241520
       }
     },
     {
@@ -379,7 +379,7 @@
         ],
         [
           0.0,
-          1.424
+          1.438
         ]
       ],
       "length": 3.1264,
@@ -391,14 +391,14 @@
       "head": 1.814,
       "tip": 2.2414,
       "kart": {
-        "triangles": 5936,
-        "bytes": 167116
+        "triangles": 6264,
+        "bytes": 207556
       },
       "driver": {
-        "triangles": 3790,
-        "bytes": 135520
+        "triangles": 4258,
+        "bytes": 178788
       }
     },
-    67832
+    76232
   ]
 }

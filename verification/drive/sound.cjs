@@ -68,6 +68,6 @@ const path=require('node:path')
     assert(r.peaksHz[1]>r.peaksHz[0])
   }
   assert(report.left[0]>report.left[1]&&report.right[1]>report.right[0])
-  fs.writeFileSync(path.join(__dirname,'sound.json'),JSON.stringify(report,null,2))
+  fs.writeFileSync(path.join(process.env.RACE_CHECKS||__dirname,'sound.json'),JSON.stringify(report,null,2))
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -4,6 +4,7 @@ import sys,json
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode=True
 from stage import *
+from optix import require_gpu
 folder=HERE/'views'
 folder.mkdir(exist_ok=True)
 reports={}
@@ -16,6 +17,7 @@ for n in names:
     assert all(o.data.uv_layers and len(o.data.materials) for o in meshes)
     reports[n]=dict(maps=len(maps),triangles=sum(len(o.data.loop_triangles) for o in meshes),nodes=[o.name for o in meshes])
     if len(args) and n not in args:continue
+    require_gpu(scene)
     scene.render.resolution_x=880
     scene.render.resolution_y=740
     scene.cycles.samples=14

@@ -25,14 +25,24 @@ def rider(w):
         oval(head,c,(.358,.358,.344),m,20,12)
         oval(head,c-Y*.319-Z*.058,(.272,.246,.153),m,16,9)
         for s in signs:
-            sweep(head,[(s*.19,.024,h+.21,.108),(s*.244,.164,h+.309,.084),(s*.282,.302,h+.438,.044),(s*.26,.354,h+.546,.005)],'horn',11)
+            sweep(head,[(s*.19,.024,h+.21,.108),(s*.244,.164,h+.309,.084),(s*.296,.29,h+.399,.068),(s*.304,.384,h+.456,.038),(s*.274,.421,h+.549,.004)],'horn',11)
         for j in range(4):
             sweep(head,[(0,.097+j*.063,h+.269-j*.145,.108),(0,.276+j*.067,h+.313-j*.153,.102),(0,.441+j*.055,h+.41-j*.181,.006)],'ember')
         for s in signs:
             wing=part(w,'wing_'+('l' if s>0 else 'r'),(s*.196,.258,1.388))
             edge=[(.159,.225,1.36),(.359,.343,1.601),(.583,.489,1.567),(.755,.61,1.421),(.884,.705,1.274)]
             tube(wing,[(x*s,y,z) for x,y,z in edge],.034,'ruby')
-            wing.surface([[(s*x,y,z) for x,y,z in edge],[(s*x,y,z) for x,y,z in [(.162,.26,1.281),(.362,.438,1.295),(.55,.594,1.292),(.712,.664,1.271),(.884,.705,1.274)]]],'horn',False)
+            lower=[(.162,.26,1.281),(.362,.438,1.295),(.55,.594,1.292),(.712,.664,1.271),(.884,.705,1.274)]
+            rows=[]
+            for j in range(4):
+                a,b=V(edge[j]),V(edge[j+1])
+                c,d=V(lower[j]),V(lower[j+1])
+                for t in (0,.33,.67):
+                    bottom=c.lerp(d,t)+Z*(.073*sin(pi*t))
+                    top=a.lerp(b,t)+Z*(.022*sin(pi*t))
+                    rows.append([(s*p.x,p.y,p.z) for p in (bottom,bottom.lerp(top,.52)+Y*.024,top)])
+            rows.append([(s*.884,.705,1.274+v) for v in (0,.002,.004)])
+            wing.surface(rows,'horn',False,False,s>0)
     elif i==1:
         oval(head,c,(.428,.393,.399),m,20,12,.91)
         oval(head,c-Y*.19,(.368,.284,.331),'glass',18,10)
@@ -41,7 +51,7 @@ def rider(w):
         oval(head,c,(.326,.319,.334),m,18,11)
         for j in range(7):
             a=tau*j/7
-            sweep(head,[(.171*sin(a),.081,h+.15*cos(a)+.059,.156),(.254*sin(a),.298,h+.245*cos(a)+.14,.132),(.394*sin(a),.55+.056*cos(a),h+.298*cos(a)+.19,.006)],'taxi' if j%2 else m,10)
+            sweep(head,[(.171*sin(a),.081,h+.15*cos(a)+.059,.156),(.254*sin(a),.298,h+.245*cos(a)+.14,.132),(.323*sin(a),.451,h+.284*cos(a)+.16,.074),(.394*sin(a),.55+.056*cos(a),h+.318*cos(a)+.19,.006)],'taxi' if j%2 else m,10)
     elif i==3:
         oval(head,c,(.455,.412,.442),m,22,14)
         oval(body,(0,.061,1.366),(.314,.268,.289),m,16,10)

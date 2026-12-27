@@ -30,6 +30,8 @@ def write(i,l):
         bpy.context.preferences.filepaths.save_version=0
         bpy.ops.wm.save_as_mainfile(filepath=str(HERE/(names[i]+'.blend')),copy=True,compress=True)
         return sum(len(o.data.loop_triangles) for o in objects)
+    from polish import occlusion
+    occlusion(objects)
     for o in objects:
         bm=bmesh.new()
         bm.from_mesh(o.data)
@@ -46,7 +48,7 @@ def write(i,l):
         for o in parts:o.select_set(True)
         bpy.context.view_layer.objects.active=parts[0]
         target=out/(names[i]+'_'+key+str(l-1)+'.glb')
-        bpy.ops.export_scene.gltf(filepath=str(target),use_selection=True,export_format='GLB',export_yup=True,export_animations=False,export_tangents=True)
+        bpy.ops.export_scene.gltf(filepath=str(target),use_selection=True,export_format='GLB',export_yup=True,export_animations=False,export_tangents=True,export_vertex_color='ACTIVE',export_all_vertex_colors=True)
         pack.pack(target)
         tris=sum(len(o.data.loop_triangles) for o in parts)
         record[key]=dict(triangles=tris,bytes=target.stat().st_size)
