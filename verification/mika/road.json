@@ -1,0 +1,11 @@
+[
+  {
+    "name": "mika",
+    "contacts": 217932,
+    "maxError": 7.105427357601002e-15,
+    "travel": 0.04826209571327666,
+    "handError": 2.498001805406602e-16,
+    "brake": true,
+    "switched": true
+  }
+]

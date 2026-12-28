@@ -1,0 +1,74 @@
+[
+  {
+    "fault": false,
+    "scene": {
+      "fleet": "pilot",
+      "mika": "pilot",
+      "engine": "three.js r175",
+      "quality": "mobile",
+      "lineup": "111111",
+      "car": "pilot",
+      "huobao": "pilot",
+      "readyMs": "2624",
+      "renderer": "p1"
+    },
+    "loads": [
+      "/assets/pilot/huobao_kart0.glb",
+      "/assets/pilot/huobao_driver0.glb",
+      "/assets/pilot/mika_kart0.glb",
+      "/assets/pilot/mika_driver0.glb",
+      "/assets/v21/shanshan_driver0.glb",
+      "/assets/v21/gulu_kart0.glb",
+      "/assets/v21/gulu_driver0.glb",
+      "/assets/v21/shanshan_kart0.glb",
+      "/assets/v21/shidun_kart0.glb",
+      "/assets/v21/shidun_driver0.glb",
+      "/assets/garden.glb",
+      "/assets/v21/paopao_kart0.glb",
+      "/assets/v21/paopao_driver0.glb",
+      "/assets/windmill_mountain.glb",
+      "/assets/pilot/huobao_kart1.glb",
+      "/assets/pilot/huobao_driver1.glb",
+      "/assets/v21/shanshan_kart1.glb",
+      "/assets/v21/shanshan_driver1.glb"
+    ],
+    "speed": "41",
+    "errors": []
+  },
+  {
+    "fault": true,
+    "scene": {
+      "fleet": "pilot",
+      "engine": "three.js r175",
+      "quality": "mobile",
+      "lineup": "111111",
+      "car": "pilot",
+      "huobao": "pilot",
+      "readyMs": "936",
+      "renderer": "p1"
+    },
+    "loads": [
+      "/assets/pilot/huobao_kart0.glb",
+      "/assets/pilot/huobao_driver0.glb",
+      "/assets/pilot/mika_kart0.glb",
+      "/assets/v21/shanshan_driver0.glb",
+      "/assets/v21/gulu_kart0.glb",
+      "/assets/v21/gulu_driver0.glb",
+      "/assets/v21/shanshan_kart0.glb",
+      "/assets/v21/shidun_kart0.glb",
+      "/assets/v21/shidun_driver0.glb",
+      "/assets/v21/paopao_driver0.glb",
+      "/assets/v21/paopao_kart0.glb",
+      "/assets/garden.glb",
+      "/assets/v21/mika_driver0.glb",
+      "/assets/v21/mika_kart0.glb",
+      "/assets/windmill_mountain.glb",
+      "/assets/pilot/huobao_driver1.glb",
+      "/assets/pilot/huobao_kart1.glb",
+      "/assets/v21/shanshan_driver1.glb",
+      "/assets/v21/shanshan_kart1.glb"
+    ],
+    "speed": "41",
+    "errors": []
+  }
+]

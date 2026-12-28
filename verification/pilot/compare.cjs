@@ -20,7 +20,8 @@ const root='http://127.0.0.1:8021/'
       assert.equal(await page.locator('#world').getAttribute('data-lineup'),'111111')
       for(const k of ['driver','kart'])assert(resources.includes('/assets/'+name+'/huobao_'+k+'0.glb'))
       assert.equal(resources.some(x=>x.includes('/pilot/')),pilot)
-      assert.equal(resources.filter(x=>x.includes('/v21/')&&!x.includes('huobao')&&x.endsWith('0.glb')).length,10)
+      assert.equal(resources.filter(x=>x.includes('/v21/')&&!x.includes('huobao')&&!x.includes('mika')&&x.endsWith('0.glb')).length,8)
+      for(const k of ['driver','kart'])assert(resources.includes('/assets/'+name+'/mika_'+k+'0.glb'))
     }
 
     await page.locator('.racer').first().tap()

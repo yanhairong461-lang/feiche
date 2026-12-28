@@ -6,11 +6,11 @@ import inspect_models as io
 from inspect_models import bpy,V
 out=io.base.parents[1]/'web/dist/cards'
 out.mkdir(exist_ok=True)
-for key in ['pilot','huobao','mika','shanshan','gulu','shidun','paopao']:
+for key in ['pilot','huobao','mika','mika_pilot','shanshan','gulu','shidun','paopao']:
  if len(sys.argv)>sys.argv.index('--')+1 and key not in sys.argv[sys.argv.index('--')+1:]:continue
  io.clean()
  for part in ['driver','kart']:
-  io.load(out.parent/'assets'/('pilot' if key=='pilot' else 'v21')/(('huobao' if key=='pilot' else key)+'_'+part+'0.glb'))
+  io.load(out.parent/'assets'/('pilot' if key in ('pilot','mika_pilot') else 'v21')/({'pilot':'huobao','mika_pilot':'mika'}.get(key,key)+'_'+part+'0.glb'))
  io.studio(640,960,64)
  s=io.scene
  s.render.image_settings.file_format='WEBP'

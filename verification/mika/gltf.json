@@ -1,0 +1,30 @@
+{
+  "mika_kart0.glb": {
+    "tris": 14541,
+    "bytes": 504232,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  },
+  "mika_kart1.glb": {
+    "tris": 8367,
+    "bytes": 361132,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  },
+  "mika_driver0.glb": {
+    "tris": 7105,
+    "bytes": 500632,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  },
+  "mika_driver1.glb": {
+    "tris": 5121,
+    "bytes": 416380,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  }
+}

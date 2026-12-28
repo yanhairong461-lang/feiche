@@ -35,7 +35,7 @@ function selectRacer(index){
   });
 }
 const pilotFleet=new URLSearchParams(location.search).get('fleet')==='pilot';
-const cards=[pilotFleet?'pilot':'huobao','mika','shanshan','gulu','shidun','paopao'];
+const cards=[pilotFleet?'pilot':'huobao',pilotFleet?'mika_pilot':'mika','shanshan','gulu','shidun','paopao'];
 RACERS.forEach((driver,index)=>{
   const button=document.createElement('button');
   button.className='racer';

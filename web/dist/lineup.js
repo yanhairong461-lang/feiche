@@ -31,12 +31,18 @@ async function pair(load,name,lod,pilot){
 }
 
 export async function loadPair(load,id,experiment=false){
-  const pilot=id===0&&experiment;
+  const pilot=experiment&&(id===0||id===1);
   const model=await pair(load,names[id],0,pilot);
-  if(pilot){
+  if(pilot&&id===0){
     const head=model.getObjectByName('helmet');
     if(head?.morphTargetDictionary?.Blink==null)throw Error('Pilot face missing');
     model.userData.pilot=true;
+  }
+  if(pilot&&id===1){
+    for(const part of ['helmet','pilot','arm_l','arm_r','seat','steering','brake_lights']){
+      if(!model.getObjectByName(part))throw Error('Missing Mika component '+part);
+    }
+    model.userData.mika=true;
   }
   const nodes=[];
   model.traverse(node=>{if(node.isMesh)nodes.push(node)});
@@ -78,7 +84,7 @@ export function seatDriver(model,id){
   });
   const tail=find('tail');
   if(model.userData.pilot)head.attach(find('ivory'));
-  else head.attach(eyes);
+  else if(eyes)head.attach(eyes);
   const target=new T.Vector3();
   const response=[.85,1,1.3,1.1,.57,1.16][id];
   let turn=0,prev,velocity=0,brakeUntil=0;
@@ -105,6 +111,7 @@ export function seatDriver(model,id){
     for(const {arm,grip,axis,length} of arms){
       target.copy(grip).applyQuaternion(rim.quaternion).add(rim.position).sub(arm.position);
       arm.scale.setScalar(target.length()/length);
+      if(model.userData.mika&&grip.x<0)arm.scale.x*=-1;
       arm.quaternion.setFromUnitVectors(axis,target.normalize());
     }
     for(const wing of wings)wing.rotation.z=Math.sign(wing.position.x)*(.081*Math.sin(5*t)+(boost ? .22:0));

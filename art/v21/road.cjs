@@ -1,7 +1,7 @@
 const {chromium}=require('playwright-core'),{spawn}=require('node:child_process')
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 ;(async()=>{
- const pilot=process.argv.includes('--pilot')
+ const mika=process.argv.includes('--mika'),pilot=mika||process.argv.includes('--pilot')
  const srv=spawn(process.execPath,['web/server.mjs'],{cwd:path.join(__dirname,'../..'),env:{...process.env,PORT:'0',LAN:'0'},windowsHide:true})
  let browser
  try{
@@ -10,7 +10,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const p=await browser.newPage()
   await p.route(base+'/',r=>r.fulfill({contentType:'text/html',body:'<script type=importmap>{"imports":{"three":"/vendor/three/three.module.min.js"}}</script>'}))
   await p.goto(base)
-  const rows=await p.evaluate(async pilot=>{
+  const rows=await p.evaluate(async ({pilot,mika})=>{
     const T=await import('three'),{GLTFLoader}=await import('/vendor/three/loaders/GLTFLoader.js')
     const {names,loadPair,seatDriver}=await import('/lineup.js')
     const {roadSampler,chassisHeading,groundRoadster}=await import('/road-contact.js')
@@ -20,7 +20,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     const sample=roadSampler((await load('windmill_mountain')).getObjectByName('Road_Surface_and_Markings'))
     const rows=[],textures=new Set()
     for(const [id,name] of names.entries()){
-      if(pilot&&id)break
+      if(pilot&&id!==Number(mika))continue
       const model=await loadPair(load,id,pilot),find=n=>model.getObjectByName(n)
       model.traverse(o=>{
         if(o.isMesh&&o.material.name==='v21_coach'){
@@ -56,11 +56,11 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
       const rim=find('steering'),near=find('coachwork').geometry
       const arms=['l','r'].map((s,i)=>{
         const arm=find('arm_'+s),grip=new T.Vector3(i?-.223:.223,0,0)
-        return {arm,grip,rest:grip.clone().add(rim.position).sub(arm.position)}
+        return {arm,grip,rest:grip.clone().add(rim.position).sub(arm.position).applyQuaternion(arm.quaternion.clone().invert()).divide(arm.scale)}
       })
       for(let j=0;j<180;j++){
         rig({vel:22,steer:Math.sin(j/15),drift:j>60,boost:j>125?1:0},j/60,false,.4,9,false)
-        if(pilot){
+        if(pilot&&!mika){
           const value=find('helmet').morphTargetInfluences[0]
           blink=Math.max(blink,value);open=Math.min(open,value)
         }
@@ -77,15 +77,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
       const distant=find('coachwork').geometry
       rig({vel:10},7,false,0,10,false)
       const brake=bright>find('brake_lights').material.emissiveIntensity
-      if(pilot&&!(blink>.95&&open<.01&&find('helmet').morphTargetDictionary.Blink===0))throw Error('Blink')
-      rows.push({name,...(pilot?{blink,open}:{}),contacts,maxError,travel,handError,brake,switched:distant!==near&&find('coachwork').geometry===near})
+      if(pilot&&!mika&&!(blink>.95&&open<.01&&find('helmet').morphTargetDictionary.Blink===0))throw Error('Blink')
+      rows.push({name,...(pilot&&!mika?{blink,open}:{}),contacts,maxError,travel,handError,brake,switched:distant!==near&&find('coachwork').geometry===near})
     }
     if(!pilot&&textures.size!==3)throw Error('Atlas count '+textures.size)
     return rows
-  },pilot)
+  },{pilot,mika})
   console.table(rows)
   for(const r of rows)assert(r.contacts>0&&r.maxError<.0001&&r.handError<.0001&&r.switched&&r.brake)
-  fs.writeFileSync(path.join(pilot?path.resolve(__dirname,'../../verification/pilot'):path.join(__dirname,'checks'),'road.json'),JSON.stringify(rows,null,2))
+  fs.writeFileSync(path.join(pilot?path.resolve(__dirname,mika?'../../verification/mika':'../../verification/pilot'):path.join(__dirname,'checks'),'road.json'),JSON.stringify(rows,null,2))
   console.log('PASS contact, steering, braking, LOD')
  }finally{if(browser)await browser.close();srv.kill()}
 })().catch(e=>{console.error(e);process.exitCode=1})

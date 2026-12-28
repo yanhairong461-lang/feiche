@@ -386,11 +386,11 @@ function makeCar(scene,model,soft,id){
         #include <colorspace_fragment>
       }`
   });
-  const [nozzleX,nozzleY,nozzleZ]=model.userData.v21?ports[id]:[
+  const [nozzleX,nozzleY,nozzleZ]=model.userData.mika?[.52,.52,1.434]:model.userData.v21?ports[id]:[
     [.365,.27,1.73],[.212,.423,1.373],[.365,.484,1.538],
     [.365,.501,1.074],[.365,.408,1.78],[.365,.383,1.819]
   ][id];
-  for(const side of [-1,1]){
+  for(const side of (model.userData.mika?[1]:[-1,1])){
     const jet=new T.Mesh(new T.PlaneGeometry(1.08,2.45),flame);
     jet.rotation.x=-Math.PI/2;
     jet.position.set(side*nozzleX,nozzleY,-1.225);
@@ -551,9 +551,9 @@ export async function createIslandRenderer(canvas){
   const roster=models.map((name,id)=>{
     const previous=()=>id?load(name):loadChiyan(loader,legacy);
     if(oldRoster)return previous();
-    if(id===0&&new URLSearchParams(location.search).get('fleet')==='pilot'){
+    if((id===0||id===1)&&new URLSearchParams(location.search).get('fleet')==='pilot'){
       return loadPair(load,id,true).catch(error=>{
-        console.warn('火宝试验资源不可用，恢复 V2.1',error);
+        console.warn('试验资源不可用，恢复 V2.1',name,error);
         return loadPair(load,id);
       });
     }
@@ -568,6 +568,7 @@ export async function createIslandRenderer(canvas){
     load('windmill_mountain'),load('garden'),
     new T.TextureLoader().loadAsync('./assets/limestone.png'),...roster]);
   if(racers[0].userData.pilot)canvas.dataset.fleet='pilot';
+  if(racers[1].userData.mika)canvas.dataset.mika='pilot';
   rock.wrapS=rock.wrapT=T.RepeatWrapping;
   rock.anisotropy=4;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});

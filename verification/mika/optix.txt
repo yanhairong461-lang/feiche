@@ -1,0 +1,48 @@
+source 8
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:10.750  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\driver0.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:11.578  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\driver1.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:12.359  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\driver2.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:13.093  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\driver3.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:14.843  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\kart0.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:15.531  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\kart1.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:16.234  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\kart2.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:16.937  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\kart3.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+proof 12
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:05.469  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\pilot0.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:05.984  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\pilot1.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:06.390  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\pilot2.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:06.859  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\pilot3.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:07.281  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\pilot4.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:07.734  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\pilot5.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:08.172  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\v210.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:08.531  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\v211.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:08.875  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\v212.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:09.250  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\v213.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:09.609  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\v214.png'
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:10.031  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\mika\v215.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+card 1
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+00:06.219  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\web\dist\cards\mika_pilot.webp'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
