@@ -10,12 +10,12 @@ let start=sim.player.energy,lat=sim.player.lat;
 for(let i=0;i<100;i++)sim.step(1/60,{throttle:1,steer:-.5});
 assert(sim.player.lat<lat);assert(sim.player.vel>6);
 for(let i=0;i<180;i++)sim.step(1/60,{throttle:1,steer:.5,drift:true});
-assert(sim.player.energy>start);
+assert.equal(start,0);assert(sim.player.energy<1);
 sim.step(1/60,{throttle:1,boost:true});
-assert(sim.player.boost>0);
+assert.equal(sim.player.boost,0,'partial charge cannot boost');
 for(let i=0;i<19000&&sim.phase!=='finished';i++){
  const p=sim.player;sim.step(1/60,{throttle:1,steer:Math.max(-1,Math.min(1,-p.lat*.3-p.latVel*.08)),boost:i%600===0});
 }
 assert.equal(sim.phase,'finished');assert(sim.finishedAt>0);assert.equal(sim.lap(),3);assert(sim.rank()>=1&&sim.rank()<=6);
 for(const car of sim.cars)assert(Number.isFinite(car.s)&&Math.abs(car.lat)<=4.65);
-console.log('PASS: six cars, countdown, steering, drift, nitro, 3 laps, rank and finish.',{trackLength:TRACK.length.toFixed(2),rank:sim.rank(),finish:sim.finishedAt.toFixed(2)});
+console.log('PASS: six cars, countdown, steering, drift, boost lock, 3 laps, rank and finish.',{trackLength:TRACK.length.toFixed(2),rank:sim.rank(),finish:sim.finishedAt.toFixed(2)});

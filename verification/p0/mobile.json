@@ -1,0 +1,30 @@
+{
+  "scene": {
+    "engine": "three.js r175",
+    "quality": "mobile",
+    "lineup": "111111",
+    "car": "v21",
+    "huobao": "v21",
+    "readyMs": "1641",
+    "renderer": "p1"
+  },
+  "spots": [
+    {
+      "id": 1,
+      "x": 347.5703125,
+      "y": 805.921875
+    },
+    {
+      "id": 2,
+      "x": 53.4140625,
+      "y": 805.921875
+    },
+    {
+      "id": 3,
+      "x": 165.8671875,
+      "y": 805.921875
+    }
+  ],
+  "blurCleared": true,
+  "errors": []
+}

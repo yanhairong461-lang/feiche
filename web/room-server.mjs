@@ -1,7 +1,8 @@
 // Minimal, dependency-free RFC 6455 server for trusted local networks.
 // The server, never the clients, advances the shared simulation and calculates results.
 import {createHash,randomBytes} from 'node:crypto';
-import {RaceSimulation,RACERS,TRACK,clamp} from './dist/race.js';
+import {RaceSimulation,RACERS,TRACK} from './dist/race.js';
+import {command} from './dist/commands.js';
 const rooms=new Map(),peers=new Set();
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function code(){let s;do{s=[...randomBytes(5)].map(x=>ALPH[x%ALPH.length]).join('');}while(rooms.has(s));return s;}
@@ -19,18 +20,17 @@ function message(p,m){
  else if(m.type==='start'){const r=p.room;if(!r||r.host!==p||r.sim)return;if(r.peers.size<2)return notice(p,'至少需要两名真实玩家加入。');let ids=[...r.peers].map(q=>q.racer);r.sim=new RaceSimulation(p.racer,TRACK,ids);for(const q of r.peers){q.cmd={throttle:0};q.pendingBoost=false;}broadcast(r,{type:'start',course:TRACK.id});}
  else if(m.type==='input'&&p.room?.sim){const t=Date.now();if(t-p.lastInput<12)return;p.lastInput=t;
    if(m.boost===true&&!p.cmd.boost)p.pendingBoost=true;
-   p.cmd={
-   steer:clamp(Number(m.steer)||0,-1,1),drift:m.drift===true,
-   throttle:clamp(Number(m.throttle??1)||0,0,1),brake:clamp(Number(m.brake)||0,0,1),
-   boost:m.boost===true
- };}
+   p.cmd=command(m);
+ }
 }
 function frame(p){while(p.inbox.length>=2){const b=p.inbox,op=b[0]&15;if(!(b[0]&128)||!(b[1]&128)){p.socket.destroy();return;}let n=b[1]&127,head=2;if(n===126){if(b.length<4)return;n=b.readUInt16BE(2);head=4;}else if(n===127){p.socket.destroy();return;}if(n>4096){p.socket.destroy();return;}if(b.length<head+4+n)return;const mask=b.subarray(head,head+4),body=Buffer.from(b.subarray(head+4,head+4+n));p.inbox=b.subarray(head+4+n);for(let i=0;i<n;i++)body[i]^=mask[i%4];if(op===8){p.socket.end(Buffer.from([0x88,0]));return;}if(op===9){p.socket.write(Buffer.concat([Buffer.from([0x8a,n]),body]));continue;}if(op!==1){p.socket.destroy();return;}try{message(p,JSON.parse(body.toString('utf8')));}catch{notice(p,'无效消息');}}}
 function snapshot(c){
  const {id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps,
-   throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel}=c;
+   throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel,
+   yaw,course,slip,frontAngle,traction,validTime,phase,boosts,rearGrip}=c;
  return {id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps,
-   throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel};
+   throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel,
+   yaw,course,slip,frontAngle,traction,validTime,phase,boosts,rearGrip};
 }
 
 export function attachRooms(server){
@@ -45,7 +45,9 @@ export function attachRooms(server){
    cmds[p.racer]=Date.now()-p.lastInput>500?{throttle:0}:{...p.cmd,boost:p.cmd.boost||p.pendingBoost};
    p.pendingBoost=false;
  }
- // 30 Hz authority, send 15 Hz snapshots. Clients only send bounded controls.
- r.sim.step(1/30,cmds);if(tick%2===0)broadcast(r,{type:'snapshot',course:TRACK.id,elapsed:r.sim.elapsed,countdown:r.sim.countdown,phase:r.sim.phase,lastEvent:r.sim.lastEvent,eventUntil:r.sim.eventUntil,cars:r.sim.cars.map(snapshot)});
+ // Two fixed 60 Hz steps per authority tick, with 15 Hz snapshots.
+ r.sim.step(1/60,cmds);
+ r.sim.step(1/60,cmds);
+ if(tick%2===0)broadcast(r,{type:'snapshot',course:TRACK.id,elapsed:r.sim.elapsed,countdown:r.sim.countdown,phase:r.sim.phase,lastEvent:r.sim.lastEvent,eventUntil:r.sim.eventUntil,cars:r.sim.cars.map(snapshot)});
  }},1000/30);timer.unref();server.once('close',()=>clearInterval(timer));
 }

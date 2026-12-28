@@ -4,7 +4,7 @@
 .wordmark span{color:#ffdf42;letter-spacing:.36em}
 .wordmark h1{font-size:min(14vw,8vh);text-shadow:0 4px #047faa,0 7px #083358,0 10px 20px #071932}
 .wordmark:after{content:"";display:block;margin:13px auto;width:74%;height:6px;background:linear-gradient(90deg,#fff 65%,transparent 65% 69%,#ffdd43 69% 84%,transparent 84% 88%,#ff743a 88%);transform:skew(-32deg)}
-.home:not([data-page=lobby]) .wordmark,[data-page=lobby] #previous,[data-page=lobby] #pageTitle,[data-page=lobby] #pedalMode,.home:not([data-page=lobby]) .lobby,.home:not([data-page=fleet]) .fleet,.home:not([data-page=course]) #coursePanel{display:none}
+.home:not([data-page=lobby]) .wordmark,[data-page=lobby] #previous,[data-page=lobby] #pageTitle,.home:not([data-page=lobby]) .lobby,.home:not([data-page=fleet]) .fleet,.home:not([data-page=course]) #coursePanel{display:none}
 #previous,#pageTitle{background:#092e53da;font:bold italic 20px system-ui;padding:10px 18px;border-radius:24px}
 #previous{font-size:30px;line-height:25px}
 .home .garage{background:transparent;border:none;box-shadow:none;backdrop-filter:none;padding:4px 10px;margin-bottom:max(4vh,env(safe-area-inset-bottom))}
@@ -39,7 +39,6 @@
 .control-hint{display:none}
 @media(max-height:680px){.speedrow .tach{display:none}.home .garage{margin-bottom:max(9px,env(safe-area-inset-bottom))}}
 
-#home[data-page=lobby] #pedalMode{display:none}
 #home .garage-actions{grid-template-columns:1fr 1fr}
 #home .garage-actions button{margin-top:8px;min-height:44px}
 #home#home .lobby{gap:8px}
@@ -75,3 +74,12 @@
 #home[data-page=course] #online{display:none}
 #home[data-page=course] .garage-actions{grid-template-columns:1fr}
 #home[data-page=course] #start:disabled{opacity:.6}
+
+#raceUI .controls .steer button.active{background:#78d8ff45;color:white;border-radius:24px}
+#raceUI .controls .steer button{height:100%;touch-action:none}
+#raceUI .meter{height:15px}
+#raceUI .meter label{font-size:11px;line-height:15px;text-shadow:0 1px 2px #002143}
+#raceUI .meter i{width:0;transition:width .075s linear}
+#raceUI.charged .meter i{background:linear-gradient(90deg,#167cd2,#08cdc3)}
+#raceUI.charged #boost{box-shadow:0 0 0 2px #ffe688,0 0 16px #37eaff}
+#raceUI.sliding #drift{border-color:#ffeb9b}

@@ -10,6 +10,8 @@ export const RACERS=[
  {name:'石墩',car:'林虎号',color:'#79a948',accent:'#d6bf84',top:21.9,acc:6.9,handling:.88,mass:1.38,desc:'稳定 · 重型越野皮卡'},
  {name:'泡泡',car:'深蓝号',color:'#278ce8',accent:'#aef0ff',top:23.0,acc:7.5,handling:1.06,mass:1,desc:'均衡 · 水翼式赛车'}
 ];
+import {corner,dynamics,grip,contact,handling,engineForce} from './handling.js';
+import {requestBoost,creditDrift} from './nitro.js';
 import {TRACK} from './course.js';
 export {TRACK,buildTrack,trackElevation} from './course.js';
 // The playable corridor is inset from the posts by the widest car plus its yaw envelope.
@@ -27,7 +29,7 @@ export function checkpoint(car,previous,track){
 const ratios=[.32,.52,.71,.89,1.13];
 const idle=[950,1100,1300,860,720,1050];
 const redline=[7400,9300,8700,6800,5400,8100];
-const grip=[1,1.15,.96,.84,.94,1.08];
+
 
 function impact(c,strength){
   if(strength<.9||c.hitTime<.14)return;
@@ -40,11 +42,11 @@ function drive(c,cmd,data,grade,dt){
   const brake=clamp(Number(cmd.brake)||0,0,1);
   const gas=brake?0:clamp(Number(cmd.throttle)||0,0,1);
   c.brake=brake;
-  if(brake)c.boost=0;
   c.throttle=gas;
   const before=c.vel;
   const braking=13.8/Math.sqrt(data.mass);
-  const drag=1.12+.0045*before*before;
+  const cfg=handling(c.id);
+  const drag=cfg.coast+cfg.drag*before*before;
   const slope=grade*6;
   c.reverseHold=brake&&before<=0?c.reverseHold+dt:0;
   if(brake&&before>0){
@@ -55,8 +57,8 @@ function drive(c,cmd,data,grade,dt){
   }else if(before<0&&gas){
     c.vel=Math.min(0,before+braking*dt);
   }else if(gas||c.boost>0){
-    const cap=data.top+(c.boost>0?8:0)-(c.drift?1.6:0)-grade*8;
-    const torque=data.acc*(1.08-.27*Math.min(1,before/data.top)**2);
+    const cap=data.top+(c.boost>0?8:0)-c.traction*1.6-grade*8;
+    const torque=engineForce(data,before,cfg);
     const power=gas*torque*(c.shift>0 ? .34 : 1)+(c.boost>0?9:0);
     const accel=power-(1-gas)*drag-slope;
     c.vel=Math.max(0,before+clamp(Math.min(accel,(cap-before)*2.4),-11,16)*dt);
@@ -94,8 +96,8 @@ function drivetrain(c,data,grade,dt){
   const lateral=clamp((c.latVel-c.previousSide)/dt+c.curve*speed*speed,-19,19);
   const follow=1-Math.exp(-dt*9);
   c.pitch+=(-accel*.0028-c.pitch)*follow;
-  c.roll+=((lateral*.0026+c.steer*(c.drift ? .055 : .011)*Math.min(speed/9,1))/grip[c.id]-c.roll)*follow;
-  c.skid=clamp((c.drift ? .55 : 0)+Math.abs(lateral)/32+(c.vel>0?c.brake*.52:0)-.18,0,1)*Math.min(1,speed/8);
+  c.roll+=((lateral*.0026+(c.steer*.011+c.side*c.traction*.058)*Math.min(speed/9,1))/grip[c.id]-c.roll)*follow;
+  c.skid=clamp(c.traction*.76+Math.abs(lateral)/32+(c.vel>0?c.brake*.52:0)-.18,0,1)*Math.min(1,speed/8);
   c.travel+=c.vel*dt;
 }
 
@@ -103,13 +105,15 @@ function drivetrain(c,data,grade,dt){
 const footprints=[[2.120,3.1084],[2.126,3.0841],[2.258,3.0986],[2.2724,2.9042],[2.324,3.238],[2.146,3.1276]];
 function contactShape(c,angle){
   const [width,length]=footprints[c.id];
-  const slip=Math.atan2(c.latVel||0,Math.max(9,c.vel||0));
-  const yaw=angle+clamp(.65*slip+(c.steer||0)*(c.drift ? .16:.046),-.34,.34);
+  const yaw=angle+(c.yaw||0);
   return {x:width*.5,z:length*.5,s:Math.sin(yaw),c:Math.cos(yaw)};
 }
 function reach(shape,x,z){
   const across=Math.abs(x*shape.c-z*shape.s),along=Math.abs(z*shape.c+x*shape.s);
   return shape.x*across+shape.z*along-Math.min(.28*across,.39*along);
+}
+function clearance(c){
+  return Math.min(railLimit,5.47-reach(contactShape(c,0),1,0));
 }
 // Compare distance along the ribbon, not XZ distance: superposed decks must never collide.
 export function resolveCars(cars,track){
@@ -131,16 +135,18 @@ export function resolveCars(cars,track){
       const side=Math.sign(lateral)||1,dir=Math.sign(gap)||1;
       const extent=(x,z)=>reach(sa,x,z)+reach(sb,x,z);
       const along=Math.abs(gap)*scale;
-      const corner=extent(side,dir*.72)-Math.abs(lateral)-.72*along;
-      const dx=Math.min(extent(1,0)-Math.abs(lateral),corner);
-      const dz=Math.min(extent(0,1)-along,corner/.72)/scale;
+      const corner=Math.max(3.44+.55*Math.abs(curve)*along*along,extent(side,dir*.72))-Math.abs(lateral)-.72*along;
+      const across=Math.max(extent(1,0),2.09+.55*Math.abs(curve)*along*along);
+      const dx=Math.min(across-Math.abs(lateral),corner);
+      const dz=Math.min(Math.max(2.74+.5*Math.abs(curve*lateral)*along,extent(0,1))-along,corner/.72)/scale;
       if(dx<=.00001||dz<=.00001)continue;
+      contact(a);contact(b);
       const front=gap>0?b:a,back=gap>0?a:b;
       const left=lateral>0?b:a,right=left===a?b:a;
       if(dx<dz && Math.abs(lateral)>.55){
-        const push=Math.min(railLimit-left.lat,dx/2+Math.max(0,dx/2-railLimit-right.lat));
+        const push=Math.min(clearance(left)-left.lat,dx/2+Math.max(0,dx/2-clearance(right)-right.lat));
         left.lat+=push;
-        right.lat=Math.max(-railLimit,right.lat-(dx-push));
+        right.lat=Math.max(-clearance(right),right.lat-(dx-push));
         const closing=Math.max(0,right.latVel-left.latVel);
         impact(a,closing);impact(b,closing);
         const share=RACERS[right.id].mass/(RACERS[left.id].mass+RACERS[right.id].mass);
@@ -172,16 +178,22 @@ function racingLine(c,cars,track){
   const near=track.at(c.s+7),far=track.at(c.s+19);
   const sharp=Math.max(Math.abs(near.curve),Math.abs(far.curve));
   const apex=clamp(near.curve*32-far.curve*14,-1.44,1.44);
-  const pad=track.pads.some(s=>mod(s-c.s,track.length)<25);
-  let lane=apex+c.aiLane*(pad ? .29:.72)+.52*Math.sin(c.s/25+c.aiSeed);
+
+  let lane=apex*.56+c.aiLane*.84+.32*Math.sin(c.s/25+c.aiSeed);
   for(const o of cars){
     const gap=wrapGap(o.s-c.s,track.length);
-    if(o!==c&&o.finished===null&&gap>0&&gap<12&&Math.abs(o.lat-lane)<3.1){
-      lane=clamp(o.lat+(o.lat>0?-3.36:3.36),-3.68,3.68);
+    if(o!==c&&o.finished===null&&gap>0&&gap<10&&Math.abs(o.lat-lane)<2.6&&c.vel>o.vel-.25){
+      lane=clamp(o.lat+Math.sign(c.lat-o.lat||c.aiLane)*3.12,-3.45,3.45);
     }
   }
-  const steer=clamp((lane-c.lat)*.45-c.latVel*.097+near.curve*2.65,-1,1);
-  return {steer,sharp};
+  const steer=clamp((lane-c.lat)*.25-c.latVel*.105+near.curve*1.65,-1,1);
+  const bend=track.at(c.s+5).curve;
+  const initiate=Math.abs(bend)>.028&&c.vel>15&&Math.abs(c.lat)<1.95&&c.contact<=0&&Math.abs(c.latVel)<2.6&&bend*far.curve>.0007;
+  const keep=c.drift&&bend*c.side>.022&&Math.abs(c.lat)<3.2;
+  const drift=keep||initiate;
+  const aim=keep?clamp((lane-c.lat)*.16-c.latVel*.10+bend*5,-.8,.8):drift?Math.sign(bend)*.52:steer;
+  const boost=!drift&&c.energy===1&&sharp<.022;
+  return {steer:aim,sharp,drift,boost};
 }
 
 export class RaceSimulation{
@@ -189,7 +201,7 @@ export class RaceSimulation{
  reset(){
  this.elapsed=0;this.countdown=3;this.phase='countdown';this.lastEvent='';this.eventUntil=0;this.finishedAt=null;
  const order=[...RACERS.keys()].filter(x=>x!==this.selected);order.push(this.selected);
- this.cars=order.map((id,i)=>({id,player:this.humans?this.humans.has(id):id===this.selected,s:-3-Math.floor(i/2)*4.9,lat:i%2===0?-2.1:2.1,vel:0,latVel:0,energy:0.55,boost:0,drift:false,finished:null,lastPad:-999,lastBump:-99,aiLane:i%2===0?-2.4:2.4,aiSpeed:20.0+(i%3)*.67,aiSeed:i*2.7,steer:0,prevBoost:false,gate:0,laps:0,
+ this.cars=order.map((id,i)=>({id,player:this.humans?this.humans.has(id):id===this.selected,s:-3-Math.floor(i/2)*4.9,lat:i%2===0?-2.1:2.1,vel:0,latVel:0,...dynamics(),finished:null,lastPad:-999,lastBump:-99,aiLane:i%2===0?-2.4:2.4,aiSpeed:20.0+(i%3)*.67,aiSeed:i*2.7,steer:0,gate:0,laps:0,
    throttle:0,brake:0,reverseHold:0,rpm:idle[id],gear:1,shift:0,shifts:0,load:0,pop:0,
    hits:0,impact:0,hitTime:1,pitch:0,roll:0,skid:0,travel:0}));
  this.player=this.cars.find(c=>c.id===this.selected);this.input={steer:0,drift:false,boost:false};this.prevBoost=false;
@@ -212,52 +224,29 @@ export class RaceSimulation{
    c.previousSpeed=c.vel;
    c.previousSide=c.latVel;
    c.curve=cur.curve;
-   let steer,drift,cmd,sharp=0;
-   if(c.player){
-     cmd=this.humans?(input[c.id]||{throttle:0}):input;
-     steer=clamp(Number(cmd.steer)||0,-1,1);
-     drift=!!cmd.drift&&Math.abs(steer)>.16&&c.vel>8;
-     if(cmd.boost&&!cmd.brake&&c.vel>=0&&!c.prevBoost&&c.energy>=.17&&c.boost<=0){
-       c.energy-=.17;c.boost=1.65;this.event('氮气加速');
-     }
-     c.prevBoost=!!cmd.boost;
-   }else{
-     ({steer,sharp}=racingLine(c,this.cars,this.track));
-     drift=sharp>.042&&Math.abs(steer)>.24&&c.vel>12;
-     if(c.energy>.65&&sharp<.022&&c.boost<=0){c.energy-=.25;c.boost=1.4;}
-   }
-   c.steer+=(steer-c.steer)*(1-Math.exp(-dt*14*data.handling));
-   c.drift=drift;
-   c.boost=Math.max(0,c.boost-dt);
+   const cmd=c.player?(this.humans?(input[c.id]||{}):input):racingLine(c,this.cars,this.track);
+   if(requestBoost(c,cmd,dt)&&c.id===this.selected)this.event('氮气加速');
    if(c.player)drive(c,cmd,data,cur.grade,dt);
    else{
-     const cruise=Math.min(c.aiSpeed,Math.sqrt(17.5/Math.max(.01,sharp)));
-     const max=cruise+(c.boost>0?8:0)-(drift?1.6:0)-cur.grade*8;
+     const cruise=Math.min(c.aiSpeed,Math.sqrt(17.5/Math.max(.01,cmd.sharp)));
+     const max=cruise+(c.boost>0?8:0)-c.traction*1.6-cur.grade*8;
      c.brake=Number(max<c.vel-2);
      c.throttle=clamp(.72+(max-c.vel)*.2,0,1);
      c.vel+=clamp((max-c.vel)*1.8,-12,data.acc)*dt;
    }
-   const push=-cur.curve*c.vel*c.vel*(drift ? .041:.067);
-   const guide=c.player&&Math.abs(steer)<.08&&Math.abs(c.lat)>3?-c.lat*.45:0;
-   const steeringSpeed=c.steer*(drift?7:5.7)*data.handling;
-   const sideForce=push*(c.player?1:.35)+guide;
-   const response=(drift?3:6.2)*grip[c.id];
-   const motion=clamp(c.vel/6,-1,1);
-   c.latVel+=(steeringSpeed*motion+sideForce*Math.abs(motion)-c.latVel)*(1-Math.exp(-dt*response));
-   if(Math.abs(c.vel)<.1)c.latVel=0;
-   c.lat+=c.latVel*dt;
-   if(Math.abs(c.lat)>railLimit){
-     c.lat=clamp(c.lat,-railLimit,railLimit);
-     impact(c,Math.abs(c.latVel));
-     c.latVel=-Math.sign(c.lat)*Math.max(.72,Math.abs(c.latVel)*.34);
-     if(this.elapsed-c.lastBump>.78){
+   corner(c,cmd,data,cur,dt);
+   const edge=clearance(c);
+   if(Math.abs(c.lat)>edge){
+     c.lat=clamp(c.lat,-edge,edge);
+     const outward=Math.sign(c.lat)*c.latVel;
+     contact(c);
+     impact(c,outward);
+     if(outward>0)c.latVel=-Math.sign(c.lat)*Math.max(.72,outward*.34);
+     if(this.elapsed-c.lastBump>.78&&outward>1){
        c.vel*=.86;c.lastBump=this.elapsed;
-       if(c.player)this.event('擦碰护栏');
+       if(c.id===this.selected)this.event('擦碰护栏');
      }
    }
-   if(drift)c.energy=clamp(c.energy+dt*.16,0,1);
-   else c.energy=clamp(c.energy+dt*.021,0,1);
-   c.s+=c.vel*dt/Math.hypot(1,cur.grade);
   }
   resolveCars(this.cars,this.track);
   for(const c of this.cars){
@@ -265,10 +254,10 @@ export class RaceSimulation{
     for(const pad of this.track.pads){
       const marker=Math.round((c.s-pad)/L)*L+pad;
       if(c.vel>0&&!c.brake&&c.prevS<marker&&c.s>=marker&&Math.abs(c.lat)<2.49&&c.lastPad!==marker){
-        c.lastPad=marker;c.energy=clamp(c.energy+.15,0,1);c.boost=Math.max(c.boost,.85);
-        if(c.player)this.event('加速带！');
+        c.lastPad=marker;
       }
     }
+    creditDrift(c,dt);
     drivetrain(c,RACERS[c.id],this.track.at(c.s).grade,dt);
     checkpoint(c,c.prevS,this.track);
     if(c.laps===3){

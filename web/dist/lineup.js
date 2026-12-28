@@ -92,8 +92,9 @@ export function seatDriver(model,id){
     model.userData.v21(distance,home);
     const dt=Math.max(0,t-(prev??t));
     prev=t;
-    turn+=(T.MathUtils.clamp(c.steer||0,-1,1)-turn)*(1-Math.exp(-14*dt));
-    const lean=turn*(c.drift ? .087:.039)*response;
+    const rack=c.frontAngle==null?c.steer:c.frontAngle/.43;
+    turn+=(T.MathUtils.clamp(rack||0,-1,1)-turn)*(1-Math.exp(-14*dt));
+    const lean=T.MathUtils.clamp(turn*.039+(c.slip||0)*.12,-.087,.087)*response;
     const wave=Math.sin(t*2.5*response);
     const boost=c.boost>0;
     head.position.copy(headRest);

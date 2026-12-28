@@ -20,14 +20,6 @@ fs.mkdirSync(out,{recursive:true})
    if(mode==='fallback')await p.route('**/v21/mika_driver0.glb',r=>r.abort())
    await p.goto(base+'/?bench=1')
    await p.waitForSelector('#loading',{state:'hidden',timeout:95000})
-   await p.locator('#pedalMode[aria-pressed="false"]').tap()
-   const data=await p.locator('#world').evaluate(c=>({...c.dataset}))
-   console.log('renderer',mode,data)
-   assert.equal(data.renderer,'p1')
-   assert.equal(data.lineup,mode==='fallback'?'101111':'111111')
-   assert.equal(data.car,'v21')
-   await shot('garage')
-   if(mode==='fallback'){await p.locator('.racer').nth(1).tap();await p.waitForTimeout(500);assert.deepEqual(errors,[]);await p.close();continue}
    if(mode==='race'){
      for(let i of [1,2,3,4,5,0]){
        await p.locator('.racer').nth(i).tap()
@@ -35,7 +27,18 @@ fs.mkdirSync(out,{recursive:true})
        await shot('select_'+i)
      }
    }
+   if(mode==='fallback')await p.locator('.racer').nth(1).tap()
+   await p.locator('#enter').tap()
+   await p.waitForSelector('#world[data-lineup]',{state:'attached'})
+   const data=await p.locator('#world').evaluate(c=>({...c.dataset}))
+   console.log('renderer',mode,data)
+   assert.equal(data.renderer,'p1')
+   assert.equal(data.lineup,mode==='fallback'?'101111':'111111')
+   assert.equal(data.car,'v21')
+   await shot('garage')
+   if(mode==='fallback'){await p.waitForTimeout(500);assert.deepEqual(errors,[]);await p.close();continue}
    await p.locator('#start').tap()
+   await p.keyboard.down('w')
    await p.waitForFunction(()=>+document.querySelector('#speed').textContent>=58,null,{timeout:85000})
    if(mode==='race'){
     let cdp=await p.context().newCDPSession(p),points=[]

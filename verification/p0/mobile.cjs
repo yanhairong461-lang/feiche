@@ -1,0 +1,41 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const {save}=require('./browser.cjs')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+ const p=await b.newPage({viewport:{width:393,height:852},deviceScaleFactor:3,isMobile:true,hasTouch:true})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ await p.goto('http://127.0.0.1:8021/?quality=mobile')
+ await p.locator('.racer').first().tap()
+ await p.locator('#enter').tap()
+ await p.waitForSelector('#world[data-lineup]',{state:'attached'})
+ const scene=await p.locator('#world').evaluate(c=>({...c.dataset}))
+ assert.equal(scene.huobao,'v21');assert.equal(scene.quality,'mobile')
+ await p.locator('#start').tap()
+ const cdp=await p.context().newCDPSession(p)
+ const spots=[]
+ for(const id of ['throttle','left','right']){
+   const r=await p.locator('#'+id).boundingBox()
+   assert(r.width>=44&&r.height>=44)
+   spots.push({id:spots.length+1,x:r.x+r.width/2,y:r.y+r.height/2})
+ }
+ const press=n=>cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:spots.slice(0,n)})
+ await press(1)
+ await p.waitForFunction(()=>+speed.textContent>41)
+ await press(2)
+ await p.waitForSelector('#left.active')
+ await press(3)
+ await p.waitForSelector('#right.active')
+ await p.evaluate(()=>window.dispatchEvent(new Event('blur')))
+ await p.waitForFunction(()=>!document.querySelector('.controls .active'))
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+ await p.evaluate(()=>window.dispatchEvent(new Event('focus')))
+ await p.waitForTimeout(240)
+ assert.equal(await p.locator('.controls .active').count(),0)
+ assert.deepEqual(errors,[])
+ save('mobile',{scene,spots,blurCleared:true,errors})
+ console.log('PASS V2.1 mobile quality, direction rollover and input loss')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

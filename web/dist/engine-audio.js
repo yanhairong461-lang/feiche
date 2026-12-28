@@ -160,8 +160,9 @@ export function createMixer(ctx,destination=ctx.destination){
       const speed=clamp(Math.abs(p.vel)/31,0,1);
       set(air.gain,.35*speed**2,now,.11);
       set(wind.frequency,360+speed*1100,now);
-      set(rubber.gain,p.skid*(p.drift ? .43:.29),now,.044);
-      set(squeal.frequency,630+speed*650+Math.sin(now*32)*43,now);
+      const scrub=p.traction||0;
+      set(rubber.gain,p.skid*(.25+.21*scrub),now,.044);
+      set(squeal.frequency,580+speed*570+scrub*270+Math.sin(now*32)*(23+39*scrub),now);
       const voice=engines[p.id];
       const bite=Math.max(0,p.throttle-previous.throttle);
       set(induction.gain,(p.load*.4+bite*.18)*voice.air,now,.025);

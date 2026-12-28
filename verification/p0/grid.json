@@ -1,0 +1,30 @@
+{
+  "lap": "3/3",
+  "player": "1  火宝（你）01:57.66",
+  "count": 6,
+  "finished": 117.66666666666127,
+  "boosts": 1,
+  "distanceBeforeFinish": 2574.2506622385404,
+  "quality": "balanced",
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "fps": {
+    "device": "desktop",
+    "safari": false,
+    "renderer": "p1",
+    "selected": "火宝",
+    "driver": "pilot",
+    "car": "pilot",
+    "readyMs": 2076,
+    "sixFrames": 302,
+    "sixMs": 6465,
+    "sixFps": 46.71,
+    "width": 712,
+    "height": 1267,
+    "frames": 494,
+    "elapsedMs": 10010,
+    "fps": 49.35,
+    "p95Ms": 30.3,
+    "over50": 2
+  },
+  "errors": []
+}

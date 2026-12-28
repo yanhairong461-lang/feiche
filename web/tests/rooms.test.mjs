@@ -8,11 +8,13 @@ try{
  const origin=await new Promise((resolve,reject)=>{let t=setTimeout(()=>reject(Error('server timeout')),5000);server.stdout.on('data',b=>{let m=b.toString().match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(t);resolve(m[0]);}});});
  const url=origin.replace('http','ws')+'/race-socket';a=await open(url,origin);let room=waitFor(a,d=>d.type==='room');send(a,{type:'create',racer:0});let r=await room;assert.equal(r.players.length,1);b=await open(url,origin);room=waitFor(a,d=>d.type==='room'&&d.players.length===2);send(b,{type:'join',code:r.code,racer:0});r=await room;assert.equal(new Set(r.players.map(p=>p.racer)).size,2);
  let sa=waitFor(a,d=>d.type==='start'),sb=waitFor(b,d=>d.type==='start');send(a,{type:'start'});await Promise.all([sa,sb]);let d=await waitFor(a,d=>d.type==='snapshot'&&d.phase==='running');assert.equal(d.course,TRACK.id);assert(d.cars.every(c=>c.gate===0&&c.laps===0));assert.equal(d.cars.length,6);assert.equal(d.cars.filter(c=>c.player).length,2);assert.equal(d.cars.filter(c=>!c.player).length,4);
- let chosen=r.players[0].racer,p=d.cars.find(c=>c.id===chosen);const startS=p.s;const input=setInterval(()=>send(a,{type:'input',throttle:1,steer:0,boost:true}),40);let next=await waitFor(b,d=>d.type==='snapshot'&&d.cars.find(c=>c.id===chosen).gate===1);clearInterval(input);
+ let chosen=r.players[0].racer,p=d.cars.find(c=>c.id===chosen);const startS=p.s;const input=setInterval(()=>send(a,{type:'input',throttle:1,steer:0,boost:true,energy:1,validTime:99,slip:.6,phase:'hold',boosts:3}),40);let next=await waitFor(b,d=>d.type==='snapshot'&&d.cars.find(c=>c.id===chosen).gate===1);clearInterval(input);
  const rival=r.players[1].racer;
  const other=next.cars.find(c=>c.id===rival);
  assert.equal(other.throttle,0);
+ assert.equal(other.energy,0);
  const engine=next.cars.find(c=>c.id===chosen);
+ assert.equal(engine.energy,0);assert.equal(engine.boost,0);assert.equal(engine.boosts,0);
  assert(engine.throttle===1&&engine.rpm>1000&&engine.gear>=2);
  const brake=setInterval(()=>send(a,{type:'input',throttle:0,brake:1,steer:.3}),40);
  try{

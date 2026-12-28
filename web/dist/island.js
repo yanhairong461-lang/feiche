@@ -2,7 +2,8 @@ import * as T from 'three';
 import {cinders,film,garden,lacquer,roadCoordinates} from './sunlight.js';
 import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
 import { TRACK, clamp } from './race.js';
-import { chassisHeading, groundRoadster, roadSampler, roadsterShadow } from './road-contact.js';
+import { tyreTracks } from './tyre-tracks.js';
+import { groundRoadster, roadSampler, roadsterShadow } from './road-contact.js';
 
 import { fleetModels as models, driverRig, finishFleet } from './drivers.js';
 import { loadPair, ports, seatDriver } from './lineup.js';
@@ -431,12 +432,12 @@ function setVisibility(vehicle,opacity){
   vehicle.shadow.material.opacity=.83*opacity;
 }
 
-function pose(vehicle,c,time,home,sample,camera,winner){
+function pose(vehicle,c,time,home,sample,camera,winner,effects){
   const {group,model,head,wheels,wings,jets,smoke}=vehicle;
   const q=TRACK.at(c.s,c.lat);
   const turn=c.steer||0;
-  const slip=Math.atan2(c.latVel||0,Math.max(9,c.vel||0));
-  const heading=chassisHeading(q,c.lat,slip*.65+turn*(c.drift ? .16 : .046));
+  const slip=c.slip||0;
+  const heading=Math.atan2(q.dx,q.dz)+(c.yaw||0);
   groundRoadster(vehicle,q,heading,sample);
   // The wheels stay in the road frame, only the sprung body tilts.
   if(model.userData.v21){
@@ -462,7 +463,7 @@ function pose(vehicle,c,time,home,sample,camera,winner){
   }else{
     vehicle.pilot(c,time,home,bend,camera.position.distanceTo(group.position),winner);
   }
-  const angle=clamp(q.curve*(vehicle.axles.y-vehicle.axles.w)+turn*.22-slip*.26,-.39,.39);
+  const angle=c.frontAngle||0;
   for(const wheel of wheels){
     if(vehicle.inverseTilt)wheel.position.applyQuaternion(vehicle.inverseTilt);
     const right=wheel.name.endsWith('_r');
@@ -470,7 +471,7 @@ function pose(vehicle,c,time,home,sample,camera,winner){
       (right?Math.PI:0)+(wheel.name.includes('front')?angle:0),0,'YXZ');
     if(vehicle.inverseTilt)wheel.quaternion.premultiply(vehicle.inverseTilt);
   }
-  jets.visible=(c.boost>0||c.pop>0) && vehicle.opacity>.66;
+  jets.visible=effects&&(c.boost>0||c.pop>0) && vehicle.opacity>.66;
   jets.rotation.y=model.rotation.y;
   jets.position.x=jets.position.z*Math.sin(model.rotation.y);
   jets.scale.z=c.boost>0 ? (.74+.24*Math.min(1,c.vel/25))*(.94+.08*Math.sin(time*42)) : .17;
@@ -480,12 +481,14 @@ function pose(vehicle,c,time,home,sample,camera,winner){
     jets.rotation.z=model.rotation.z;
   }
   smoke.forEach((puff,i)=>{
-    puff.visible=vehicle.opacity>.66 && Boolean(c.drift||c.boost>0||c.skid>.65);
+    puff.visible=effects&&vehicle.opacity>.66&&(c.traction>.17||c.skid>.65);
     if(!puff.visible)return;
     const f=(time*1.84+Math.floor(i/2)*.2)%1;
-    puff.position.set((i%2?1:-1)*(vehicle.axles.z+f*.33)-turn*.56,.14+f*.24,vehicle.axles.w-.08-2.6*f);
+    const trail=f*Math.min(c.vel*.17,4);
+    puff.position.set((i%2?1:-1)*(vehicle.axles.z+f*.22)+Math.sin(slip)*trail,
+      .14+f*.39,vehicle.axles.w-.08-Math.cos(slip)*trail);
     puff.scale.set(.52+f,.34+.66*f,1);
-    puff.material.opacity=(c.drift?.42:.23)*(1-f);
+    puff.material.opacity=(.08+.39*c.traction)*(1-f);
   });
 }
 
@@ -602,7 +605,9 @@ export async function createIslandRenderer(canvas){
   scene.add(sun,rim,new T.HemisphereLight(0xd6ecff,0xffb48c,1.04));
   const time={value:0};
   const rotors=[];
+  const effects=new URLSearchParams(location.search).get('fx')!=='off';
   const sample=roadSampler(island.getObjectByName('Road_Surface_and_Markings'));
+  const tracks=effects?tyreTracks(scene,sample):null;
   const shadow=roadsterShadow(sun);
   const lagoon=new T.WebGLCubeRenderTarget(mobile?128:256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   for(const node of [...island.children]){
@@ -679,10 +684,10 @@ export async function createIslandRenderer(canvas){
         }
       }else{
         const bend=Math.min(1,Math.abs(p.curve)*16);
-        const dist=7.98-bend*.34;
+        const dist=7.84-bend*.34+.36*Math.min(1,Math.abs(driver.vel)/27);
         const ahead=TRACK.at(driver.s+9,driver.lat*.74);
         const behind=TRACK.at(driver.s-dist,driver.lat*.62);
-        const axis=Math.atan2(p.dx,p.dz)+clamp(p.curve*4.5+(driver.steer||0)*(driver.drift ? .22 : .071),-.31,.31);
+        const axis=Math.atan2(p.dx,p.dz)+clamp(p.curve*3.75+(driver.course||0)*.34+(driver.slip||0)*.12,-.31,.31);
         eye.set(p.x-Math.sin(axis)*dist,behind.y+3.89+bend*.28,p.z-Math.cos(axis)*dist);
         // Keep the camera inside the rails on tight outside lines.
         const lateral=(eye.x-behind.x)*behind.nx+(eye.z-behind.z)*behind.nz;
@@ -717,9 +722,10 @@ export async function createIslandRenderer(canvas){
         const retired=car.finished!==null&&car.id!==selected;
         setVisibility(vehicle,home ? Number(car.id===selected&&!overview) : (retired?0:gap<10?fade:1));
         if(vehicle.group.visible)pose(vehicle,home?preview:car,t,home,sample,camera,
-          !home&&car.finished!==null&&race.ranking()[0].id===car.id);
+          !home&&car.finished!==null&&race.ranking()[0].id===car.id,effects);
       }
-      sparks(cars[selected].jets,t,driver.boost);
+      tracks?.(cars[selected],home?null:driver,race.elapsed);
+      if(effects)sparks(cars[selected].jets,t,driver.boost);
       shadow.update(renderer,cars[selected]);
       drawn=0;
       trimGarden(camera.position);

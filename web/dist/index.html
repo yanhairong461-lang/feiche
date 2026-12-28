@@ -29,7 +29,7 @@
  <div id="formats"><button aria-pressed="true" data-kind="grid">六车竞速</button><button aria-pressed="false" data-kind="solo">单车练习</button></div>
  <button id="start" class="start">开始比赛 <span>❯❯</span></button>
  </section>
- <div class="garage-actions"><button id="pedalMode" class="secondary" aria-pressed="false">手动油门</button>
+ <div class="garage-actions">
  <button id="online" class="secondary online-btn">好友联机</button></div>
  </section>
 </div>
@@ -41,7 +41,7 @@
  </div>
  <div id="callout" class="callout"></div>
  <div class="bottom">
-  <div class="speedrow"><span id="speed">0</span><small>KM/H</small><strong id="gear">1</strong><span class="tach"><span id="rpm">950</span> RPM<i id="revs"></i></span><button id="audio" aria-label="赛车音效" aria-pressed="true">音效</button><div class="meter" aria-label="氮气能量"><i id="nitro"></i><label>氮气</label></div></div>
+  <div class="speedrow"><span id="speed">0</span><small>KM/H</small><strong id="gear">1</strong><span class="tach"><span id="rpm">950</span> RPM<i id="revs"></i></span><button id="audio" aria-label="赛车音效" aria-pressed="true">音效</button><div class="meter" aria-label="氮气能量"><i id="nitro"></i><label id="chargeLabel">氮气</label></div></div>
   <div class="controls">
    <button class="drive-button" id="drift"><span class="drift-symbol" aria-hidden="true">↝</span>漂移</button>
    <div id="steer" class="steer" role="group" aria-label="左右转向"><button id="left" aria-label="向左转">‹</button><div class="steer-dot" id="steerDot"></div><button id="right" aria-label="向右转">›</button></div>
@@ -49,7 +49,7 @@
    <button class="pedal" id="brake" aria-label="刹车，停稳后按住倒车">刹车<small>倒车</small></button>
    <button class="pedal" id="throttle">油门</button>
   </div>
-  <div class="control-hint" id="hint">按住油门起步 · 长按刹车倒车</div>
+  <div class="control-hint" id="hint">按住油门起步 · 长按刹车倒车 · 漂移集满后点按氮气</div>
  </div>
 </div>
 <div id="modal" class="modal hidden">
