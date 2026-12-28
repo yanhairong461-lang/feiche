@@ -1,0 +1,43 @@
+
+> turbo-island-web@0.8.0 test:all
+> npm test && npm run test:rooms
+
+
+> turbo-island-web@0.8.0 test
+> node tests/simulation.test.mjs && node tests/drive.test.mjs && node tests/geometry.test.mjs && node tests/fleet.test.mjs && node tests/lineup.test.mjs && node tests/chiyan.test.mjs && node tests/mountain.test.mjs
+
+PASS: six cars, countdown, steering, drift, nitro, 3 laps, rank and finish. { trackLength: '858.15', rank: 1, finish: '106.05' }
+┌─────────┬────────┬─────────┬────────────────┐
+│ (index) │ car    │ kmhAt2s │ brakingFrom72m │
+├─────────┼────────┼─────────┼────────────────┤
+│ 0       │ '火宝' │ '50.8'  │ '12.36'        │
+│ 1       │ '米卡' │ '53.6'  │ '11.49'        │
+│ 2       │ '闪闪' │ '55.5'  │ '11.95'        │
+│ 3       │ '咕噜' │ '50.1'  │ '11.80'        │
+│ 4       │ '石墩' │ '48.0'  │ '14.22'        │
+│ 5       │ '泡泡' │ '52.1'  │ '12.35'        │
+└─────────┴────────┴─────────┴────────────────┘
+PASS pedals, idle, shift, grip, pitch, rollback, brakes, impact
+PASS: closed mountain circuit, seven named world groups, six genuine mesh models. {
+  metres: 858.1486577468412,
+  elevation: 33.96656980226007,
+  vertices: 656211,
+  groups: 7
+}
+PASS huobao_p1 14124 triangles 4 wheels
+PASS fleet/mika 13710 triangles 3 wheels
+PASS fleet/shanshan 14220 triangles 4 wheels
+PASS fleet/gulu 14567 triangles 4 wheels
+PASS fleet/shidun 14575 triangles 4 wheels
+PASS fleet/paopao 13126 triangles 4 wheels
+PASS 1253109 tyre contacts, max error (m) 1.4210854715202004e-14
+PASS V2.1 GLB contracts, atlas, dimensions and LOD budgets
+PASS chiyan LOD 0 14000 triangles 425764 bytes
+PASS chiyan LOD 1 8278 triangles 263792 bytes
+PASS chiyan pivots, material slots and shared atlas
+PASS: shared mountain profile, deck isolation, gates, pads, barriers, lap seam. { finished: 21, near: 80664 }
+
+> turbo-island-web@0.8.0 test:rooms
+> node tests/rooms.test.mjs
+
+PASS: real WebSocket two clients, unique racers, shared authority, two humans and four AI, synchronized movement.

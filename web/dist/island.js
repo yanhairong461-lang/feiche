@@ -652,13 +652,23 @@ export async function createIslandRenderer(canvas){
       }
       time.value=t;
       for(const rotor of rotors)rotor.rotateX(dt*.74);
+      const page=home?document.getElementById('home').dataset.page:null;
+      const overview=page==='course';
+      if(home)preview.s=overview?65:9;
       const driver=home?preview:race.player;
       const p=TRACK.at(driver.s,driver.lat);
       if(home){
         trailing=false;
         const a=Math.atan2(p.dx,p.dz)+.81+Math.sin(t*.42)*.29;
-        camera.position.set(p.x+Math.sin(a)*7.96,p.y+3.68,p.z+Math.cos(a)*7.96);
-        focus.set(p.x,p.y-.21,p.z);
+        if(overview){
+          const start=TRACK.at(2),gate=TRACK.at(16);
+          camera.position.set(start.x,start.y+4.2,start.z);
+          focus.set(gate.x,gate.y+1.45,gate.z);
+        }else{
+          const range=page==='fleet'?8.55:7.75;
+          camera.position.set(p.x+Math.sin(a)*range,p.y+(overview?10:3.45),p.z+Math.cos(a)*range);
+          focus.set(p.x,p.y+(page==='fleet' ? .14:.53),p.z);
+        }
       }else{
         const bend=Math.min(1,Math.abs(p.curve)*16);
         const dist=7.98-bend*.34;
@@ -682,21 +692,22 @@ export async function createIslandRenderer(canvas){
         trailing=true;
       }
       camera.aspect=width/height;
-      const targetFov=driver.boost>0?65:54+5*clamp((driver.vel||0)/24,0,1);
+      const targetFov=driver.boost>0?60+5*Math.min(1,driver.boost/.19):54+5*clamp((driver.vel||0)/24,0,1);
       fieldOfView=home?58:T.MathUtils.damp(fieldOfView,targetFov,9,dt);
-      camera.fov=home?51:fieldOfView;
+      camera.fov=home?48:fieldOfView;
       camera.updateProjectionMatrix();
       camera.lookAt(focus);
       bank=home?0:T.MathUtils.damp(bank,clamp(p.curve*1.13+(driver.roll||0)*.41,-.065,.065),5,dt);
       camera.rotateZ(bank);
       sky.position.copy(camera.position);
+      if(!home&&race.cars.length===1)for(const car of cars)if(car!==cars[selected])setVisibility(car,0);
       for(const car of race.cars){
         const vehicle=cars[car.id];
         vehicle.shadow.visible=car.id!==selected;
         const gap=T.MathUtils.euclideanModulo(driver.s-car.s+TRACK.length/2,TRACK.length)-TRACK.length/2;
         const fade=1-T.MathUtils.smoothstep(gap,1.25,2.82);
         const retired=car.finished!==null&&car.id!==selected;
-        setVisibility(vehicle,home ? Number(car.id===selected) : (retired?0:gap<10?fade:1));
+        setVisibility(vehicle,home ? Number(car.id===selected&&!overview) : (retired?0:gap<10?fade:1));
         if(vehicle.group.visible)pose(vehicle,home?preview:car,t,home,sample,camera,
           !home&&car.finished!==null&&race.ranking()[0].id===car.id);
       }

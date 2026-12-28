@@ -1,0 +1,60 @@
+{
+  rows: [
+    {
+      id: 0,
+      ignition: 0.13581,
+      sustain: 0.13637,
+      idle: 0.02364,
+      drive: 0.06991,
+      peaksHz: [Array],
+      peak: 0.714591383934021
+    },
+    {
+      id: 1,
+      ignition: 0.11282,
+      sustain: 0.12334,
+      idle: 0.03939,
+      drive: 0.09624,
+      peaksHz: [Array],
+      peak: 0.7722245454788208
+    },
+    {
+      id: 2,
+      ignition: 0.112,
+      sustain: 0.12013,
+      idle: 0.02489,
+      drive: 0.07957,
+      peaksHz: [Array],
+      peak: 0.6151242256164551
+    },
+    {
+      id: 3,
+      ignition: 0.12886,
+      sustain: 0.13914,
+      idle: 0.03231,
+      drive: 0.08078,
+      peaksHz: [Array],
+      peak: 0.8133873343467712
+    },
+    {
+      id: 4,
+      ignition: 0.14426,
+      sustain: 0.13235,
+      idle: 0.01992,
+      drive: 0.07565,
+      peaksHz: [Array],
+      peak: 0.7895309329032898
+    },
+    {
+      id: 5,
+      ignition: 0.12065,
+      sustain: 0.13991,
+      idle: 0.0321,
+      drive: 0.08781,
+      peaksHz: [Array],
+      peak: 0.623486340045929
+    }
+  ],
+  left: [ 0.04949, 0.02384 ],
+  right: [ 0.02384, 0.04949 ]
+}

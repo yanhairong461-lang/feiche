@@ -127,6 +127,11 @@ export function createMixer(ctx,destination=ctx.destination){
     source.start(now);
     source.stop(now+length+.01);
   }
+  const thrust=gain(ctx,main);
+  const turbine=ctx.createOscillator();
+  turbine.type='triangle';
+  turbine.connect(thrust);
+  turbine.start();
   let previous,active=false,lastUpdate=-1;
   return {
     quiet(){
@@ -155,7 +160,7 @@ export function createMixer(ctx,destination=ctx.destination){
       const speed=clamp(Math.abs(p.vel)/31,0,1);
       set(air.gain,.35*speed**2,now,.11);
       set(wind.frequency,360+speed*1100,now);
-      set(rubber.gain,p.skid*.34,now);
+      set(rubber.gain,p.skid*(p.drift ? .43:.29),now,.044);
       set(squeal.frequency,630+speed*650+Math.sin(now*32)*43,now);
       const voice=engines[p.id];
       const bite=Math.max(0,p.throttle-previous.throttle);
@@ -163,9 +168,17 @@ export function createMixer(ctx,destination=ctx.destination){
       set(throat.frequency,130+voice.order*36+p.rpm*(.048+.063*voice.air),now);
       if(bite>.5&&p.gear>0)transient(360,1600,.11*voice.air,.16);
       previous.throttle=p.throttle;
-      set(jet.gain,p.boost>0 ? .19 : 0,now,.06);
-      set(hiss.frequency,1150+speed*1870,now);
-      if(p.boost>0&&!previous.boost)transient(500,4200,.32,.52);
+      const firing=p.boost>0;
+      const pressure=Math.min(1,p.boost/.24);
+      set(thrust.gain,firing ? .084+.041*pressure : 0,now,firing ? .035 : .086);
+      set(turbine.frequency,54+43*speed+17*pressure,now,.041);
+      set(jet.gain,firing ? .14+.105*pressure : 0,now,.048);
+      set(hiss.frequency,960+speed*1760+pressure*620,now);
+      if(firing&&!previous.boost){
+        transient(430,5200,.39,.38);
+        transient(67,165,.19,.26,true);
+      }
+      if(!firing&&previous.boost)transient(1900,210,.21,.33);
       if(p.shifts!==previous.shifts){
         const down=p.gear>0&&p.gear<previous.gear;
         transient(down?820:1500,105,down ? .18:.24,.115);
@@ -180,8 +193,8 @@ export function createMixer(ctx,destination=ctx.destination){
         transient(129,49,.18,.11,true);
       }
       if(p.hits!==previous.hits){
-        transient(3200,210,p.impact*.56,.28);
-        transient(146,36,p.impact*.38,.24,true);
+        transient(3200,210,p.impact*.61,.16);
+        transient(166,42,p.impact*.38,.15,true);
       }
       previous.boost=p.boost>0;
       previous.pop=p.pop>0;

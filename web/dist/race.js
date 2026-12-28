@@ -99,8 +99,20 @@ function drivetrain(c,data,grade,dt){
   c.travel+=c.vel*dt;
 }
 
+// V2.1 export dimensions, metres. Clip the bumper corners beyond the wheel arches.
+const footprints=[[2.120,3.1084],[2.126,3.0841],[2.258,3.0986],[2.2724,2.9042],[2.324,3.238],[2.146,3.1276]];
+function contactShape(c,angle){
+  const [width,length]=footprints[c.id];
+  const slip=Math.atan2(c.latVel||0,Math.max(9,c.vel||0));
+  const yaw=angle+clamp(.65*slip+(c.steer||0)*(c.drift ? .16:.046),-.34,.34);
+  return {x:width*.5,z:length*.5,s:Math.sin(yaw),c:Math.cos(yaw)};
+}
+function reach(shape,x,z){
+  const across=Math.abs(x*shape.c-z*shape.s),along=Math.abs(z*shape.c+x*shape.s);
+  return shape.x*across+shape.z*along-Math.min(.28*across,.39*along);
+}
 // Compare distance along the ribbon, not XZ distance: superposed decks must never collide.
-function resolveCars(cars,track){
+export function resolveCars(cars,track){
   const L=track.length;
   for(let pass=0;pass<14;pass++){
     let changed=false;
@@ -109,12 +121,19 @@ function resolveCars(cars,track){
       if(a.finished!==null||b.finished!==null)continue;
       const gap=wrapGap(b.s-a.s,L);
       const lateral=b.lat-a.lat;
-      if(Math.abs(gap)>8||Math.abs(lateral)>3.69)continue;
-      const curve=track.at(a.s+gap*.5).curve;
+      if(Math.abs(gap)>7||Math.abs(lateral)>4.2)continue;
+      const mid=track.at(a.s+gap*.5);
+      const curve=mid.curve;
+      const pa=track.at(a.s,a.lat),pb=track.at(b.s,b.lat);
+      if(Math.abs(pa.y-pb.y)>1.65)continue;
       const scale=clamp(1-curve*(a.lat+b.lat)*.5,.6,1.4);
-      const width=2.84+.38*(Number(a.drift)+Number(b.drift))+.04;
-      const dx=width-Math.abs(lateral);
-      const dz=4.32/scale-Math.abs(gap);
+      const sa=contactShape(a,-curve*gap*.5),sb=contactShape(b,curve*gap*.5);
+      const side=Math.sign(lateral)||1,dir=Math.sign(gap)||1;
+      const extent=(x,z)=>reach(sa,x,z)+reach(sb,x,z);
+      const along=Math.abs(gap)*scale;
+      const corner=extent(side,dir*.72)-Math.abs(lateral)-.72*along;
+      const dx=Math.min(extent(1,0)-Math.abs(lateral),corner);
+      const dz=Math.min(extent(0,1)-along,corner/.72)/scale;
       if(dx<=.00001||dz<=.00001)continue;
       const front=gap>0?b:a,back=gap>0?a:b;
       const left=lateral>0?b:a,right=left===a?b:a;
@@ -124,8 +143,10 @@ function resolveCars(cars,track){
         right.lat=Math.max(-railLimit,right.lat-(dx-push));
         const closing=Math.max(0,right.latVel-left.latVel);
         impact(a,closing);impact(b,closing);
-        left.latVel+=closing*.55;
-        right.latVel-=closing*.55;
+        const share=RACERS[right.id].mass/(RACERS[left.id].mass+RACERS[right.id].mass);
+        const impulse=closing*(1+clamp(closing*.029,.035,.21));
+        left.latVel+=impulse*share;
+        right.latVel-=impulse*(1-share);
       }else{
         // Avoid pushing a leader through a gate, or bouncing a follower into the next lap.
         const reversePush=Math.min(dz,Math.max(0,front.prevS-front.s));

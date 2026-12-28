@@ -6,8 +6,8 @@ const path=require('node:path')
  const browser=await chromium.launch({channel:'chrome'})
  try{
   const page=await browser.newPage()
-  await page.route('http://127.0.0.1:8000/',r=>r.fulfill({contentType:'text/html',body:'<button>sound</button>'}))
-  await page.goto('http://127.0.0.1:8000/')
+  await page.route('http://127.0.0.1:8020/',r=>r.fulfill({contentType:'text/html',body:'<button>sound</button>'}))
+  await page.goto('http://127.0.0.1:8020/')
   const report=await page.evaluate(async()=>{
     const {createMixer}=await import('/engine-audio.js')
     const {RaceSimulation}=await import('/race.js')
@@ -57,13 +57,14 @@ const path=require('node:path')
         }
         peaks.push(hz)
       }
-      rows.push({id,idle:rms(a,.55,.97),drive:rms(a,2.4,2.8),peaksHz:peaks,peak:a.reduce((s,x)=>Math.max(s,Math.abs(x)),0)})
+      rows.push({id,ignition:rms(a,2.95,3.08),sustain:rms(a,3.19,3.38),idle:rms(a,.55,.97),drive:rms(a,2.4,2.8),peaksHz:peaks,peak:a.reduce((s,x)=>Math.max(s,Math.abs(x)),0)})
     }
     for(let i=0;i<6;i++)await render(i)
     return {rows,left:await render(0,4),right:await render(0,-4)}
   })
   console.log(report)
   for(const r of report.rows){
+    assert(r.ignition>.01&&r.sustain>.01)
     assert(r.peak<1&&r.idle>.001&&r.drive>r.idle)
     assert(r.peaksHz[1]>r.peaksHz[0])
   }

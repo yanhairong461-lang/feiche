@@ -44,8 +44,8 @@ function pair(s,t){
 }
 const [a,b]=pair(station[6],station[14]);
 assert(Math.abs((b.s-a.s)-(station[14]-station[6]))<.01,'false collision on overpass');
-const [leader,follower]=pair(L+.5,2*L-3.5);
-assert(leader.s+L-follower.s>4.25,'collision at lap boundary');
+const [leader,follower]=pair(L+.5,2*L-2.3);
+assert(leader.s+L-follower.s>3.07,'collision at lap boundary');
 let finished=0,near=0;
 for(let mode=0;mode<6;mode++){
   const sim=new RaceSimulation(mode,TRACK,mode<3?[0,1,2,3,4,5]:[mode]);
@@ -68,7 +68,7 @@ for(let mode=0;mode<6;mode++){
         const p=TRACK.at(a.s,a.lat),q=TRACK.at(b.s,b.lat);
         const longitudinal=Math.abs((p.x-q.x)*p.dx+(p.z-q.z)*p.dz);
         const sideways=Math.abs((p.x-q.x)*p.nx+(p.z-q.z)*p.nz);
-        assert(longitudinal>=3.57||sideways>=2.35,'overlapping chassis cores');
+        assert(longitudinal>=2.72||sideways>=2.08||longitudinal*.72+sideways>=3.41,'overlapping chassis cores');
         near++;
       }
     }

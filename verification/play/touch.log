@@ -1,0 +1,56 @@
+{
+  idle: {
+    speed: 0,
+    rpm: 950,
+    gear: '1',
+    audio: 'running',
+    rms: 0.03879136781580343
+  }
+}
+{
+  visibilityRecovery: true,
+  idle: {
+    speed: 0,
+    rpm: 950,
+    gear: '1',
+    audio: 'running',
+    rms: 0.03879136781580343
+  },
+  drive: {
+    speed: 45,
+    rpm: 5905,
+    gear: '3',
+    audio: 'running',
+    rms: 0.07775682782768238
+  },
+  burst: {
+    speed: 66,
+    rpm: 6615,
+    gear: '4',
+    audio: 'running',
+    rms: 0.1327124747288031
+  },
+  coast: {
+    speed: 103,
+    rpm: 7400,
+    gear: '5',
+    audio: 'running',
+    rms: 0.0963851268216833
+  },
+  reverse: {
+    speed: 10,
+    rpm: 3167,
+    gear: 'R',
+    audio: 'running',
+    rms: 0.0658609324097656
+  },
+  paused: { speed: 10, rpm: 3029, gear: 'R', audio: 'running', rms: 0 },
+  resumed: {
+    speed: 36,
+    rpm: 6242,
+    gear: '2',
+    audio: 'running',
+    rms: 0.08726428440469951
+  },
+  errors: []
+}

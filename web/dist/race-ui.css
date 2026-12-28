@@ -1,0 +1,64 @@
+.home{background:linear-gradient(#04234899,transparent 30%,transparent 52%,#052442 99%)}
+.home-head{pointer-events:auto;align-items:center;padding-top:calc(17px + env(safe-area-inset-top))}
+.wordmark{transform:skew(-11deg);margin:auto;text-align:center}
+.wordmark span{color:#ffdf42;letter-spacing:.36em}
+.wordmark h1{font-size:min(14vw,8vh);text-shadow:0 4px #047faa,0 7px #083358,0 10px 20px #071932}
+.wordmark:after{content:"";display:block;margin:13px auto;width:74%;height:6px;background:linear-gradient(90deg,#fff 65%,transparent 65% 69%,#ffdd43 69% 84%,transparent 84% 88%,#ff743a 88%);transform:skew(-32deg)}
+.home:not([data-page=lobby]) .wordmark,[data-page=lobby] #previous,[data-page=lobby] #pageTitle,[data-page=lobby] #pedalMode,.home:not([data-page=lobby]) .lobby,.home:not([data-page=fleet]) .fleet,.home:not([data-page=course]) #coursePanel{display:none}
+#previous,#pageTitle{background:#092e53da;font:bold italic 20px system-ui;padding:10px 18px;border-radius:24px}
+#previous{font-size:30px;line-height:25px}
+.home .garage{background:transparent;border:none;box-shadow:none;backdrop-filter:none;padding:4px 10px;margin-bottom:max(4vh,env(safe-area-inset-bottom))}
+.lobby,#home .garage-actions,#formats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lobby .start,.lobby #workshop{grid-column:1/-1}
+.lobby #workshop,#online{background:#0d4261cd;border:1px solid #ffffff80;min-height:44px;font-size:15px}
+.home .start{background:linear-gradient(170deg,#ffe870,#ffaf17);transform:skew(-7deg);border-radius:12px;font-size:22px;color:#162841;border-bottom:5px solid #e87316;min-height:54px}
+.home .start span{float:right;margin-right:10px;color:white;font-size:19px}
+.selected-info,#island{background:linear-gradient(105deg,#092847f5,#0c476acf);border-left:5px solid #ffda39;padding:10px 13px;border-radius:5px 18px 18px 5px}
+.roster{gap:6px}.roster .racer{background:#092f51da;border-radius:12px}.roster .selected{background:#ffbd26;color:#102f45;transform:translateY(-5px)}
+#island{display:grid;grid-template-columns:1fr auto;align-items:center;font-weight:700}
+#route{width:104px;grid-column:2;grid-row:1/3}
+#island b{font-size:24px}#distance{color:#8ff7ff}
+#formats{margin:10px 0}
+#formats button{background:#0c3456de;border-radius:12px;height:44px;font-weight:800}
+#formats [aria-pressed=true]{background:#68f4df;color:#07364c}
+.race-ui{padding:calc(env(safe-area-inset-top) + 9px) max(10px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(10px,env(safe-area-inset-left))}
+.hud .rankcard,.hud .lapcard{background:#06233caa;box-shadow:none;border-radius:12px;align-self:start}
+.hud .rankcard span{font-size:2.2rem}.hud .lapcard b{font-size:1rem}
+.bottom{pointer-events:none}.bottom button,.bottom .steer{pointer-events:auto}
+.controls{display:grid;grid-template-columns:1fr 16% 19%;grid-template-rows:repeat(2,clamp(46px,8dvh,70px));gap:8px}
+.controls .steer{grid-area:2/1;width:88%;height:100%;background:#0d254586}
+.controls #drift{grid-area:1/2}.controls #boost{grid-area:1/3}
+.controls #brake{grid-area:2/2}.controls #throttle{grid-area:2/3}
+.controls button:is(.drive-button,.pedal){width:100%;height:100%!important;border-radius:20px;border:1px solid #fff9;box-shadow:inset 0 -4px #00193233}
+.controls #throttle{background:linear-gradient(#ffed84,#ffb42c);color:#352407}
+.controls button.active{background:#fff;color:#163951}
+.bottom .speedrow{position:absolute;left:12px;bottom:clamp(66px,11dvh,98px);width:48%;margin:0;flex-wrap:wrap;font-size:10px;gap:4px}
+.speedrow .meter{order:5;width:95%;margin:0;height:12px}
+#raceUI #audio{position:absolute;left:0;bottom:calc(100% + 4px);min-width:44px}
+.firing .meter{box-shadow:0 0 12px #39efff}.firing #boost{background:#057dbb;box-shadow:0 0 14px cyan}
+.control-hint{display:none}
+@media(max-height:680px){.speedrow .tach{display:none}.home .garage{margin-bottom:max(9px,env(safe-area-inset-bottom))}}
+
+#home[data-page=lobby] #pedalMode{display:none}
+#home .garage-actions{grid-template-columns:1fr 1fr}
+#home .garage-actions button{margin-top:8px;min-height:44px}
+#home#home .lobby{gap:8px}
+#home .lobby #workshop{transform:translateY(52px)}
+#raceUI #throttle{background:linear-gradient(#ffed84,#ffb42c);color:#352407}
+#raceUI .controls button.active{color:#092746;background:#ffcf49}
+
+#home .garage-actions{pointer-events:auto}
+#home[data-page=lobby] .garage{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#home[data-page=lobby] .lobby{display:contents}
+#home[data-page=lobby] #workshop{width:100%;grid-column:1}
+#home[data-page=lobby] .garage-actions{display:block;width:100%}
+#home[data-page=lobby] #online{margin:0}
+#home .garage-actions button{pointer-events:auto}
+
+#raceUI .controls #drift{background:#153856ce;color:white}
+#raceUI .controls #boost{background:#006a93d9;color:white}
+#raceUI .controls #boost.active,#raceUI .controls #drift.active{background:#ffc739;color:#091f31}
+#raceUI .controls #brake{background:#9d2937c2}
+#home .garage{padding-bottom:env(safe-area-inset-bottom)}
+#raceUI .controls #brake.active{background:#ffcc45;color:#2b110b}
+#raceUI .controls #throttle.active{background:#fff4ae;box-shadow:inset 0 0 0 3px #ffb412}
