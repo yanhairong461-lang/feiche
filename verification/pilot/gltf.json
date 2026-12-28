@@ -1,0 +1,30 @@
+{
+  "huobao_kart0.glb": {
+    "tris": 13104,
+    "bytes": 414420,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  },
+  "huobao_kart1.glb": {
+    "tris": 8596,
+    "bytes": 288444,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  },
+  "huobao_driver0.glb": {
+    "tris": 9062,
+    "bytes": 436096,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  },
+  "huobao_driver1.glb": {
+    "tris": 5157,
+    "bytes": 312724,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  }
+}

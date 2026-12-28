@@ -1,0 +1,43 @@
+v21 {
+  gpu: 'ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)',
+  quality: 'balanced',
+  device: 'desktop',
+  safari: false,
+  renderer: 'p1',
+  selected: '火宝',
+  driver: 'v21',
+  car: 'v21',
+  readyMs: 954,
+  sixFrames: 258,
+  sixMs: 7798,
+  sixFps: 33.08,
+  width: 712,
+  height: 1267,
+  frames: 356,
+  elapsedMs: 10003,
+  fps: 35.59,
+  p95Ms: 47.4,
+  over50: 8
+} []
+pilot {
+  gpu: 'ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)',
+  quality: 'balanced',
+  device: 'desktop',
+  safari: false,
+  renderer: 'p1',
+  selected: '火宝',
+  driver: 'pilot',
+  car: 'pilot',
+  readyMs: 644,
+  sixFrames: 387,
+  sixMs: 7853,
+  sixFps: 49.28,
+  width: 712,
+  height: 1267,
+  frames: 574,
+  elapsedMs: 10010,
+  fps: 57.34,
+  p95Ms: 30.4,
+  over50: 5
+} []
+PASS 第 1 名 · 01:50.46

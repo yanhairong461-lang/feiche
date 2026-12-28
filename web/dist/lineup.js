@@ -22,15 +22,22 @@ function shareAtlas(load,model){
   });
 }
 
-async function pair(load,name,lod){
-  const [kart,driver]=await Promise.all(['kart','driver'].map(type=>load('v21/'+name+'_'+type+lod)));
+async function pair(load,name,lod,pilot){
+  const folder=pilot?'pilot/':'v21/';
+  const [kart,driver]=await Promise.all(['kart','driver'].map(type=>load(folder+name+'_'+type+lod)));
   kart.add(driver);
-  shareAtlas(load,kart);
+  if(!pilot)shareAtlas(load,kart);
   return kart;
 }
 
-export async function loadPair(load,id){
-  const model=await pair(load,names[id],0);
+export async function loadPair(load,id,experiment=false){
+  const pilot=id===0&&experiment;
+  const model=await pair(load,names[id],0,pilot);
+  if(pilot){
+    const head=model.getObjectByName('helmet');
+    if(head?.morphTargetDictionary?.Blink==null)throw Error('Pilot face missing');
+    model.userData.pilot=true;
+  }
   const nodes=[];
   model.traverse(node=>{if(node.isMesh)nodes.push(node)});
   const near=nodes.map(node=>node.geometry);
@@ -38,7 +45,7 @@ export async function loadPair(load,id){
   model.userData.v21=(distance,home)=>{
     if(!requested&&!home&&distance>15){
       requested=true;
-      pair(load,names[id],1).then(other=>{
+      pair(load,names[id],1,pilot).then(other=>{
         far=nodes.map(node=>other.getObjectByName(node.name).geometry);
         other.traverse(o=>{if(o.isMesh)o.material.dispose()});
       }).catch(error=>console.warn('保留近景模型',error));
@@ -69,7 +76,9 @@ export function seatDriver(model,id){
     const length=rest.length();
     return {arm,grip,axis:rest.normalize(),length};
   });
-  head.attach(eyes);
+  const tail=find('tail');
+  if(model.userData.pilot)head.attach(find('ivory'));
+  else head.attach(eyes);
   const target=new T.Vector3();
   const response=[.85,1,1.3,1.1,.57,1.16][id];
   let turn=0,prev,velocity=0,brakeUntil=0;
@@ -87,7 +96,11 @@ export function seatDriver(model,id){
     head.rotation.set(.024*wave+(boost ? .095:0),home ? .31+.13*wave:T.MathUtils.clamp(.47*bend+.3*turn,-.46,.46),-lean,'YXZ');
     body.rotation.z=-lean*.45;
     body.scale.y=1+.009*wave;
-    if(id!==1)eyes.scale.y=1-.915*Math.pow(Math.max(0,Math.cos(t*1.88+id)),154);
+    if(model.userData.pilot){
+      const close=Math.pow(Math.max(0,Math.cos(t*1.88+1.17)),154);
+      head.morphTargetInfluences[head.morphTargetDictionary.Blink]=close;
+      tail.rotation.y=.029*wave;
+    }else if(id!==1)eyes.scale.y=1-.915*Math.pow(Math.max(0,Math.cos(t*1.88+id)),154);
     rim.rotation.z=.45*turn;
     for(const {arm,grip,axis,length} of arms){
       target.copy(grip).applyQuaternion(rim.quaternion).add(rim.position).sub(arm.position);

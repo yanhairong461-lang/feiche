@@ -1,0 +1,73 @@
+{
+  "visibilityRecovery": true,
+  "idle": {
+    "speed": 0,
+    "rpm": 950,
+    "gear": "1",
+    "audio": "running",
+    "rms": 0.038805340409003505
+  },
+  "drive": {
+    "speed": 45,
+    "rpm": 5905,
+    "gear": "3",
+    "audio": "running",
+    "rms": 0.0719152966657675
+  },
+  "burst": {
+    "speed": 68,
+    "rpm": 6722,
+    "gear": "4",
+    "audio": "running",
+    "rms": 0.13091523815383244
+  },
+  "coast": {
+    "speed": 103,
+    "rpm": 7400,
+    "gear": "5",
+    "audio": "running",
+    "rms": 0.09686246481895544
+  },
+  "reverse": {
+    "speed": 10,
+    "rpm": 3170,
+    "gear": "R",
+    "audio": "running",
+    "rms": 0.06074651049626422
+  },
+  "paused": {
+    "speed": 10,
+    "rpm": 3052,
+    "gear": "R",
+    "audio": "running",
+    "rms": 0
+  },
+  "resumed": {
+    "speed": 36,
+    "rpm": 6290,
+    "gear": "2",
+    "audio": "running",
+    "rms": 0.08541475038397976
+  },
+  "errors": [],
+  "performance": {
+    "device": "desktop",
+    "safari": false,
+    "renderer": "p1",
+    "selected": "火宝",
+    "driver": "v21",
+    "car": "v21",
+    "readyMs": 1488,
+    "sixFrames": 82,
+    "sixMs": 582,
+    "sixFps": 140.99,
+    "width": 396,
+    "height": 704,
+    "frames": 1581,
+    "elapsedMs": 10004,
+    "fps": 158.04,
+    "p95Ms": 6.3,
+    "over50": 0
+  },
+  "finish": "第 3 名 · 01:54.59"
+}

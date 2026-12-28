@@ -551,6 +551,12 @@ export async function createIslandRenderer(canvas){
   const roster=models.map((name,id)=>{
     const previous=()=>id?load(name):loadChiyan(loader,legacy);
     if(oldRoster)return previous();
+    if(id===0&&new URLSearchParams(location.search).get('fleet')==='pilot'){
+      return loadPair(load,id,true).catch(error=>{
+        console.warn('火宝试验资源不可用，恢复 V2.1',error);
+        return loadPair(load,id);
+      });
+    }
     return loadPair(load,id).catch(error=>{
       console.warn('恢复旧车',name,error);
       return previous();
@@ -561,6 +567,7 @@ export async function createIslandRenderer(canvas){
   const [island,gardens,rock,...racers]=await Promise.all([
     load('windmill_mountain'),load('garden'),
     new T.TextureLoader().loadAsync('./assets/limestone.png'),...roster]);
+  if(racers[0].userData.pilot)canvas.dataset.fleet='pilot';
   rock.wrapS=rock.wrapT=T.RepeatWrapping;
   rock.anisotropy=4;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -627,8 +634,8 @@ export async function createIslandRenderer(canvas){
   }
   if(cars[0].model.userData.redline)cars[0].redline=rigChiyan(cars[0],loader,canvas);
   else if(cars[0].model.userData.v21){
-    canvas.dataset.car='v21';
-    canvas.dataset.huobao='v21';
+    canvas.dataset.car=canvas.dataset.fleet||'v21';
+    canvas.dataset.huobao=canvas.dataset.fleet||'v21';
   }else canvas.dataset.car='legacy';
   const bench=new URLSearchParams(location.search).has('bench');
   let drawn=0;

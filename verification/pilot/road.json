@@ -1,0 +1,13 @@
+[
+  {
+    "name": "huobao",
+    "blink": 0.9973665475470375,
+    "open": 0,
+    "contacts": 217932,
+    "maxError": 7.105427357601002e-15,
+    "travel": 0.04556244474313333,
+    "handError": 2.482534153247273e-16,
+    "brake": true,
+    "switched": true
+  }
+]

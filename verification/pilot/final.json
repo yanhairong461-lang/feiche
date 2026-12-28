@@ -1,0 +1,30 @@
+{
+  "finish": "第 1 名 · 01:50.46",
+  "errors": [],
+  "resources": [
+    "/assets/pilot/huobao_kart0.glb",
+    "/assets/pilot/huobao_driver0.glb",
+    "/assets/v21/mika_kart0.glb",
+    "/assets/v21/mika_driver0.glb",
+    "/assets/v21/shanshan_kart0.glb",
+    "/assets/v21/shanshan_driver0.glb",
+    "/assets/v21/gulu_kart0.glb",
+    "/assets/v21/gulu_driver0.glb",
+    "/assets/v21/shidun_kart0.glb",
+    "/assets/v21/shidun_driver0.glb",
+    "/assets/v21/paopao_kart0.glb",
+    "/assets/v21/paopao_driver0.glb",
+    "/assets/garden.glb",
+    "/assets/windmill_mountain.glb",
+    "/assets/v21/mika_kart1.glb",
+    "/assets/v21/mika_driver1.glb",
+    "/assets/v21/shanshan_kart1.glb",
+    "/assets/v21/shanshan_driver1.glb",
+    "/assets/v21/gulu_kart1.glb",
+    "/assets/v21/gulu_driver1.glb",
+    "/assets/v21/shidun_kart1.glb",
+    "/assets/v21/shidun_driver1.glb",
+    "/assets/v21/paopao_kart1.glb",
+    "/assets/v21/paopao_driver1.glb"
+  ]
+}

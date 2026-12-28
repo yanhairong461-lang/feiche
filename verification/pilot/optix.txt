@@ -1,0 +1,124 @@
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:04.063  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:04.141  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS v210 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:04.688  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:04.750  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS v211 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:05.172  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:05.234  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS v212 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:05.594  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:05.656  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS v213 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:06.078  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:06.141  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS v214 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:06.531  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:06.609  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS v21face 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:07.078  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:07.141  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS v21shell0 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:07.500  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:07.563  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS v21shell1 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:07.953  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:08.031  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS v21shell2 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:08.547  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:08.609  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS pilot0 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:09.031  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:09.109  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS pilot1 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:09.531  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:09.594  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS pilot2 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:10.000  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:10.078  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS pilot3 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:10.500  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:10.578  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS pilot4 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:11.000  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:11.063  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS pilotface 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:11.547  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:11.625  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS closed 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:12.094  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:12.156  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS pilotshell0 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:12.469  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:12.531  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS pilotshell1 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:12.859  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:12.922  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS pilotshell2 5.3.1
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+PASS huobao0 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+PASS huobao1 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+PASS huobao2 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+PASS huobao3 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+PASS chiyan0 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+PASS chiyan1 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+PASS chiyan2 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+PASS chiyan3 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS v214 5.3.1
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+PASS pilot4 5.3.1

@@ -1,0 +1,57 @@
+{
+  idle: {
+    speed: 0,
+    rpm: 950,
+    gear: '1',
+    audio: 'running',
+    rms: 0.038805340409003505
+  }
+}
+{
+  visibilityRecovery: true,
+  idle: {
+    speed: 0,
+    rpm: 950,
+    gear: '1',
+    audio: 'running',
+    rms: 0.038805340409003505
+  },
+  drive: {
+    speed: 45,
+    rpm: 5905,
+    gear: '3',
+    audio: 'running',
+    rms: 0.0719152966657675
+  },
+  burst: {
+    speed: 68,
+    rpm: 6722,
+    gear: '4',
+    audio: 'running',
+    rms: 0.13091523815383244
+  },
+  coast: {
+    speed: 103,
+    rpm: 7400,
+    gear: '5',
+    audio: 'running',
+    rms: 0.09686246481895544
+  },
+  reverse: {
+    speed: 10,
+    rpm: 3170,
+    gear: 'R',
+    audio: 'running',
+    rms: 0.06074651049626422
+  },
+  paused: { speed: 10, rpm: 3052, gear: 'R', audio: 'running', rms: 0 },
+  resumed: {
+    speed: 36,
+    rpm: 6290,
+    gear: '2',
+    audio: 'running',
+    rms: 0.08541475038397976
+  },
+  errors: []
+}
+第 3 名 · 01:54.59
