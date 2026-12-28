@@ -20,11 +20,12 @@ for(const [id,car] of RACERS.entries()){
   assert(p.pitch<0&&p.rpm>idle&&p.shifts>0);
   step({},40);
   assert(p.vel<launch&&p.vel>launch*.7&&p.pitch>0);
+  Object.assign(p,{lat:0,latVel:0,yaw:0,yawRate:0,vel:14});
   step({throttle:1,steer:.62,drift:true},16);
   assert(p.drift&&p.skid>0&&p.roll>0);
   step({throttle:1,boost:true},30);
   assert(p.boost===0&&p.energy===0&&p.vel>launch,'short tap cannot grant nitro');
-  p.vel=20;
+  Object.assign(p,{vel:20,s:1,latVel:0,lat:0,yawRate:0,yaw:0});
   const brakeStart=p.s;
   let frames=0;
   while(p.vel>0&&frames++<150)step({brake:1,throttle:1});
@@ -84,8 +85,8 @@ console.log('PASS pedals, idle, shift, grip, pitch, rollback, brakes, impact');
   const a=racer(0,12,0,0,-6),b=racer(1,9,0,0,15);
   resolveCars([a,b],straight);
   assert(a.vel>b.vel&&a.hits===1&&b.hits===1);
-  const c=racer(0,11,4.32,0),d=racer(1,11,2.28,3);
+  const c=racer(0,11,4.96,0),d=racer(1,11,2.92,3);
   resolveCars([c,d],straight);
-  assert(c.lat<=4.32&&c.lat-d.lat>=2.1229);
+  assert(c.lat<=4.96&&c.lat-d.lat>=2.1229);
   console.log('PASS side clearance, rebound, grazing, pass, reverse and rail');
 }

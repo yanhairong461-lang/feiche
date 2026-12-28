@@ -83,3 +83,9 @@
 #raceUI.charged .meter i{background:linear-gradient(90deg,#167cd2,#08cdc3)}
 #raceUI.charged #boost{box-shadow:0 0 0 2px #ffe688,0 0 16px #37eaff}
 #raceUI.sliding #drift{border-color:#ffeb9b}
+
+.gasMode{width:100%;min-height:44px;border:1px solid #82dfff66;border-radius:12px;color:white;background:#102f4cca;font-weight:800;margin:0 0 10px}
+.gasMode[aria-pressed=true]{color:#ffe594}
+#raceUI .controls #throttle.locked{color:#002a2f;background:linear-gradient(#aaffdc,#34dcba);box-shadow:inset 0 -4px #01766266}
+#raceUI #gasHint{color:inherit;opacity:.9;font-size:11px;display:block;line-height:1.1;white-space:nowrap}
+#modal:has(#resume.hidden) .gasMode{display:none}

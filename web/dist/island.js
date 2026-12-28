@@ -161,6 +161,9 @@ const surfaceShaders={
     diffuseColor.rgb*=occlusion*vec3(1.12,1.01,.95);
   `,
   Timber_Rails_and_Bunting:`
+    for(int i=0;i<6;i++){
+      if(distance(point,breaches[i])<3.65)discard;
+    }
     if(diffuseColor.r>diffuseColor.g*1.15 && diffuseColor.b<.19){
       float grain=noise2(vec2((point.x+point.z)*1.71,point.y*19.));
       diffuseColor.rgb*=vec3(1.04,.95,.85)*(.82+.28*grain);
@@ -214,6 +217,10 @@ function mapMaterial(node,time,lagoon,shadow,rock,mobile){
     const ocean=node.name==='Ocean_and_foam';
     if(ocean)shader.uniforms.lagoon={value:lagoon};
     let uniforms=ocean?'uniform samplerCube lagoon;\n':'';
+    if(node.name==='Timber_Rails_and_Bunting'){
+      uniforms+='uniform vec3 breaches[6];\n';
+      shader.uniforms.breaches=time.breaches;
+    }
     if(surface===cliffTexture){
       uniforms+='uniform sampler2D limestone;\n';
       shader.uniforms.limestone={value:rock};
@@ -439,9 +446,14 @@ function pose(vehicle,c,time,home,sample,camera,winner,effects){
   const slip=c.slip||0;
   const heading=Math.atan2(q.dx,q.dz)+(c.yaw||0);
   groundRoadster(vehicle,q,heading,sample);
+  if(c.excursion){
+    group.position.y-=c.drop;
+    group.rotateZ(-Math.sign(c.lat)*Math.min(.88,c.drop*.27));
+  }
   // The wheels stay in the road frame, only the sprung body tilts.
   if(model.userData.v21){
-    model.rotation.set(c.pitch||0,0,c.roll||0);
+    const shock=c.hitTime<.32?c.impact*Math.sin(c.hitTime*52)*Math.exp(-10*c.hitTime):0;
+    model.rotation.set((c.pitch||0)+.053*shock*(c.hitZ||0),0,(c.roll||0)-shock*.065*(c.hitX||0));
     vehicle.inverseTilt??=new T.Quaternion();
     vehicle.inverseTilt.copy(model.quaternion).invert();
   }
@@ -603,7 +615,12 @@ export async function createIslandRenderer(canvas){
   const rim=new T.DirectionalLight(0xbadfff,.56);
   rim.position.set(68,45,-74);
   scene.add(sun,rim,new T.HemisphereLight(0xd6ecff,0xffb48c,1.04));
-  const time={value:0};
+  const time={value:0,breaches:{value:Array.from({length:6},()=>new T.Vector3(0,-200,0))}};
+  const bits=new T.InstancedMesh(new T.BoxGeometry(.036,.036,.22),
+    new T.MeshBasicMaterial({color:0xffcd61,toneMapped:false}),14);
+  const piece=new T.Object3D();
+  bits.frustumCulled=false;
+  scene.add(bits);
   const rotors=[];
   const effects=new URLSearchParams(location.search).get('fx')!=='off';
   const sample=roadSampler(island.getObjectByName('Road_Surface_and_Markings'));
@@ -664,6 +681,11 @@ export async function createIslandRenderer(canvas){
         renderer.setSize(width*scale,height*scale,false);
       }
       time.value=t;
+      for(const v of time.breaches.value)v.y=-200;
+      if(!home)for(const c of race.cars)if(c.excursion){
+        const h=TRACK.at(c.breach+1.8,Math.sign(c.lat)*6.22);
+        time.breaches.value[c.id].set(h.x,h.y+.7,h.z);
+      }
       for(const rotor of rotors)rotor.rotateX(dt*.74);
       const page=home?document.getElementById('home').dataset.page:null;
       const overview=page==='course';
@@ -712,6 +734,20 @@ export async function createIslandRenderer(canvas){
       camera.lookAt(focus);
       bank=home?0:T.MathUtils.damp(bank,clamp(p.curve*1.13+(driver.roll||0)*.41,-.065,.065),5,dt);
       camera.rotateZ(bank);
+      const age=driver.hitTime;
+      bits.visible=!!(!home&&effects&&age<.26&&driver.impact>.16);
+      if(!home&&age<.24)camera.position.y+=.11*driver.impact*Math.sin(age*86)*Math.exp(-12*age);
+      if(bits.visible){
+        const origin=TRACK.at(driver.s+(driver.hitZ||0),driver.lat+(driver.hitX||0));
+        for(let i=0;i<bits.count;i++){
+          const a=i*2.4,f=age*(3+i%6)*driver.impact;
+          piece.position.set(origin.x+Math.sin(a)*f-p.dx*age*6,origin.y+.38+age*(2+i%5)-age*age*10,origin.z+Math.cos(a)*f-p.dz*age*6);
+          piece.rotation.set(a+age*4,a,0);
+          piece.scale.setScalar(1-age/.26);
+          piece.updateMatrix();bits.setMatrixAt(i,piece.matrix);
+        }
+        bits.instanceMatrix.needsUpdate=true;
+      }
       sky.position.copy(camera.position);
       if(!home&&race.cars.length===1)for(const car of cars)if(car!==cars[selected])setVisibility(car,0);
       for(const car of race.cars){

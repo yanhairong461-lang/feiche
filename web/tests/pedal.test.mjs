@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import {TRACK,RaceSimulation,RACERS} from '../dist/race.js';
+import {readControls} from '../dist/commands.js';
+import {readFileSync} from 'node:fs';
+
+const flat={...TRACK,at:(s,x=0)=>({x,z:s,y:0,curve:0,grade:0,dx:0,dz:1,nx:1,nz:0})};
+const dt=1/60;
+function solo(track=flat,init={}){
+  const r=new RaceSimulation(0,track);
+  const c=r.player;
+  Object.assign(c,{s:0,lat:0},init);
+  r.cars=[c];r.phase='running';
+  return {r,c,run:(n,input)=>{for(let j=0;j<n;j++)r.step(dt,input)}};
+}
+const gas={throttle:1};
+const keys=new Set(),press=new Map([[1,'drift']]);
+assert.deepEqual(readControls(keys,press,-1,false,true,true),{throttle:1,brake:0,steer:1,drift:true,boost:false});
+press.set(1,'brake');
+assert.equal(readControls(keys,press,0,false,true,true).throttle,0);
+press.set(1,'throttle');
+assert.equal(readControls(keys,press,0,false,true,false).throttle,0);
+assert.equal(readControls(keys,press,0,false,false,false).throttle,1);
+
+const {run,c}=solo();
+run(300,gas);const five=c.vel;
+run(300,gas);const ten=c.vel;
+run(1200,gas);const terminal=c.vel;
+assert(terminal>ten&&ten>RACERS[0].top&&ten>five);
+run(600,gas);assert(Math.abs(terminal-c.vel)<.001);
+assert.equal(c.energy,0);
+const downhill=solo({...flat,at:(s,x)=>({...flat.at(s,x),grade:-.1})});
+downhill.run(1800,gas);
+assert(downhill.c.vel>terminal+1);
+function stop(vel){
+  const {run,c}=solo(flat,{vel});
+  for(let j=0;c.vel>0&&j<240;j++)run(1,{brake:1});
+  assert.equal(c.vel,0);return c.s;
+}
+assert(stop(30)>stop(20)*1.7);
+const rack=[15,30].map(vel=>{
+  const {run,c}=solo(flat,{vel});run(22,{steer:1,throttle:1});return c.frontAngle;
+});
+assert(rack[1]<rack[0]*.75);
+const straight=solo(TRACK,{s:135,vel:23});
+straight.run(30,gas);
+assert(Math.abs(straight.c.frontAngle)<1e-9&&Math.abs(straight.c.lat)>1);
+console.log('PASS natural acceleration, turn-in and braking',{five,ten,terminal,downhill:downhill.c.vel,rack,stop20:stop(20),stop30:stop(30)});
+
+// Same initial conditions and distance-based commands as the P0 high-speed switchback.
+const {start}=JSON.parse(readFileSync(new URL('../../verification/p0/s-bend.json',import.meta.url)));
+const replay=solo(TRACK,start);
+let peak=0;
+for(let j=0;j<220&&replay.c.s<798&&!replay.c.excursion;j++){
+  const {s}=replay.c;
+  replay.run(1,{throttle:1,drift:true,steer:s<752?-1:s>766&&s<781?1:0});
+  peak=Math.max(peak,Math.abs(replay.c.slip)*180/Math.PI);
+}
+assert(peak>20&&peak<40);
+console.log('Old high-speed line',{peak,station:replay.c.s,breach:!!replay.c.excursion});
+const safe=solo(TRACK,{s:744,vel:20,lat:-1});
+let lo=0,hi=0;
+for(let j=0;j<195;j++){
+  safe.run(1,{throttle:.78,steer:j<17?-1:j>=90&&j<123?1:0,drift:j<166});
+  lo=Math.min(lo,safe.c.slip);hi=Math.max(hi,safe.c.slip);
+}
+assert(!safe.c.hits&&lo<-.35&&hi>.35);
+console.log('PASS controlled switchback',lo*180/Math.PI,hi*180/Math.PI,safe.c.energy);
+
+const crash=solo(flat,{s:TRACK.checks[0]-.4,vel:29,lat:4.45,latVel:14,yaw:.51});
+crash.run(1,gas);
+assert(crash.c.excursion);
+crash.run(70,{drift:true,throttle:1,steer:1});
+assert(crash.c.drop>0&&crash.c.gate===0);
+crash.run(35,{});
+assert.equal(crash.c.rescues,1);
+assert(crash.c.s<TRACK.checks[0]&&crash.c.energy===0&&crash.c.vel===0);
+const rub=solo(flat,{vel:22,lat:4.96,latVel:3,yaw:.14});
+rub.run(1,gas);
+assert(rub.c.hits===1&&!rub.c.excursion&&rub.c.vel>18&&rub.c.vel<22);
+rub.run(27,{throttle:1,steer:-.6});assert(!rub.c.contact&&rub.c.latVel< -1.5&&rub.c.hits===1&&rub.c.vel>18);
+function rear(id,other){
+  const r=new RaceSimulation(id,flat,[id,other]);
+  const a=r.player,b=r.cars.find(c=>c.id===other);
+  r.cars=[a,b];r.phase='running';
+  Object.assign(a,{s:0,lat:.64,vel:32});
+  Object.assign(b,{s:3.26,lat:0,vel:12});
+  r.step(.05,{});
+  assert(a.hits&&b.hits&&b.vel>12&&a.vel<32&&b.s-a.s>3);
+  assert(Math.abs(a.yawRate)>.1);
+  return {v:a.vel,yaw:Math.abs(a.yawRate)};
+}
+const light=rear(1,4),heavy=rear(4,1);
+assert(heavy.v>light.v&&light.yaw>heavy.yaw);
+console.log('PASS breach, rescue without skip, glancing rail and mass-dependent off-centre contact',{light,heavy});

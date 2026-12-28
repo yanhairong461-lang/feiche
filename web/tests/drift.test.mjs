@@ -39,7 +39,7 @@ for(const bad of [{slip:.01},{vel:9},{contact:.2},{brake:1},{boost:1},{yawRate:3
   creditDrift(c,dt);assert.equal(c.energy,.25);assert.equal(c.validTime,0);
 }
 {
-  const {p,run}=solo(135,20,-4.3);
+  const {p,run}=solo(135,20,-4.53);
   Object.assign(p,{latVel:-5,steer:-1,side:-1,slide:1,drift:true,slip:-.5,yaw:-.72,validTime:.5});
   run({throttle:1,drift:true,steer:-1});
   assert(p.contact>0&&p.hits===1);assert.equal(p.energy,0);

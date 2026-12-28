@@ -18,7 +18,10 @@ function message(p,m){
  else if(m.type==='join'){const r=rooms.get(String(m.code||'').toUpperCase());if(!r)return notice(p,'没有找到该房间。');join(p,r,m.racer);}
  else if(m.type==='leave'){leave(p);}
  else if(m.type==='start'){const r=p.room;if(!r||r.host!==p||r.sim)return;if(r.peers.size<2)return notice(p,'至少需要两名真实玩家加入。');let ids=[...r.peers].map(q=>q.racer);r.sim=new RaceSimulation(p.racer,TRACK,ids);for(const q of r.peers){q.cmd={throttle:0};q.pendingBoost=false;}broadcast(r,{type:'start',course:TRACK.id});}
- else if(m.type==='input'&&p.room?.sim){const t=Date.now();if(t-p.lastInput<12)return;p.lastInput=t;
+ else if(m.type==='input'&&p.room?.sim){const t=Date.now();const car=p.room.sim.cars.find(c=>c.id===p.racer);
+   if(car.excursion||(m.rescues??0)!==car.rescues){p.cmd={};p.pendingBoost=false;return}
+   p.lastInput=t;
+   if(m.brake||(!m.boost&&!m.throttle&&!m.steer&&!m.drift))p.pendingBoost=false;
    if(m.boost===true&&!p.cmd.boost)p.pendingBoost=true;
    p.cmd=command(m);
  }
@@ -27,10 +30,10 @@ function frame(p){while(p.inbox.length>=2){const b=p.inbox,op=b[0]&15;if(!(b[0]&
 function snapshot(c){
  const {id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps,
    throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel,
-   yaw,course,slip,frontAngle,traction,validTime,phase,boosts,rearGrip}=c;
+   rescues,excursion,drop,breach,hitX,hitZ,hitTime,yaw,course,slip,frontAngle,traction,validTime,phase,boosts,rearGrip}=c;
  return {id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps,
    throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel,
-   yaw,course,slip,frontAngle,traction,validTime,phase,boosts,rearGrip};
+   rescues,excursion,drop,breach,hitX,hitZ,hitTime,yaw,course,slip,frontAngle,traction,validTime,phase,boosts,rearGrip};
 }
 
 export function attachRooms(server){
@@ -42,6 +45,8 @@ export function attachRooms(server){
  });
  let tick=0;
  const timer=setInterval(()=>{tick++;for(const r of rooms.values()){if(!r.sim)continue;let cmds={};for(const p of r.peers){
+   const car=r.sim.cars.find(c=>c.id===p.racer);
+   if(car.excursion){p.cmd={};p.pendingBoost=false}
    cmds[p.racer]=Date.now()-p.lastInput>500?{throttle:0}:{...p.cmd,boost:p.cmd.boost||p.pendingBoost};
    p.pendingBoost=false;
  }

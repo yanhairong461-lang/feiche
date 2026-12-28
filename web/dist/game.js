@@ -11,7 +11,24 @@ let renderer,selected=0,race=new RaceSimulation(0),scene='home',paused=false,han
 const sound=raceAudio($('audio'));
 const keys=new Set(),pedals=new Map();
 const steering=new Map();
-let boostPulse=false;
+let boostPulse=false,locked=false,tapGas=true;
+try{tapGas=localStorage.getItem('turbo-pedal')!=='hold'}catch{}
+function pedalStatus(){
+  $('hint').textContent=(tapGas?'点按油门开关':'按住油门起步')+' · 长按刹车倒车 · 漂移集满后点按氮气';
+  $('throttle').classList.toggle('locked',locked);
+  $('throttle').setAttribute('aria-pressed',String(locked));
+  $('gasHint').textContent=tapGas?(locked?'再点松开':'点按'):'按住';
+  for(const el of document.querySelectorAll('.gasMode')){
+    el.textContent=tapGas?'油门   ·   点按保持（推荐） ⇄':'油门   ·   长按加速 ⇄';
+    el.setAttribute('aria-pressed',String(tapGas));
+  }
+}
+function unlock(){if(locked){locked=false;pedalStatus()}}
+for(const el of document.querySelectorAll('.gasMode'))el.onclick=()=>{
+  clearInput();tapGas=!tapGas;pedalStatus();
+  try{localStorage.setItem('turbo-pedal',tapGas?'tap':'hold')}catch{}
+};
+pedalStatus();
 let input=neutral();
 let last=performance.now(),first=last,accumulator=0,online=false,sendClock=0;
 function safe(fn){try{fn();}catch(e){console.error(e);$('error').textContent='游戏暂时无法加载：'+e.message;$('error').classList.remove('hidden');$('loading').classList.add('hidden');}}
@@ -38,12 +55,12 @@ RACERS.forEach((driver,index)=>{
 try{let saved=Number(localStorage.getItem('turbo-selected'));if(Number.isInteger(saved)&&saved>=0&&saved<6)selected=saved;}catch{}
 selectRacer(selected);
 function clearInput(){
-  keys.clear();
+  unlock();keys.clear();
   pedals.clear();
   steering.clear();
   boostPulse=false;
   input=neutral();
-  if(online)rooms.send({type:'input',...input});
+  if(online)rooms.send({type:'input',rescues:race.player.rescues,...input});
 }
 let practice=false;
 function screen(name){
@@ -109,17 +126,45 @@ steer.addEventListener('pointermove',e=>{if(steering.has(e.pointerId))steerAt(e)
 for(const event of ['pointerup','pointercancel','lostpointercapture']){
   steer.addEventListener(event,e=>steering.delete(e.pointerId));
 }
-for(const id of ['drift','boost','throttle','brake']){
+const pedalIds=['drift','boost','throttle','brake'];
+function press(id,pointer,down){
+  const other=[...pedals].filter(([p])=>p!==pointer).map(([,v])=>v);
+  pedals.set(pointer,id);
+  if(id==='brake'){unlock();boostPulse=false}
+  if(id==='boost')boostPulse=true;
+  // A locked accelerator changes only on a fresh press, never on a slide across it.
+  if(id==='throttle'&&tapGas&&down&&!other.includes('throttle')&&!other.includes('brake')&&!keys.has('s')&&!keys.has('arrowdown')){
+    locked=!locked;pedalStatus();
+  }
+}
+for(const id of pedalIds){
   const button=$(id);
   button.addEventListener('pointerdown',e=>{
-    if(paused||!modal.classList.contains('hidden'))return;
+    if(paused||!modal.classList.contains('hidden')||e.button!==0)return;
     e.preventDefault();
     button.setPointerCapture(e.pointerId);
-    pedals.set(e.pointerId,id);
-    if(id==='boost')boostPulse=true;
+    press(id,e.pointerId,true);
+  });
+  button.addEventListener('pointermove',e=>{
+    if(!pedals.has(e.pointerId))return;
+    const x=e.clientX,y=e.clientY;
+    for(const name of pedalIds){
+      const r=$(name).getBoundingClientRect();
+      if(x>r.left+5&&x<r.right-5&&y>r.top+5&&y<r.bottom-5){
+        if(name!==pedals.get(e.pointerId))press(name,e.pointerId,false);
+        return;
+      }
+    }
+    const cur=pedals.get(e.pointerId);
+    if(!cur)return;
+    const r=$(cur).getBoundingClientRect();
+    if(x<r.left-12||x>r.right+12||y<r.top-12||y>r.bottom+12)pedals.set(e.pointerId,null);
   });
   for(const ev of ['pointerup','pointercancel','lostpointercapture']){
-    button.addEventListener(ev,e=>pedals.delete(e.pointerId));
+    button.addEventListener(ev,e=>{
+      if(!pedals.delete(e.pointerId))return;
+      if(ev!=='pointerup'){unlock();boostPulse=false}
+    });
   }
 }
 window.addEventListener('keydown',e=>{
@@ -133,6 +178,7 @@ window.addEventListener('keydown',e=>{
   if(!modal.classList.contains('hidden'))return;
   if(['arrowleft','arrowright',' ','shift','arrowup','arrowdown','w','s','a','d','b'].includes(key))e.preventDefault();
   if(key==='b'&&!e.repeat)boostPulse=true;
+  if(key==='s'||key==='arrowdown')unlock();
   keys.add(key);
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -189,11 +235,11 @@ function mini(){
  $('sector').textContent='◇ '+(p.finished!==null?TRACK.checks.length:p.gate)+'/'+TRACK.checks.length+' · '+Math.round(TRACK.at(p.s).y)+'m';
 }
 function controls(){
-  const enabled=!unfocused&&!document.hidden&&modal.classList.contains('hidden');
+  const enabled=!race.player.excursion&&!unfocused&&!document.hidden&&modal.classList.contains('hidden');
   // Most recent direction wins. Lifting that thumb restores any remaining contact.
   let steerTouch=0;
   for(const value of steering.values())steerTouch=value;
-  input=enabled?readControls(keys,pedals,steerTouch,boostPulse):neutral();
+  input=enabled?readControls(keys,pedals,steerTouch,boostPulse,tapGas,locked):neutral();
   $('left').classList.toggle('active',input.steer>.1);
   $('right').classList.toggle('active',input.steer<-.1);
   $('steerDot').style.left=(50-input.steer*30)+'%';
@@ -210,21 +256,23 @@ function updateHUD(){const p=race.player;$('rank').textContent=race.rank();$('la
  $('nitro').style.width=((p.boost>0?p.boost/duration:p.energy)*100).toFixed(1)+'%';
  const label=p.boost>0?'喷射中':ready?'已满 · 点按氮气':p.validTime>.22?'漂移集气':'氮气';
  if($('chargeLabel').textContent!==label)$('chargeLabel').textContent=label;
- let call=$('callout');if(race.phase==='countdown'){call.textContent=Math.max(1,Math.ceil(race.countdown));call.classList.add('big');}else{call.textContent=race.eventUntil>race.elapsed?race.lastEvent:'';call.classList.toggle('big',call.textContent==='GO!');}mini();}
+ let call=$('callout');if(p.excursion){call.classList.remove('big');call.textContent=p.drop?'跌落 · 救援中':'冲出赛道';}else if(race.phase==='countdown'){call.textContent=Math.max(1,Math.ceil(race.countdown));call.classList.add('big');}else{call.textContent=race.eventUntil>race.elapsed?race.lastEvent:'';call.classList.toggle('big',call.textContent==='GO!');}mini();}
 function frame(now){let dt=Math.min(.25,(now-last)/1000||.016);last=now;const t=(now-first)/1000;
  if(scene==='race'){
   controls();
   if(online){
    sendClock+=dt;
    if(sendClock>=1/30){
-    rooms.send({type:'input',...input});
+    rooms.send({type:'input',rescues:race.player.rescues,...input});
     sendClock%=1/30;
     boostPulse=false;
    }
   }else if(!paused){
    accumulator+=dt;
    while(accumulator>=1/60){
+    const before=race.player.rescues;
     race.step(1/60,input);
+    if(before!==race.player.rescues||race.player.excursion)clearInput();
     // A tap between simulation ticks must reach at least one tick.
     boostPulse=false;
     accumulator-=1/60;
@@ -241,7 +289,7 @@ const roomStatus=$('roomStatus');
 const rooms=new Rooms(d=>{
  if(d.type==='room'){roomStatus.textContent='房间码：'+d.code+' · '+d.players.length+'/6 真人（不足6人由AI补位）';$('roomCode').value=d.code;$('roomPeople').replaceChildren();for(const p of d.players){let row=document.createElement('div');row.className='result';row.textContent=p.name+(p.peer===rooms.peer?'（你）':'')+(p.peer===d.host?' · 房主':'');$('roomPeople').append(row);}$('launchRoom').classList.toggle('hidden',d.host!==rooms.peer||d.active);$('launchRoom').disabled=d.players.length<2;}
  else if(d.type==='start'){if(rooms.racer===null)return;if(d.course!==TRACK.id){rooms.close();roomStatus.textContent='赛道版本不同，请更新服务器和网页。';return;}format(false);$('rank').nextElementSibling.textContent='/6';online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
- else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.elapsed>=race.elapsed){race.elapsed=d.elapsed;race.countdown=d.countdown;race.phase=d.phase;race.lastEvent=d.lastEvent;race.eventUntil=d.eventUntil;race.cars=d.cars;race.player=race.cars.find(c=>c.id===selected);race.finishedAt=race.player.finished;if(race.player.finished!==null){race.phase='finished';finish();}}
+ else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.elapsed>=race.elapsed){race.elapsed=d.elapsed;race.countdown=d.countdown;race.phase=d.phase;race.lastEvent=d.lastEvent;race.eventUntil=d.eventUntil;const before=race.player.rescues;race.cars=d.cars;race.player=race.cars.find(c=>c.id===selected);if(before!==race.player.rescues||race.player.excursion)clearInput();race.finishedAt=race.player.finished;if(race.player.finished!==null){race.phase='finished';finish();}}
  else if(d.type==='error')roomStatus.textContent=d.message;
  else if(d.type==='disconnected'){if(online){back();roomModal.classList.remove('hidden');}roomStatus.textContent='连接已断开，请重新创建或加入房间。';}
 });

@@ -3,13 +3,13 @@
 const limit=(v,m)=>Math.max(-m,Math.min(m,v));
 const mix=(x,y,k)=>x+(y-x)*k;
 const follow=(x,y,k,dt)=>mix(x,y,1-Math.exp(-k*dt));
-const common={rack:.22,returnRate:12,turnRate:10,rearSlide:13,initiate:.19,loss:1.9,launch:1.08,mid:0,coast:1.12,drag:.0045};
-const setups=[{...common,rack:.23,returnRate:14,turnRate:11,rearSlide:12.4,initiate:.198,loss:1.72,launch:1.04,mid:.088,coast:1.02,drag:.0047}];
+const common={rack:.22,returnRate:12,turnRate:10,rearSlide:9,initiate:.234,loss:1.9,launch:1.08,mid:0,coast:1.12,drag:.0045};
+const setups=[{...common,rack:.23,returnRate:14,turnRate:11,rearSlide:8.2,initiate:.245,loss:1.72,launch:1.04,mid:.088,coast:1.02,drag:.0047}];
 export function handling(id){return setups[id]||common}
 export function engineForce(data,speed,cfg){
-  const f=Math.min(1,Math.abs(speed)/data.top);
-  // Smooth pull through the middle gears, then fall off near the limiter.
-  return data.acc*(cfg.launch+4*cfg.mid*f*(1-f)-.27*f*f);
+  const f=Math.abs(speed)/data.top;
+  // Specific wheel force with a smooth power falloff. "top" is a gearing reference.
+  return data.acc*(cfg.launch+cfg.mid*Math.exp(-((f-.54)**2)/.09))/(1+.72*f**3);
 }
 export const grip=[1,1.15,.96,.84,.94,1.08];
 export function dynamics(){
@@ -71,37 +71,35 @@ export function corner(c,cmd,data,point,dt){
   const forward=Math.sign(c.vel);
   const v=Math.max(5,speed);
   const curve=point.curve/Math.max(.62,1-point.curve*c.lat);
-  let course=Math.asin(limit(c.latVel/v,.62));
+  let course=Math.asin(limit(c.latVel/Math.max(.1,speed),.87));
   for(let i=0;i<steps;i++){
     const rate=curve*c.vel*Math.cos(course);
     const beta=c.yaw-course;
     const spin=c.yawRate*axle/v;
-    // A partial road following bias at the rack only. No target lane or speed.
-    const bias=curve*(2*axle+.7*(speed*speed/(2*stiffness)-axle))*.79;
-    const normal=bias+cfg.rack*c.steer*data.handling-.7*c.yaw;
+    // World-space yaw damping. Road curvature rotates the coordinate frame only.
+    const normal=cfg.rack*c.steer*data.handling/(1+.0016*speed*speed);
     // The front tyres self-align against the slide. Opposite lock unloads the rear progressively.
-    const counter=-beta+spin*.4+c.side*cfg.initiate+.105*c.steer-.26*beta-.43*course+(c.phase==='counter' ? .075*c.steer : 0);
+    const counter=-beta+spin*.4+c.side*cfg.initiate+.105*c.steer-.26*beta-.88*Math.sign(beta)*Math.max(0,Math.abs(beta)-.54)+(c.phase==='counter' ? .075*c.steer : 0);
     const rack=limit(mix(normal,counter,c.slide),.68);
     c.frontAngle=follow(c.frontAngle,rack,24,h);
     const frontForce=limit(stiffness*(1-.09*load)*(beta+c.frontAngle-spin),17.5*gripScale);
     const rearForce=limit(rear*(beta+spin),mix(17,9,c.slide)*gripScale);
     const accel=frontForce+rearForce;
     const slideOff=Math.max(0,Math.abs(beta)-.31)*(1-c.slide);
-    const rail=c.contact>0&&Math.abs(c.lat)>3.45;
-    const align=rail?27*c.yaw:Math.sign(beta)*slideOff*24;
-    const torque=(frontForce-rearForce)*axle-mix(5.4,9,c.slide)*(c.yawRate-rate)-align;
+    const align=Math.sign(beta)*slideOff*24;
+    const torque=(frontForce-rearForce)*axle-mix(3.4,6,c.slide)*c.yawRate-align;
     if(c.vel>1){
       const mobility=Math.min(1,speed/5);
       c.yawRate=limit(c.yawRate+torque*h*mobility,3.25);
       c.yaw+=h*(c.yawRate-rate);
-      course=limit(course+h*(accel/v*mobility-rate),.52);
+      course=limit(course+h*(accel/v*mobility-rate),1.1);
     }else{
       c.yawRate=follow(c.yawRate,0,10,h);
-      c.yaw=follow(c.yaw,c.steer*Math.min(.18,speed*.07),9,h);
+      c.yaw+=h*(c.vel*c.frontAngle/(2*axle)-rate);
       course=follow(course,forward*c.yaw,11,h);
     }
-    if(Math.abs(c.yaw)>.92){
-      c.yaw=limit(c.yaw,.92);
+    if(Math.abs(c.yaw)>1.38){
+      c.yaw=limit(c.yaw,1.38);
       if(c.yaw*c.yawRate>0)c.yawRate*=.72;
     }
   }
