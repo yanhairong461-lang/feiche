@@ -30,7 +30,7 @@ function capture(now){
  const n=frames.length;
  const res={device:/iPhone/.test(navigator.userAgent)?'iPhone':/iPad/.test(navigator.userAgent)?'iPad':'desktop',
    safari:/Version\/[\d.]+.*Safari\//.test(navigator.userAgent),renderer:canvas.dataset.renderer,
-   selected:document.querySelector('#racerName').textContent,driver:canvas.dataset.huobao||'legacy',
+   selected:document.querySelector('#gridCars .selected').getAttribute('aria-label').slice(2).split(' · ')[0],driver:canvas.dataset.huobao||'legacy',
    car:canvas.dataset.car||'legacy',readyMs:Number(canvas.dataset.readyMs||0),
    sixFrames,sixMs:Math.round(sixMs),sixFps:sixMs?+(1000*sixFrames/sixMs).toFixed(2):0,
    width:canvas.width,height:canvas.height,frames:n,elapsedMs:Math.round(elapsed),

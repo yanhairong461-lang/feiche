@@ -22,12 +22,13 @@ const root='http://127.0.0.1:8021/'
       assert.equal(resources.some(x=>x.includes('/pilot/')),pilot)
       assert.equal(resources.filter(x=>x.includes('/v21/')&&!x.includes('huobao')&&x.endsWith('0.glb')).length,10)
     }
-    await verify()
-    await page.locator('#enter').tap()
+
     await page.locator('.racer').first().tap()
+    await page.locator('#enter').tap()
     await page.waitForTimeout(360)
     await shot('garage')
-    await page.locator('#choose').tap()
+    await page.waitForSelector('#world[data-lineup]',{state:'attached'})
+    await verify()
     await page.locator('#start').tap()
     await page.keyboard.down('w')
     await page.waitForFunction(()=>+speed.textContent>=50)
@@ -39,10 +40,11 @@ const root='http://127.0.0.1:8021/'
     const loads=[...resources];resources.length=0
     await page.goto(root+(pilot?'?fleet=pilot&bench=1':'?bench=1'))
     await page.waitForSelector('#loading',{state:'hidden'})
-    await verify()
-    await page.locator('#enter').tap()
+
     await page.locator('.racer').first().tap()
-    await page.locator('#choose').tap()
+    await page.locator('#enter').tap()
+    await page.waitForSelector('#world[data-lineup]',{state:'attached'})
+    await verify()
     await page.locator('#start').tap()
     await page.keyboard.down('w')
     await page.waitForFunction(()=>document.querySelector('output').dataset.reading)
