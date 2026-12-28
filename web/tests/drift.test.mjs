@@ -31,9 +31,9 @@ for(const pad of TRACK.pads){
   run({throttle:1},2);
   assert.equal(p.lastPad,pad);assert.equal(p.energy,0);assert.equal(p.boost,0);
 }
-const noCredit={drift:true,side:1,slip:.5,yawRate:1,rearGrip:.15,vel:19,s:5,prevS:4.7,
+const noCredit={steeredSlide:true,slide:1,frontGrip:.91,drift:true,side:1,slip:.5,yawRate:1,rearGrip:.15,vel:19,s:5,prevS:4.7,
   validTime:.6,energy:.25};
-for(const bad of [{slip:.01},{vel:9},{contact:.2},{brake:1},{boost:1},{yawRate:3.2},
+for(const bad of [{steeredSlide:false},{slide:.1},{slip:.01},{vel:9},{contact:.2},{brake:1},{boost:1},{yawRate:3.2},
   {s:4.7},{s:4.6},{slip:1.1},{rearGrip:1},{side:-1}]){
   const c={...noCredit,...bad};
   creditDrift(c,dt);assert.equal(c.energy,.25);assert.equal(c.validTime,0);
@@ -45,10 +45,10 @@ for(const bad of [{slip:.01},{vel:9},{contact:.2},{brake:1},{boost:1},{yawRate:3
   assert(p.contact>0&&p.hits===1);assert.equal(p.energy,0);
 }
 const corner=(ticks,counter=false)=>{
-  const {p,run}=solo(135,21);
+  const {p,run}=solo(135,20);p.gear=5;
   const rows=[];
   for(let j=0;j<ticks;j++){
-    run({throttle:1,steer:j<26?-1:counter&&j>51 ? .75 : 0,drift:true,boost:true});
+    run({throttle:1,steer:counter&&j>61 ? .9 : -1,drift:true,boost:true});
     const relativeVelocity=Math.atan2(p.latVel,p.vel*Math.cos(p.course));
     assert(Math.abs(p.slip-(p.yaw-relativeVelocity))<1e-6);
     rows.push({...p});
@@ -56,7 +56,7 @@ const corner=(ticks,counter=false)=>{
   return {p,run,rows};
 };
 {
-  const a=corner(68),b=corner(68,true);
+  const a=corner(87),b=corner(87,true);
   assert(a.p.energy>0&&a.p.energy<1);
   assert(b.p.phase==='counter'&&b.p.latVel>a.p.latVel+.3);
   assert(Math.abs(a.p.lat-b.p.lat)>.03);
@@ -67,9 +67,9 @@ const corner=(ticks,counter=false)=>{
   assert(!a.p.boost&&Math.abs(a.p.slip)<Math.abs(beta)*.5);
 }
 {
-  const {p,run,rows}=corner(196);
+  const {p,run,rows}=corner(172);
   const apex=rows[83];
-  assert(apex.slip<-.35&&apex.slip>-.7&&apex.frontAngle>0&&apex.rearGrip<.3);
+  assert(apex.slip<-.35&&apex.slip>-.7&&apex.frontAngle<0&&apex.rearGrip>.55&&apex.rearGrip<.75&&apex.frontGrip>.85&&apex.frontGrip<.95);
   assert.equal(p.energy,1);assert.equal(p.boosts,0,'held before full is not a fresh tap');
   run({throttle:1},8);
   assert.equal(p.energy,1);assert.equal(p.boosts,0,'drift exit cannot trigger boost');
@@ -79,15 +79,15 @@ const corner=(ticks,counter=false)=>{
   assert.equal(p.boosts,1);assert.equal(p.boost,0);assert.equal(p.energy,0);
 }
 {
-  const {p,run}=solo(744,20,-1);
+  const {p,run}=solo(744,18,-1);p.gear=4;
   let min=0,max=0,turn=false;
-  for(let j=0;j<195;j++){
-    run({throttle:.78,steer:j<17?-1:j>=90&&j<123?1:0,drift:j<166});
+  for(let j=0;j<340&&p.s<815;j++){
+    run({throttle:.64,steer:p.s<770?-1:1,drift:true});
     turn||=p.phase==='counter';
     min=Math.min(min,p.slip);max=Math.max(max,p.slip);
     assert.equal(p.contact,0);
   }
-  assert(turn&&min<-.35&&max>.35&&p.energy>.1);
+  assert(p.s>=815&&turn&&min<-.35&&max>.35&&p.energy>.1);
 }
 {
   const sim=new RaceSimulation(0);

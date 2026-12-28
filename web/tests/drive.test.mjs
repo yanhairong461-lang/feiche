@@ -20,12 +20,12 @@ for(const [id,car] of RACERS.entries()){
   assert(p.pitch<0&&p.rpm>idle&&p.shifts>0);
   step({},40);
   assert(p.vel<launch&&p.vel>launch*.7&&p.pitch>0);
-  Object.assign(p,{lat:0,latVel:0,yaw:0,yawRate:0,vel:14});
-  step({throttle:1,steer:.62,drift:true},16);
+  Object.assign(p,{lat:0,latVel:0,yaw:0,yawRate:0,course:0,vel:14});
+  step({throttle:1,steer:.75,drift:true},34);
   assert(p.drift&&p.skid>0&&p.roll>0);
   step({throttle:1,boost:true},30);
   assert(p.boost===0&&p.energy===0&&p.vel>launch,'short tap cannot grant nitro');
-  Object.assign(p,{vel:20,s:1,latVel:0,lat:0,yawRate:0,yaw:0});
+  Object.assign(p,{vel:20,s:1,course:0,latVel:0,lat:0,yawRate:0,yaw:0});
   const brakeStart=p.s;
   let frames=0;
   while(p.vel>0&&frames++<150)step({brake:1,throttle:1});

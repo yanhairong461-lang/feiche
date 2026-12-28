@@ -30,10 +30,10 @@ function frame(p){while(p.inbox.length>=2){const b=p.inbox,op=b[0]&15;if(!(b[0]&
 function snapshot(c){
  const {id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps,
    throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel,
-   rescues,excursion,drop,breach,hitX,hitZ,hitTime,yaw,course,slip,frontAngle,traction,validTime,phase,boosts,rearGrip}=c;
+   rescues,excursion,drop,breach,hitX,hitZ,hitTime,yaw,course,slip,frontAngle,traction,validTime,phase,boosts,frontGrip,rearGrip,slide,yawRate}=c;
  return {id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps,
    throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel,
-   rescues,excursion,drop,breach,hitX,hitZ,hitTime,yaw,course,slip,frontAngle,traction,validTime,phase,boosts,rearGrip};
+   rescues,excursion,drop,breach,hitX,hitZ,hitTime,yaw,course,slip,frontAngle,traction,validTime,phase,boosts,frontGrip,rearGrip,slide,yawRate};
 }
 
 export function attachRooms(server){

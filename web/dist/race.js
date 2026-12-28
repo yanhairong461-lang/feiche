@@ -139,8 +139,8 @@ function rail(c,sim){
   const vz=Math.sqrt(Math.max(0,c.vel*c.vel-outward*outward));
   c.latVel=-sign*outward*.22;
   c.vel=Math.sign(c.vel)*Math.hypot(c.latVel,Math.max(0,vz-outward*.21/mass));
-  c.yawRate=clamp(c.yawRate*.55-sign*.17*outward/mass,-2,2);
-  c.yaw*=Math.exp(-.13*outward);
+  c.yawRate-=Math.sin(2*c.yaw)*.36*outward/mass;
+  c.course=Math.atan2(c.latVel*Math.sign(c.vel),Math.max(0,vz-outward*.21/mass)*Math.sign(Math.cos(c.course)));
   if(sim.elapsed-c.lastBump>.78&&outward>1){
     c.lastBump=sim.elapsed;
     if(c.id===sim.selected)sim.event('擦碰护栏');
@@ -151,7 +151,7 @@ function runoff(c,sim,dt){
   const side=Math.sign(c.lat);
   // Bounded projection beyond the edge; no progress or gate credit while out.
   c.lat=side*Math.min(10.4,Math.abs(c.lat)+dt*Math.abs(c.latVel));
-  c.s+=Math.sqrt(Math.max(0,c.vel**2-c.latVel**2))*dt;
+  c.s+=Math.sign(c.vel*Math.cos(c.course))*Math.sqrt(Math.max(0,c.vel**2-c.latVel**2))*dt;
   if(Math.abs(c.lat)>7.56){
     c.down+=dt;
     c.drop=Math.min(6.2,7*c.down*c.down);

@@ -3,8 +3,8 @@
 const limit=(v,m)=>Math.max(-m,Math.min(m,v));
 const mix=(x,y,k)=>x+(y-x)*k;
 const follow=(x,y,k,dt)=>mix(x,y,1-Math.exp(-k*dt));
-const common={rack:.22,returnRate:12,turnRate:10,rearSlide:9,initiate:.234,loss:1.9,launch:1.08,mid:0,coast:1.12,drag:.0045};
-const setups=[{...common,rack:.23,returnRate:14,turnRate:11,rearSlide:8.2,initiate:.245,loss:1.72,launch:1.04,mid:.088,coast:1.02,drag:.0047}];
+const common={rack:.22,returnRate:12,turnRate:10,rear:.66,front:.91,loss:2.25,launch:1.08,mid:0,coast:1.12,drag:.0045};
+const setups=[{...common,rack:.23,returnRate:14,turnRate:11,rear:.65,front:.91,loss:2.25,launch:1.04,mid:.088,coast:1.02,drag:.0047}];
 export function handling(id){return setups[id]||common}
 export function engineForce(data,speed,cfg){
   const f=Math.abs(speed)/data.top;
@@ -13,101 +13,90 @@ export function engineForce(data,speed,cfg){
 }
 export const grip=[1,1.15,.96,.84,.94,1.08];
 export function dynamics(){
-  return {yaw:0,yawRate:0,course:0,slip:0,frontAngle:0,rearGrip:1,slide:0,
+  return {yaw:0,yawRate:0,course:0,slip:0,frontAngle:0,frontGrip:1,rearGrip:1,fyF:0,fyR:0,slide:0,
     phase:'grip',side:0,drift:false,driftAge:0,traction:0,contact:0,
-    counterTime:0,validTime:0,energy:0,boost:0,prevBoost:false,boosts:0};
+    steeredSlide:false,validTime:0,energy:0,boost:0,prevBoost:false,boosts:0};
 }
 export function contact(c){
   c.contact=.38;
   c.validTime=0;
 }
-function driftState(c,cmd,dt){
-  const start=cmd.drift&&c.vel>10&&Math.abs(c.steer)>.24&&!cmd.brake&&c.contact<=0;
-  const end=!cmd.drift||cmd.brake||c.vel<8||c.contact>0;
-  if(c.drift&&end){
-    c.phase='recover';
-    c.drift=false;
-  }else if(!c.drift&&start&&(c.phase==='grip'||Math.abs(c.slip)<.17)){
-    c.drift=true;
-    c.phase='entry';
-    c.side=Math.sign(c.steer);
-    c.driftAge=0;
-  }
-  if(!c.drift||c.steer*c.side>=-.27)c.counterTime=0;
-  if(c.drift){
-    c.driftAge+=dt;
-    if(c.steer*c.side<-.27){
-      c.phase='counter';
-      c.counterTime+=dt;
-      if(c.steer*c.side<-.55&&c.counterTime>.31&&c.driftAge>.45){
-        c.counterTime=0;
-        c.side=-c.side;
-        c.driftAge=0;
-        c.phase='entry';
-        c.validTime=0;
-      }
-    }else c.phase=c.side*c.slip>.28?'hold':'entry';
-  }else if(c.slide<.008||(Math.abs(c.slip)<.045&&c.slide<.1)){
-    c.phase='grip';
-    c.side=0;
-  }
-  c.slide=follow(c.slide,Number(c.drift),c.drift?14:5.6,dt);
-}
+// Wrap angles, never clamp a car into the forward half of the track.
+const angle=x=>Math.atan2(Math.sin(x),Math.cos(x));
+const ease=x=>x*x*(3-2*x);
 export function corner(c,cmd,data,point,dt){
-  const cfg=handling(c.id);
+  const cfg=handling(c.id),speed=Math.abs(c.vel);
   const stick=limit(Number(cmd.steer)||0,1);
   c.contact=Math.max(0,c.contact-dt);
-  c.steer=follow(c.steer,stick,(stick?cfg.turnRate:cfg.returnRate)*data.handling,dt);
-  driftState(c,cmd,dt);
-  const speed=Math.abs(c.vel);
+  const rate=stick?cfg.turnRate/(1+.00075*speed*speed):cfg.returnRate;
+  c.steer=follow(c.steer,stick,rate*data.handling,dt);
+  const roadRack=cfg.rack/(1+.0016*speed*speed);
+  const slideRack=cfg.rack/(1+.00046*speed*speed);
+  const bendInput=c.steer*(.76+.24*Math.abs(c.steer));
+  // Handbrake pressure builds and releases continuously. No timer, road or
+  // collision event flips steering or instructs the driver to stop sliding.
+  const pressed=!!cmd.drift;
+  c.driftAge=pressed?c.driftAge+dt:0;
+  c.steeredSlide=pressed&&(c.steeredSlide||Math.abs(stick)>.12);
+  c.slide=Math.max(0,Math.min(1,c.slide+dt*(pressed?1/.31:-1/.46)));
+  const sliding=ease(c.slide)*ease(Math.max(0,Math.min(1,(speed-7)/9)));
   const load=limit((c.vel-c.previousSpeed)/dt/16,1);
-  const axle=.87;
-  // Short tyre-force steps keep the server (30 Hz) and local (60 Hz) stable at low speed.
-  const steps=Math.ceil(dt*120),h=dt/steps;
-  const gripScale=grip[c.id];
-  const stiffness=83*gripScale;
-  const rear=mix(stiffness,cfg.rearSlide,c.slide)*(1+.10*load);
-  c.rearGrip=rear/stiffness;
-  const forward=Math.sign(c.vel);
-  const v=Math.max(5,speed);
-  const curve=point.curve/Math.max(.62,1-point.curve*c.lat);
-  let course=Math.asin(limit(c.latVel/Math.max(.1,speed),.87));
-  for(let i=0;i<steps;i++){
-    const rate=curve*c.vel*Math.cos(course);
-    const beta=c.yaw-course;
-    const spin=c.yawRate*axle/v;
-    // World-space yaw damping. Road curvature rotates the coordinate frame only.
-    const normal=cfg.rack*c.steer*data.handling/(1+.0016*speed*speed);
-    // The front tyres self-align against the slide. Opposite lock unloads the rear progressively.
-    const counter=-beta+spin*.4+c.side*cfg.initiate+.105*c.steer-.26*beta-.88*Math.sign(beta)*Math.max(0,Math.abs(beta)-.54)+(c.phase==='counter' ? .075*c.steer : 0);
-    const rack=limit(mix(normal,counter,c.slide),.68);
+  // Downforce scales with dynamic pressure. Use it only for tyre loads,
+  // never as a steering request.
+  const g=grip[c.id]*(1+.00054*speed*speed);
+  c.frontGrip=mix(1,cfg.front,sliding)*(1-.07*load);
+  c.rearGrip=mix(1,cfg.rear,sliding)*(1+.08*load);
+  const axle=.87,halfTrack=.84;
+  const n=Math.ceil(dt*120),h=dt/n;
+  const sign=Math.sign(c.vel)||1;
+  // Course is the direction of forward rolling velocity, even when backwards.
+  // Keep the longitudinal quadrant through spins, braking and contact.
+  let course=c.course;
+  if((!course&&c.latVel)||Math.abs(c.latVel-c.previousSide)>.00001)
+    course=Math.atan2(sign*c.latVel,Math.sqrt(Math.max(0,speed*speed-c.latVel*c.latVel)));
+  // Engine impulse is longitudinal in the body frame, including a start facing backwards.
+  const gain=Math.max(0,speed-Math.abs(c.previousSpeed));
+  if(speed&&gain){
+    const old=speed-gain;
+    course=Math.atan2(old*Math.sin(course)+gain*Math.sin(c.yaw),old*Math.cos(course)+gain*Math.cos(c.yaw));
+  }
+  const v=Math.max(4,speed);
+  const fast=ease(Math.max(0,Math.min(1,(speed-14)/10)));
+  const cf=mix(83,38,sliding)*grip[c.id]*c.frontGrip,cr=mix(83,30,sliding)*grip[c.id]*c.rearGrip;
+  const maxF=mix(17.5,8.9,sliding)*g*c.frontGrip,maxR=mix(17,16,sliding)*g*c.rearGrip;
+  const rack=mix(roadRack*c.steer,slideRack*bendInput,ease(c.slide))*data.handling;
+  for(let k=0;k<n;k++){
     c.frontAngle=follow(c.frontAngle,rack,24,h);
-    const frontForce=limit(stiffness*(1-.09*load)*(beta+c.frontAngle-spin),17.5*gripScale);
-    const rearForce=limit(rear*(beta+spin),mix(17,9,c.slide)*gripScale);
-    const accel=frontForce+rearForce;
-    const slideOff=Math.max(0,Math.abs(beta)-.31)*(1-c.slide);
-    const align=Math.sign(beta)*slideOff*24;
-    const torque=(frontForce-rearForce)*axle-mix(3.4,6,c.slide)*c.yawRate-align;
-    if(c.vel>1){
-      const mobility=Math.min(1,speed/5);
-      c.yawRate=limit(c.yawRate+torque*h*mobility,3.25);
-      c.yaw+=h*(c.yawRate-rate);
-      course=limit(course+h*(accel/v*mobility-rate),1.1);
-    }else{
-      c.yawRate=follow(c.yawRate,0,10,h);
-      c.yaw+=h*(c.vel*c.frontAngle/(2*axle)-rate);
-      course=follow(course,forward*c.yaw,11,h);
-    }
-    if(Math.abs(c.yaw)>1.38){
-      c.yaw=limit(c.yaw,1.38);
-      if(c.yaw*c.yawRate>0)c.yawRate*=.72;
-    }
+    const beta=angle(c.yaw-course),spin=c.yawRate*axle/v;
+    const lateral=Math.sin(beta)*c.vel/v;
+    // Opposing lateral slip at contact patches; no target yaw or slip angle.
+    const rear=lateral+spin;
+    const driveAngle=Math.cos(beta)*c.vel/v*Math.sin(c.frontAngle);
+    // The front contact patch still has a steering reserve when its shoulder saturates.
+    const frontPatch=lateral*Math.cos(c.frontAngle)+driveAngle*(1-sliding*.66)-spin;
+    const shoulder=maxF*Math.tanh(cf*frontPatch/maxF);
+    c.fyF=shoulder+sliding*driveAngle*16*grip[c.id];
+    c.fyR=maxR*Math.tanh(cr*rear/maxR);
+    // Left/right rolling speed difference at the two sides of the axle.
+    const scrub=halfTrack*c.yawRate;
+    const longitudinalDrag=halfTrack*limit(4.85*scrub,6*g);
+    const torque=axle*(c.fyF*Math.cos(c.frontAngle)-c.fyR)-longitudinalDrag;
+    c.yawRate+=h*torque/.62;
+    const normal=c.fyF*Math.cos(beta+c.frontAngle)+c.fyR*Math.cos(beta);
+    const ds=c.vel*Math.cos(course)/Math.hypot(1-point.curve*c.lat,point.grade);
+    const rotation=point.curve*ds;
+    c.yaw=angle(c.yaw+h*(c.yawRate-rotation));
+    course=angle(course+h*(normal*sign/v-rotation));
+    c.lat+=h*c.vel*Math.sin(course);
+    c.s+=ds*h;
   }
   c.course=course;
-  c.slip=c.vel>1?c.yaw-course:0;
-  c.traction=Math.min(1,Math.abs(c.slip)*1.85)*c.slide;
-  if(c.vel>0)c.vel=Math.max(0,c.vel-dt*c.traction*(cfg.loss+11*Math.max(0,Math.abs(c.slip)-.61)));
-  c.latVel=speed<.1?0:Math.abs(c.vel)*Math.sin(course);
-  c.lat+=c.latVel*dt;
-  c.s+=c.vel*Math.cos(course)*dt/Math.hypot(1-point.curve*c.lat,point.grade);
+  c.slip=angle(c.yaw-course);
+  c.drift=pressed&&c.steeredSlide;
+  c.side=Math.sign(c.slip);
+  c.phase=c.drift?(c.steer*c.slip<-.02?'counter':Math.abs(c.slip)>.22?'hold':'entry'):c.slide>0?'recover':'grip';
+  c.traction=Math.min(1,Math.abs(Math.sin(c.slip))*2.1)*sliding;
+  const loss=cfg.loss*c.traction+Math.sin(c.slip)**2*4+sliding*(.16+fast*2.3);
+  c.vel=sign*Math.max(0,speed-dt*loss);
+  c.latVel=c.vel*Math.sin(course);
 }

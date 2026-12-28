@@ -8,7 +8,21 @@ try{
  const origin=await new Promise((resolve,reject)=>{let t=setTimeout(()=>reject(Error('server timeout')),5000);server.stdout.on('data',b=>{let m=b.toString().match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(t);resolve(m[0]);}});});
  const url=origin.replace('http','ws')+'/race-socket';a=await open(url,origin);let room=waitFor(a,d=>d.type==='room');send(a,{type:'create',racer:0});let r=await room;assert.equal(r.players.length,1);b=await open(url,origin);room=waitFor(a,d=>d.type==='room'&&d.players.length===2);send(b,{type:'join',code:r.code,racer:0});r=await room;assert.equal(new Set(r.players.map(p=>p.racer)).size,2);
  let sa=waitFor(a,d=>d.type==='start'),sb=waitFor(b,d=>d.type==='start');send(a,{type:'start'});await Promise.all([sa,sb]);let d=await waitFor(a,d=>d.type==='snapshot'&&d.phase==='running');assert.equal(d.course,TRACK.id);assert(d.cars.every(c=>c.gate===0&&c.laps===0));assert.equal(d.cars.length,6);assert.equal(d.cars.filter(c=>c.player).length,2);assert.equal(d.cars.filter(c=>!c.player).length,4);
- let chosen=r.players[0].racer,p=d.cars.find(c=>c.id===chosen);const startS=p.s;const input=setInterval(()=>send(a,{type:'input',throttle:1,steer:0,boost:true,energy:1,validTime:99,slip:.6,phase:'hold',boosts:3}),40);let next=await waitFor(b,d=>d.type==='snapshot'&&d.cars.find(c=>c.id===chosen).gate===1);clearInterval(input);
+ let chosen=r.players[0].racer,p=d.cars.find(c=>c.id===chosen);const startS=p.s;
+ // A player must now turn into the first bends. Drive the test client using
+ // only published snapshots, keeping the other player idle and all forged fields.
+ const observe=e=>{
+   const msg=JSON.parse(e.data);
+   if(msg.type==='snapshot')p=msg.cars.find(c=>c.id===chosen);
+ };
+ b.addEventListener('message',observe);
+ const input=setInterval(()=>{
+   const steer=TRACK.at(p.s+7).curve*9-p.lat*.16-p.latVel*.16-p.yawRate*.24;
+   send(a,{type:'input',throttle:1,steer,rescues:p.rescues,boost:true,energy:1,validTime:99,slip:.6,phase:'hold',boosts:3});
+ },40);
+ let next;
+ try{next=await waitFor(b,d=>d.type==='snapshot'&&d.cars.find(c=>c.id===chosen).gate===1,20000)}
+ finally{clearInterval(input);console.log('First gate probe',p.s,p.gate,p.rescues)}
  const rival=r.players[1].racer;
  const other=next.cars.find(c=>c.id===rival);
  assert.equal(other.throttle,0);
@@ -21,6 +35,6 @@ try{
    const reverse=await waitFor(b,d=>d.type==='snapshot'&&d.cars.some(c=>c.id===chosen&&c.gear===-1));
    const car=reverse.cars.find(c=>c.id===chosen);
    assert(car.vel<0&&car.brake===1&&car.boost===0);
- }finally{clearInterval(brake)}
+ }finally{clearInterval(brake);console.log('Reverse probe',p.s,p.vel,p.rescues)}
  assert(next.cars.find(c=>c.id===chosen).s>=TRACK.checks[0]&&startS<0);console.log('PASS: real WebSocket two clients, unique racers, shared authority, two humans and four AI, synchronized movement.');
 }finally{a?.close();b?.close();server.kill();}

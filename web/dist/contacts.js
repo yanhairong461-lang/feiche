@@ -38,7 +38,7 @@ export function manifold(a,b,track,gap){
   function frame(car,angle,point,side){
     const u=nx*Math.cos(angle)-nz*Math.sin(angle),v=nx*Math.sin(angle)+nz*Math.cos(angle);
     const m=Math.max(.58,1-point.curve*car.lat);
-    const vx=car.latVel,vz=Math.sign(car.vel)*Math.sqrt(Math.max(0,car.vel**2-vx**2));
+    const vx=car.latVel,vz=Math.sign(car.vel)*Math.sign(Math.cos(car.course||0))*Math.sqrt(Math.max(0,car.vel**2-vx**2));
     const px=side*.5*(x*Math.cos(angle)-z*Math.sin(angle)),pz=side*.5*(x*Math.sin(angle)+z*Math.cos(angle));
     const arm=clip(pz*u-px*v,1.3);
     return {car,u,v,m,vx,vz,px,pz,arm,side,normal:vx*u+vz*v+(car.yawRate||0)*arm,tangent:vx*v-vz*u};
@@ -68,7 +68,9 @@ export function separate({A,B,depth},data,impact){
     const dx=-side*(u*j+v*friction)/mass,dz=-side*(v*j-u*friction)/mass;
     const forward=vz+dz;
     c.latVel=vx+dx;
-    c.vel=(Math.sign(forward)||1)*Math.hypot(c.latVel,forward);
+    const rolling=Math.sign(forward*Math.cos(c.yaw||0)+c.latVel*Math.sin(c.yaw||0))||1;
+    c.vel=rolling*Math.hypot(c.latVel,forward);
+    c.course=Math.atan2(rolling*c.latVel,rolling*forward);
     c.yawRate=clip((c.yawRate||0)-side*.48*j*arm/mass,2.6);
     impact(c,closing/Math.sqrt(mass),px,pz);
   }

@@ -55,15 +55,16 @@ for(let j=0;j<220&&replay.c.s<798&&!replay.c.excursion;j++){
   replay.run(1,{throttle:1,drift:true,steer:s<752?-1:s>766&&s<781?1:0});
   peak=Math.max(peak,Math.abs(replay.c.slip)*180/Math.PI);
 }
-assert(peak>20&&peak<40);
+// A 6 m tap can no longer steer the entire bend on its own.
+assert(peak<15&&replay.c.excursion&&replay.c.energy===start.energy);
 console.log('Old high-speed line',{peak,station:replay.c.s,breach:!!replay.c.excursion});
-const safe=solo(TRACK,{s:744,vel:20,lat:-1});
+const safe=solo(TRACK,{s:744,vel:18,lat:-1,gear:4});
 let lo=0,hi=0;
-for(let j=0;j<195;j++){
-  safe.run(1,{throttle:.78,steer:j<17?-1:j>=90&&j<123?1:0,drift:j<166});
+for(let j=0;j<340&&safe.c.s<815;j++){
+  safe.run(1,{throttle:.64,steer:safe.c.s<770?-1:1,drift:true});
   lo=Math.min(lo,safe.c.slip);hi=Math.max(hi,safe.c.slip);
 }
-assert(!safe.c.hits&&lo<-.35&&hi>.35);
+assert(safe.c.s>=815&&!safe.c.hits&&lo<-.35&&hi>.35);
 console.log('PASS controlled switchback',lo*180/Math.PI,hi*180/Math.PI,safe.c.energy);
 
 const crash=solo(flat,{s:TRACK.checks[0]-.4,vel:29,lat:4.45,latVel:14,yaw:.51});
@@ -77,7 +78,10 @@ assert(crash.c.s<TRACK.checks[0]&&crash.c.energy===0&&crash.c.vel===0);
 const rub=solo(flat,{vel:22,lat:4.96,latVel:3,yaw:.14});
 rub.run(1,gas);
 assert(rub.c.hits===1&&!rub.c.excursion&&rub.c.vel>18&&rub.c.vel<22);
-rub.run(27,{throttle:1,steer:-.6});assert(!rub.c.contact&&rub.c.latVel< -1.5&&rub.c.hits===1&&rub.c.vel>18);
+rub.run(27,{throttle:1,steer:-.6});
+// Steering takes the car off the rail before the post-contact nitro lock expires.
+assert(rub.c.latVel<0&&rub.c.energy===0);
+rub.run(12,{throttle:1,steer:-.6});assert(!rub.c.contact&&rub.c.latVel< -1.5&&rub.c.hits===1&&rub.c.vel>18);
 function rear(id,other){
   const r=new RaceSimulation(id,flat,[id,other]);
   const a=r.player,b=r.cars.find(c=>c.id===other);

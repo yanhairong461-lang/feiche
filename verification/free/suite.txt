@@ -1,0 +1,69 @@
+
+> turbo-island-web@0.8.0 test:all
+> npm test && npm run test:rooms
+
+
+> turbo-island-web@0.8.0 test
+> node tests/simulation.test.mjs && node tests/drive.test.mjs && node tests/drift.test.mjs && node tests/pedal.test.mjs && node tests/free.test.mjs && node tests/geometry.test.mjs && node tests/fleet.test.mjs && node tests/lineup.test.mjs && node tests/chiyan.test.mjs && node tests/mountain.test.mjs
+
+PASS: six cars, countdown, steering, drift, boost lock, 3 laps, rank and finish. { trackLength: '858.15', rank: 6, finish: '189.12' }
+┌─────────┬────────┬─────────┬────────────────┐
+│ (index) │ car    │ kmhAt2s │ brakingFrom72m │
+├─────────┼────────┼─────────┼────────────────┤
+│ 0       │ '火宝' │ '42.2'  │ '12.51'        │
+│ 1       │ '米卡' │ '47.8'  │ '11.49'        │
+│ 2       │ '闪闪' │ '49.5'  │ '12.02'        │
+│ 3       │ '咕噜' │ '43.1'  │ '11.82'        │
+│ 4       │ '石墩' │ '34.5'  │ '14.59'        │
+│ 5       │ '泡泡' │ '42.7'  │ '12.46'        │
+└─────────┴────────┴─────────┴────────────────┘
+PASS pedals, idle, shift, grip, pitch, rollback, brakes, impact
+PASS side clearance, rebound, grazing, pass, reverse and rail
+PASS physical slip, countersteer, S bend, drift-only charge, full-tank edge, anti-farming, AI releases 1
+PASS natural acceleration, turn-in and braking {
+  five: 21.396555157231045,
+  ten: 24.70927504891667,
+  terminal: 25.052375611802606,
+  downhill: 26.76199573030992,
+  rack: [ 0.16220167827313392, 0.09029311383787271 ],
+  stop20: 12.5260627603513,
+  stop30: 26.421341099728657
+}
+Old high-speed line { peak: 7.156238578196016, station: 769.4178874794823, breach: true }
+PASS controlled switchback -20.63555031289159 21.216519792826336 0.7328253771397275
+PASS breach, rescue without skip, glancing rail and mass-dependent off-centre contact {
+  light: { v: 18.692137234605557, yaw: 1.073794135171033 },
+  heavy: { v: 23.74223533815759, yaw: 0.7730441527768769 }
+}
+PASS driver 0 peak 20.80 deg; closest rail 2.51 m
+PASS driver 1 peak 17.36 deg; closest rail 2.77 m
+PASS driver 2 peak 20.75 deg; closest rail 1.84 m
+PASS driver 3 peak 22.23 deg; closest rail 1.32 m
+PASS driver 4 peak 18.24 deg; closest rail 0.72 m
+PASS driver 5 peak 19.23 deg; closest rail 2.60 m
+PASS curvature invariance, reverse travel, spin, neutral rack and progressive grip
+PASS: closed mountain circuit, seven named world groups, six genuine mesh models. {
+  metres: 858.1486577468412,
+  elevation: 33.96656980226007,
+  vertices: 656211,
+  groups: 7
+}
+PASS huobao_p1 14124 triangles 4 wheels
+PASS fleet/mika 13710 triangles 3 wheels
+PASS fleet/shanshan 14220 triangles 4 wheels
+PASS fleet/gulu 14567 triangles 4 wheels
+PASS fleet/shidun 14575 triangles 4 wheels
+PASS fleet/paopao 13126 triangles 4 wheels
+PASS 1253109 tyre contacts, max error (m) 1.4210854715202004e-14
+PASS V2.1 GLB contracts, atlas, dimensions and LOD budgets
+PASS chiyan LOD 0 14000 triangles 425764 bytes
+PASS chiyan LOD 1 8278 triangles 263792 bytes
+PASS chiyan pivots, material slots and shared atlas
+PASS: shared mountain profile, deck isolation, gates, pads, barriers, lap seam. { finished: 34, near: 50329, worst: 0.000009991565597999852 }
+
+> turbo-island-web@0.8.0 test:rooms
+> node tests/rooms.test.mjs
+
+First gate probe 76.94114680673502 1 0
+Reverse probe 99.26716694987104 -0.07673845479124966 0
+PASS: real WebSocket two clients, unique racers, shared authority, two humans and four AI, synchronized movement.
