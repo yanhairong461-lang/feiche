@@ -1,0 +1,18 @@
+{
+  "errors": [],
+  "snapshots": 38,
+  "cancel": true,
+  "session": {
+    "peak": 51.74255255664456,
+    "two": 75,
+    "emptyBoost": true,
+    "gas": 0,
+    "hits": 3,
+    "cleanPeak": 7.874202420077796
+  },
+  "drift": true,
+  "rules": [
+    "standard",
+    "standard"
+  ]
+}

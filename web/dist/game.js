@@ -1,6 +1,5 @@
-import {modes,modeOf,roomMode} from './drift-assist.js';
 import {command as neutral,readControls} from './commands.js';
-import {duration} from './nitro.js';
+import {duration,minimum} from './nitro.js';
 import {RACERS,TRACK,RaceSimulation,clamp,timeString} from './race.js';
 import {Renderer} from './render.js';
 import {raceAudio} from './engine-audio.js';
@@ -15,7 +14,7 @@ const steering=new Map();
 let boostPulse=false,locked=false,tapGas=true;
 try{tapGas=localStorage.getItem('turbo-pedal')!=='hold'}catch{}
 function pedalStatus(){
-  $('hint').textContent=(tapGas?'点按油门开关':'按住油门起步')+' · 长按刹车倒车 · 漂移集满后点按氮气';
+  $('hint').textContent=(tapGas?'点按油门开关':'按住油门起步')+' · 长按刹车倒车 · 漂移半槽可喷射';
   $('throttle').classList.toggle('locked',locked);
   $('throttle').setAttribute('aria-pressed',String(locked));
   $('gasHint').textContent=tapGas?(locked?'再点松开':'点按'):'按住';
@@ -32,29 +31,6 @@ for(const el of document.querySelectorAll('.gasMode'))el.onclick=()=>{
 pedalStatus();
 let input=neutral();
 let last=performance.now(),first=last,accumulator=0,online=false,sendClock=0;
-let preference='standard';
-try{preference=modeOf(localStorage.getItem('turbo-drift-v4'))}catch{}
-function syncAssist(){
-  race.assistMode=online?roomMode:preference;
-  for(const button of document.querySelectorAll('[data-assist]')){
-    button.disabled=online;
-    button.setAttribute('aria-pressed',String(button.dataset.assist===race.assistMode));
-  }
-}
-for(const group of document.querySelectorAll('.driftOptions')){
-  for(const [mode,label] of Object.entries(modes)){
-    const button=document.createElement('button');
-    button.type='button';button.dataset.assist=mode;button.textContent=label;
-    button.onclick=()=>{
-      if(online||scene==='race'&&!paused)return;
-      clearInput();
-      preference=mode;syncAssist();
-      try{localStorage.setItem('turbo-drift-v4',mode)}catch{}
-    };
-    group.append(button);
-  }
-}
-syncAssist();
 function safe(fn){try{fn();}catch(e){console.error(e);$('error').textContent='游戏暂时无法加载：'+e.message;$('error').classList.remove('hidden');$('loading').classList.add('hidden');}}
 let showroom,opening=0;
 function closeStage(){
@@ -154,7 +130,7 @@ function begin(){
   rooms.close();
   online=false;
   $('roomModal').classList.add('hidden');
-  race=new RaceSimulation(selected);syncAssist();
+  race=new RaceSimulation(selected);
   if(practice){
     race.cars=[race.player];
     Object.assign(race.player,{s:-3,lat:0});
@@ -162,7 +138,7 @@ function begin(){
 $('rank').nextElementSibling.textContent=practice?'/1':'/6';
 updateHUD();scene='race';paused=false;handledFinish=false;clearInput();accumulator=0;renderer.eye=null;renderer.target=null;home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');try{localStorage.setItem('turbo-selected',String(selected));}catch{};}
 $('start').addEventListener('click',begin);
-function back(){format(false);screen('lobby');rooms.close();online=false;syncAssist();$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');renderer.eye=null;}
+function back(){format(false);screen('lobby');rooms.close();online=false;$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');renderer.eye=null;}
 $('back').onclick=back;$('restart').onclick=begin;
 $('pause').onclick=()=>{if(scene==='race'&&race.phase!=='finished'){if(online){$('modalTitle').textContent='联机比赛继续进行';$('modalText').textContent='联机无法暂停全场。可以返回车库退出房间，或关闭提示继续驾驶。';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');clearInput();return;}paused=true;clearInput();$('modalTitle').textContent='比赛暂停';$('modalText').textContent='准备好继续了吗？';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');}};
 $('resume').onclick=()=>{paused=false;clearInput();modal.classList.add('hidden');};
@@ -171,7 +147,7 @@ const steer=$('steer');
 function steerAt(e){
   const r=steer.getBoundingClientRect();
   const value=clamp((e.clientX-r.left-r.width/2)/(r.width*.38),-1,1);
-  steering.set(e.pointerId,Math.abs(value)<.1?0:value);
+  steering.set(e.pointerId,Math.sign(value)*Math.max(0,(Math.abs(value)-.055)/.945));
 }
 steer.addEventListener('pointerdown',e=>{
   if(paused||!modal.classList.contains('hidden'))return;
@@ -181,23 +157,30 @@ steer.addEventListener('pointerdown',e=>{
 });
 steer.addEventListener('pointermove',e=>{if(steering.has(e.pointerId))steerAt(e)});
 for(const event of ['pointerup','pointercancel','lostpointercapture']){
-  steer.addEventListener(event,e=>steering.delete(e.pointerId));
+  steer.addEventListener(event,e=>{
+    if(steering.delete(e.pointerId)&&event!=='pointerup')clearInput();
+  });
 }
 const pedalIds=['drift','boost','throttle','brake'];
+let lastToggle=-Infinity;
 function press(id,pointer,down){
   const other=[...pedals].filter(([p])=>p!==pointer).map(([,v])=>v);
   pedals.set(pointer,id);
-  if(id==='brake'){unlock();boostPulse=false}
+  if(id==='brake'){unlock();boostPulse=false;lastToggle=-Infinity}
   if(id==='boost')boostPulse=true;
   // A locked accelerator changes only on a fresh press, never on a slide across it.
   if(id==='throttle'&&tapGas&&down&&!other.includes('throttle')&&!other.includes('brake')&&!keys.has('s')&&!keys.has('arrowdown')){
-    locked=!locked;pedalStatus();
+    const now=performance.now();
+    if(now-lastToggle<165)return;
+    lastToggle=now;
+    locked=!locked;
+    pedalStatus();
   }
 }
 for(const id of pedalIds){
   const button=$(id);
   button.addEventListener('pointerdown',e=>{
-    if(paused||!modal.classList.contains('hidden')||e.button!==0)return;
+    if(paused||!modal.classList.contains('hidden')||e.button!==0||race.player.excursion)return;
     e.preventDefault();
     button.setPointerCapture(e.pointerId);
     press(id,e.pointerId,true);
@@ -220,7 +203,7 @@ for(const id of pedalIds){
   for(const ev of ['pointerup','pointercancel','lostpointercapture']){
     button.addEventListener(ev,e=>{
       if(!pedals.delete(e.pointerId))return;
-      if(ev!=='pointerup'){unlock();boostPulse=false}
+      if(ev!=='pointerup')clearInput();
     });
   }
 }
@@ -307,11 +290,15 @@ function updateHUD(){const p=race.player;$('rank').textContent=race.rank();$('la
  $('rpm').textContent=Math.round(p.rpm||0);
  $('revs').style.width=Math.min(100,(p.rpm||0)/95)+'%';
  ui.classList.toggle('firing',p.boost>0);
- const ready=p.energy===1;
+ const ready=p.energy>=minimum&&!p.boost;
+ ui.classList.toggle('full',p.energy===1);
+ $('boost').setAttribute('aria-disabled',String(!ready));
  ui.classList.toggle('charged',ready);
  ui.classList.toggle('sliding',p.traction>.32);
  $('nitro').style.width=((p.boost>0?p.boost/duration:p.energy)*100).toFixed(1)+'%';
- const label=p.boost>0?'喷射中':ready?'已满 · 点按氮气':p.validTime>.22?'漂移集气':'氮气';
+ const percent=Math.floor(p.energy*100);
+ const label=p.boost>0?'喷射中 '+p.boost.toFixed(1)+'s':
+   p.energy===1?'满槽 · 可喷射':ready?percent+'% · 可喷射':percent+'% · 未就绪';
  if($('chargeLabel').textContent!==label)$('chargeLabel').textContent=label;
  let call=$('callout');if(p.excursion){call.classList.remove('big');call.textContent=p.drop?'跌落 · 救援中':'冲出赛道';}else if(race.phase==='countdown'){call.textContent=Math.max(1,Math.ceil(race.countdown));call.classList.add('big');}else{call.textContent=race.eventUntil>race.elapsed?race.lastEvent:'';call.classList.toggle('big',call.textContent==='GO!');}mini();}
 function frame(now){let dt=Math.min(.25,(now-last)/1000||.016);last=now;const t=(now-first)/1000;
@@ -345,7 +332,7 @@ const roomModal=$('roomModal');
 const roomStatus=$('roomStatus');
 const rooms=new Rooms(d=>{
  if(d.type==='room'){roomStatus.textContent='房间码：'+d.code+' · '+d.players.length+'/6 真人（不足6人由AI补位）';$('roomCode').value=d.code;$('roomPeople').replaceChildren();for(const p of d.players){let row=document.createElement('div');row.className='result';row.textContent=p.name+(p.peer===rooms.peer?'（你）':'')+(p.peer===d.host?' · 房主':'');$('roomPeople').append(row);}$('launchRoom').classList.toggle('hidden',d.host!==rooms.peer||d.active);$('launchRoom').disabled=d.players.length<2;}
- else if(d.type==='start'){if(rooms.racer===null)return;if(d.course!==TRACK.id){rooms.close();roomStatus.textContent='赛道版本不同，请更新服务器和网页。';return;}closeStage();format(false);$('rank').nextElementSibling.textContent='/6';online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);syncAssist();updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
+ else if(d.type==='start'){if(rooms.racer===null)return;if(d.course!==TRACK.id){rooms.close();roomStatus.textContent='赛道版本不同，请更新服务器和网页。';return;}closeStage();format(false);$('rank').nextElementSibling.textContent='/6';online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
  else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.elapsed>=race.elapsed){race.elapsed=d.elapsed;race.countdown=d.countdown;race.phase=d.phase;race.lastEvent=d.lastEvent;race.eventUntil=d.eventUntil;const before=race.player.rescues;race.cars=d.cars;race.player=race.cars.find(c=>c.id===selected);if(before!==race.player.rescues||race.player.excursion)clearInput();race.finishedAt=race.player.finished;if(race.player.finished!==null){race.phase='finished';finish();}}
  else if(d.type==='error')roomStatus.textContent=d.message;
  else if(d.type==='disconnected'){if(online){back();roomModal.classList.remove('hidden');}roomStatus.textContent='连接已断开，请重新创建或加入房间。';}

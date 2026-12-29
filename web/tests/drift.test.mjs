@@ -6,7 +6,7 @@ import {creditDrift} from '../dist/nitro.js';
 const dt=1/60;
 function solo(s=-3,vel=0,lat=0,mode){
   const r=new RaceSimulation(0),p=r.player;
-  if(mode)r.assistMode=mode;
+  if(mode==='master')r.assistFor=()=>null;
   r.phase='running';
   r.cars=[p];
   Object.assign(p,{s,vel,lat});
@@ -102,7 +102,7 @@ const corner=(ticks,counter=false,sBend=false)=>{
     sim.cars.forEach((c,k)=>{
       if(c.energy>before[k][0])assert(c.drift&&c.validTime>=.22&&c.vel>10&&!c.contact);
       if(c.boosts>before[k][1]){
-        assert(!c.player&&before[k][0]===1&&c.energy===0);
+        assert(!c.player&&before[k][0]>=.5&&c.energy===0);
         aiBoosts++;
       }
     });

@@ -1,13 +1,14 @@
 // The only nitro ledger. Never accept a client energy, timer or drift assessment.
+export const minimum=.5;
 export const duration=2.05;
 export function requestBoost(c,cmd,dt){
   c.boost=cmd.brake?0:Math.max(0,c.boost-dt);
   const pressed=cmd.boost===true;
-  const trigger=pressed&&!c.prevBoost&&c.energy===1&&!cmd.brake&&c.vel>=0&&!c.boost;
+  const trigger=pressed&&!c.prevBoost&&c.energy>=minimum&&!cmd.brake&&c.vel>=0&&!c.boost;
   c.prevBoost=pressed;
   if(trigger){
+    c.boost=duration*c.energy;
     c.energy=0;
-    c.boost=duration;
     c.boosts++;
   }
   return trigger;

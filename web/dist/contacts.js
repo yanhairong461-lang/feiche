@@ -72,6 +72,8 @@ export function separate({A,B,depth},data,impact){
     c.vel=rolling*Math.hypot(c.latVel,forward);
     c.course=Math.atan2(rolling*c.latVel,rolling*forward);
     c.yawRate=clip((c.yawRate||0)-side*.48*j*arm/mass,2.6);
-    impact(c,closing/Math.sqrt(mass),px,pz);
+    impact(c,closing/Math.sqrt(mass),px,pz,{
+      other:(f===A?B:A).car.id,closing,impulse:j,rub:Math.abs(A.tangent-B.tangent)
+    });
   }
 }

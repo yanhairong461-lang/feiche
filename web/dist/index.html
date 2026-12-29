@@ -34,7 +34,7 @@
  <section id="coursePanel">
  <div id="island"><canvas id="route" width="292" height="238"></canvas><b>风车海岛</b><span id="distance"></span></div>
  <div id="formats"><button aria-pressed="true" data-kind="grid">六车竞速</button><button aria-pressed="false" data-kind="solo">单车练习</button></div>
- <div class="driftOptions" role="group" aria-label="漂移辅助"><span>漂移辅助</span></div><button class="gasMode" type="button" aria-pressed="true">点按油门 · 推荐</button><button id="start" class="start">开始比赛 <span>❯❯</span></button>
+ <button class="gasMode" type="button" aria-pressed="true">点按油门 · 推荐</button><button id="start" class="start">开始比赛 <span>❯❯</span></button>
  </section>
  <div class="garage-actions">
  <button id="online" class="secondary online-btn">好友联机</button></div>
@@ -60,9 +60,9 @@
  </div>
 </div>
 <div id="modal" class="modal hidden">
- <div class="dialog"><h2 id="modalTitle">暂停</h2><p id="modalText">准备好继续比赛了吗？</p><div id="results" class="results"></div><div class="driftOptions" role="group" aria-label="漂移辅助"><span>漂移辅助</span></div><button class="gasMode" type="button" aria-pressed="true">点按油门 · 推荐</button><button id="resume" class="start">继续比赛</button><button id="restart" class="secondary">重新比赛</button><button id="back" class="secondary">返回车库</button></div>
+ <div class="dialog"><h2 id="modalTitle">暂停</h2><p id="modalText">准备好继续比赛了吗？</p><div id="results" class="results"></div><button class="gasMode" type="button" aria-pressed="true">点按油门 · 推荐</button><div id="mix"><label>总音量<input id="volume" type="range" value="100"></label><label>引擎<input id="motors" type="range" value="100"></label><label>特效<input id="effects" type="range" value="100"></label></div><button id="resume" class="start">继续比赛</button><button id="restart" class="secondary">重新比赛</button><button id="back" class="secondary">返回车库</button></div>
 </div>
-<div id="roomModal" class="modal hidden"><div class="dialog"><h2>好友竞速</h2><small>联机统一使用标准漂移辅助</small><p id="roomStatus">创建房间或输入朋友的房间码。</p><div id="roomPeople" class="results"></div><input id="roomCode" type="text" maxlength="5" placeholder="5位房间码" aria-label="房间码" autocomplete="off"><button id="createRoom" class="start">创建房间</button><button id="joinRoom" class="secondary">加入房间</button><button id="launchRoom" class="start hidden">开始联机比赛</button><button id="leaveRoom" class="secondary">返回车库</button></div></div>
+<div id="roomModal" class="modal hidden"><div class="dialog"><h2>好友竞速</h2><p id="roomStatus">创建房间或输入朋友的房间码。</p><div id="roomPeople" class="results"></div><input id="roomCode" type="text" maxlength="5" placeholder="5位房间码" aria-label="房间码" autocomplete="off"><button id="createRoom" class="start">创建房间</button><button id="joinRoom" class="secondary">加入房间</button><button id="launchRoom" class="start hidden">开始联机比赛</button><button id="leaveRoom" class="secondary">返回车库</button></div></div>
 <div id="error" class="error hidden" role="alert"></div>
 </main>
 <script type="module" src="game.js"></script>

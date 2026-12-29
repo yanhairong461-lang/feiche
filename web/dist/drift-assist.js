@@ -1,18 +1,8 @@
-// Immutable arcade profiles. Mode is a simulation setting, never a steering command.
-// Each row controls steering response, rack response, lateral capacity, spin damping,
-// drive transfer and tyre losses. Master retains the unassisted V3 coefficients.
+// Single player and authoritative rooms use the same six vehicle profiles.
+// Retain the V4 wire value for older clients.
 export const roomMode='standard';
-export const modes=Object.freeze({easy:'轻松',standard:'标准',master:'大师'});
-export const modeOf=value=>Object.hasOwn(modes,value)?value:roomMode;
 function car(rise,rack,corner,damping,power,loss){
-  // Easy damps spin more than it changes steering gain: full lock should
-  // remain usable with the same braking and release points as standard.
-  return Object.freeze({
-    easy:Object.freeze({rise:rise*1.25,rack:rack*1.12,corner:corner*1.14,
-      damping:damping*1.45,power:power*1.12,loss:loss*1.12}),
-    standard:Object.freeze({rise,rack,corner,damping,power,loss}),
-    master:null
-  });
+  return Object.freeze({rise,rack,corner,damping,power,loss});
 }
 export const profiles=Object.freeze([
   car(.26,.105,.34,1.10,.045,.285), // Huobao
@@ -23,9 +13,9 @@ export const profiles=Object.freeze([
   car(.25,.084,.30,1.12,.037,.30)  // Paopao
 ]);
 // Deliberately accepts only pedal, wheel and vehicle state. No track sample.
-export function activeProfile(id,mode,cmd,speed,contact,steered){
-  if(mode==='master'||cmd.drift!==true||speed<=7||cmd.brake||contact>0||(!steered&&!(Math.abs(cmd.steer)>.12)))return null;
-  return profiles[id][modeOf(mode)];
+export function activeProfile(id,cmd,speed,contact,steered){
+  if(cmd.drift!==true||speed<=7||cmd.brake||contact>0||(!steered&&!(Math.abs(cmd.steer)>.12)))return null;
+  return profiles[id];
 }
 export function resistSpin(slip,rate,amount){
   // Resist excess rotation progressively, never impose an angle or reverse a driver's correction.

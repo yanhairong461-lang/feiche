@@ -1,0 +1,36 @@
+{
+  "live": {
+    "cars": 6,
+    "fps": 60.16887175078694,
+    "elapsed": 3.008199999988079,
+    "audioSeconds": 3.0106666666666673,
+    "state": "running",
+    "voices": 14
+  },
+  "rows": [
+    {
+      "energy": 0.49,
+      "text": "49% · 未就绪",
+      "enabled": false,
+      "after": "49% · 未就绪",
+      "left": 0.49
+    },
+    {
+      "energy": 0.5,
+      "text": "50% · 可喷射",
+      "enabled": true,
+      "after": "喷射中 0.9s",
+      "left": 0
+    },
+    {
+      "energy": 1,
+      "text": "满槽 · 可喷射",
+      "enabled": true,
+      "after": "喷射中 2.0s",
+      "left": 0
+    }
+  ],
+  "errors": [],
+  "blur": true,
+  "volume": true
+}

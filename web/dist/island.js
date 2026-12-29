@@ -719,7 +719,7 @@ export async function createIslandRenderer(canvas){
         }
       }else{
         const bend=Math.min(1,Math.abs(p.curve)*16);
-        const dist=7.84-bend*.34+.36*Math.min(1,Math.abs(driver.vel)/27)-(driver.id===0 ? .36*T.MathUtils.smoothstep(driver.vel,25,65):0);
+        const dist=7.84-bend*.34+.36*Math.min(1,Math.abs(driver.vel)/27)-.36*T.MathUtils.smoothstep(driver.vel,25,65);
         const ahead=TRACK.at(driver.s+9,driver.lat*.74);
         const behind=TRACK.at(driver.s-dist,driver.lat*.62);
         const axis=Math.atan2(p.dx,p.dz)+clamp(p.curve*3.75+(driver.course||0)*.34+(driver.slip||0)*.12,-.31,.31);
@@ -740,8 +740,7 @@ export async function createIslandRenderer(canvas){
         trailing=true;
       }
       camera.aspect=width/height;
-      const targetFov=driver.id===0?54+11*T.MathUtils.smoothstep(Math.abs(driver.vel||0),6,65)+(driver.boost>0?3:0):
-        driver.boost>0?60+5*Math.min(1,driver.boost/.19):54+5*clamp((driver.vel||0)/24,0,1);
+      const targetFov=54+11*T.MathUtils.smoothstep(Math.abs(driver.vel||0),6,65)+(driver.boost>0?3:0);
       fieldOfView=home?58:T.MathUtils.damp(fieldOfView,targetFov,9,dt);
       camera.fov=home?48:fieldOfView;
       camera.updateProjectionMatrix();

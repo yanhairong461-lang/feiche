@@ -17,9 +17,9 @@ small{display:block;color:#a6c6db;line-height:1.6;margin-top:9px}
 @media(max-width:680px){nav{left:8px;top:8px}aside{top:60px;left:8px;width:46%;padding:11px}header{top:60px;right:8px;width:48%;font-size:12px;padding:10px}footer{left:4px;right:4px;gap:4px}footer button{min-width:0;flex:1;padding:4px}strong{font-size:32px}}
 </style>
 <nav><select id="road" aria-label="测试路段"></select><button id="reset">重新起步</button><button id="csv">导出 CSV</button></nav>
-<aside><details open><summary>赤焰号　/　实时调校</summary><label>漂移辅助　<select id="assist"></select></label><div id="sliders"></div>
+<aside><details open><summary>赤焰号　/　实时调校</summary><div id="sliders"></div>
 <button id="restore">恢复原参数</button><small>W / S 油门与刹车　A / D 转向<br>Shift 漂移　B 氮气　R 复位<br>本机实验 · 参数仅在本页生效</small></details></aside>
-<header><b>V4　/　DRIVE LAB</b><div><strong id="speed">0</strong> km/h</div><div id="metric"></div><small id="tip">装载火宝与赤焰号…</small></header>
+<header><b>V5　/　DRIVE LAB</b><div><strong id="speed">0</strong> km/h</div><div id="metric"></div><small id="tip">装载火宝与赤焰号…</small></header>
 <footer><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="shift">漂移</button><button data-key="b">氮气</button><button data-key="s">刹车</button><button data-key="w">油门</button></footer>
 <script type="importmap">{"imports":{"three":"../dist/vendor/three/three.module.min.js"}}</script>
 <script type="module" src="./drive.mjs"></script></html>

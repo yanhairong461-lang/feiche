@@ -60,10 +60,10 @@ assert(peak<15&&replay.c.excursion&&replay.c.energy===start.energy);
 console.log('Old high-speed line',{peak,station:replay.c.s,breach:!!replay.c.excursion});
 // Retain the pre-assist steering trace, then take the same S at a higher speed.
 for(const [mode,vel,gasLevel,begin,swap,turn] of [
-  ['master',24,.8,748,772,1],['standard',29,1,746,771,.95],['easy',29,1,747,772,1]
+  ['master',24,.8,748,772,1],['standard',29,1,746,771,.95]
 ]){
   const safe=solo(TRACK,{s:744,vel,lat:-1,gear:2});
-  safe.r.assistMode=mode;
+  if(mode==='master')safe.r.assistFor=()=>null;
   let lo=0,hi=0;
   for(let j=0;j<340&&safe.c.s<815;j++){
     safe.run(1,{throttle:gasLevel,steer:safe.c.s<begin?0:safe.c.s<swap?-turn:1,drift:true});

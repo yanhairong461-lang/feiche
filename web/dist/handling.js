@@ -9,7 +9,12 @@ const common={rack:.22,returnRate:12,turnRate:10,rear:.66,front:.91,loss:2.25,la
 // developer pad supplies a private copy, never a network command.
 const fire=Object.freeze({...common,rack:.315,turnRate:15,returnRate:17,front:.94,rear:.69,
   coast:.75,drag:.00168,power:16.2,steerGain:1,yawGain:1.18,frontLoad:1,rearLoad:1,driftDrag:1,jet:14});
-export function handling(id){return id===0?fire:common}
+// Wheel power, drag and jet thrust vary independently of visual models.
+const tunes=[fire,...[
+  [15.3,.00151,14.8],[16.4,.00163,15.4],[15.35,.00156,18],
+  [18.1,.00226,19],[16.6,.00154,15.6]
+].map(([power,drag,jet])=>Object.freeze({...fire,power,drag,jet,coast:.85}))];
+export function handling(id,player=true){return player||!id?tunes[id]:common}
 export function engineForce(data,speed,cfg){
   if(cfg.power)return cfg.power/(1+.55*(speed/55)**2);
   const f=Math.abs(speed)/data.top;
@@ -30,7 +35,7 @@ export function contact(c){
 const angle=x=>Math.atan2(Math.sin(x),Math.cos(x));
 const ease=x=>x*x*(3-2*x);
 export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
-  const speed=Math.abs(c.vel),v3=c.id===0;
+  const speed=Math.abs(c.vel),v3=!!cfg.power;
   const stick=limit(Number(cmd.steer)||0,1);
   c.contact=Math.max(0,c.contact-dt);
   const rate=stick?cfg.turnRate*(1+(assist?.rise??0))/(1+(v3 ? .00028 : .00075)*speed*speed):cfg.returnRate;

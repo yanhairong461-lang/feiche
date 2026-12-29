@@ -17,7 +17,7 @@ for(const [id,car] of RACERS.entries()){
   const idle=p.rpm;
   step({throttle:1},120);
   const launch=p.vel;
-  assert(p.pitch<0&&p.rpm>idle&&p.shifts>0);
+  assert(p.pitch<0&&p.rpm>idle&&([1,3].includes(id)?p.shifts===0:p.shifts>0));
   step({},40);
   assert(p.vel<launch&&p.vel>launch*.7&&p.pitch>0);
   Object.assign(p,{lat:0,latVel:0,yaw:0,yawRate:0,course:0,vel:14});

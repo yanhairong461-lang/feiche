@@ -17,7 +17,7 @@ for(const v of [20,25,30,40,55]){
   assert(arc(v,'counter',undefined,'master').R>R*1.3);
 }
 const pad=new Pad(),c=pad.player;
-pad.assistMode='master';
+pad.assistFor=()=>null;
 let launch,jetPeak=0,chargedAt,metres=0;
 for(let i=0;i<1800;i++){
   const on=i>=140&&c.energy<1&&!launch;
@@ -62,7 +62,7 @@ for(const [id,start,release,swap,steer,finish] of [
   [1,54,97,Infinity,.6,135],[2,37,96,Infinity,-1,130],[3,44,112,75,-.8,148]
 ]){
   const r=new RaceSimulation(0,course(id)),p=r.player;
-  r.assistMode='master';
+  r.assistFor=()=>null;
   r.phase='running';r.cars=[p];Object.assign(p,{s:0,lat:0});
   let lo=0,hi=0,offset=0,entry,exit;
   for(let j=0;j<600&&p.s<finish;j++){
