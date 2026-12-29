@@ -161,6 +161,8 @@ const surfaceShaders={
     diffuseColor.rgb*=occlusion*vec3(1.12,1.01,.95);
   `,
   Timber_Rails_and_Bunting:`
+    float nearRail=1.-smoothstep(8.,36.,distance(cameraPosition,point));
+    diffuseColor.rgb*=1.+nearRail*.14*smoothstep(.58,.85,fract(point.y*2.));
     for(int i=0;i<6;i++){
       if(distance(point,breaches[i])<3.65)discard;
     }
@@ -179,6 +181,9 @@ const surfaceShaders={
   `,
   Road_Surface_and_Markings:`
     float margin=abs(roadLane.x);
+    float closeRoad=1.-smoothstep(10.,34.,distance(point,cameraPosition));
+    float tread=noise2(point.xz*8.);
+    diffuseColor.rgb*=1.+closeRoad*(.11*(tread-.5)+.12*smoothstep(4.55,5.12,margin));
     diffuseColor.rgb*=1.-.31*smoothstep(4.15,5.9,margin);
     if(diffuseColor.b<.24 && diffuseColor.r<.2){
       vec2 grain=floor(point.xz*46.);
@@ -706,7 +711,7 @@ export async function createIslandRenderer(canvas){
         }
       }else{
         const bend=Math.min(1,Math.abs(p.curve)*16);
-        const dist=7.84-bend*.34+.36*Math.min(1,Math.abs(driver.vel)/27);
+        const dist=7.84-bend*.34+.36*Math.min(1,Math.abs(driver.vel)/27)-(driver.id===0 ? .36*T.MathUtils.smoothstep(driver.vel,25,65):0);
         const ahead=TRACK.at(driver.s+9,driver.lat*.74);
         const behind=TRACK.at(driver.s-dist,driver.lat*.62);
         const axis=Math.atan2(p.dx,p.dz)+clamp(p.curve*3.75+(driver.course||0)*.34+(driver.slip||0)*.12,-.31,.31);
@@ -727,7 +732,8 @@ export async function createIslandRenderer(canvas){
         trailing=true;
       }
       camera.aspect=width/height;
-      const targetFov=driver.boost>0?60+5*Math.min(1,driver.boost/.19):54+5*clamp((driver.vel||0)/24,0,1);
+      const targetFov=driver.id===0?54+11*T.MathUtils.smoothstep(Math.abs(driver.vel||0),6,65)+(driver.boost>0?3:0):
+        driver.boost>0?60+5*Math.min(1,driver.boost/.19):54+5*clamp((driver.vel||0)/24,0,1);
       fieldOfView=home?58:T.MathUtils.damp(fieldOfView,targetFov,9,dt);
       camera.fov=home?48:fieldOfView;
       camera.updateProjectionMatrix();

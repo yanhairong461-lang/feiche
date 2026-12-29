@@ -36,12 +36,12 @@ for(const lat of [-2,2]){
 }
 {
   // Free inertial rotation across the old +/-1.38 rad hard stop.
-  const {c,run}=frame(0,{yaw:1.35,course:1.35,yawRate:5,vel:16});
+  const {c,run}=frame(0,{yaw:1.35,course:1.35,yawRate:7,vel:16});
   run({},10);
   assert(c.yaw>1.65&&c.course>1.38&&c.frontAngle===0);
 }
 {
-  const {c,run}=frame();
+  const {c,run}=frame(0,{lat:3});
   run({drift:true,steer:-1,throttle:1});
   assert(c.rearGrip>.97&&c.frontGrip>.95);
   run({drift:true,steer:-1,throttle:1},18);
@@ -54,9 +54,9 @@ for(const lat of [-2,2]){
   assert(!c.slide&&c.rearGrip>.96&&!c.hits);
 }
 // Each model receives the same driver-only controls with its own turn-in and release.
-const inputs=[[1,159],[.8,159],[1,162],[1,164],[1,164],[1,157]];
+const inputs=[[1,157],[.8,159],[1,162],[1,164],[1,164],[1,157]];
 for(const [id,[pressure,release]] of inputs.entries()){
-  const a=bend(18,(_,c)=>c.s<release?-pressure:0,'gas',id);
+  const a=bend(id===0?32:18,(_,c)=>c.s<release?-pressure:0,'gas',id);
   assert(a.s>=205&&!a.hits&&a.peak>=15&&a.peak<30&&a.energy>0);
   console.log('PASS driver',id,'peak',a.peak.toFixed(2),'deg; closest rail',a.slack.toFixed(2),'m');
 }

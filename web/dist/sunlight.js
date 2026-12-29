@@ -174,7 +174,7 @@ export function film(renderer,mobile){
   return (world,view,driver,dt)=>{
     if(mobile){renderer.render(world,view);return}
     const v=Math.abs(driver.vel||0);
-    strength.value=T.MathUtils.damp(strength.value,driver.boost>0?1:.23*T.MathUtils.smoothstep(v,16,27),12,dt);
+    strength.value=T.MathUtils.damp(strength.value,driver.id===0 ? .42*T.MathUtils.smoothstep(v,20,80):driver.boost>0?1:.23*T.MathUtils.smoothstep(v,16,27),12,dt);
     target.setSize(renderer.domElement.width,renderer.domElement.height);
     renderer.setRenderTarget(target);
     renderer.render(world,view);

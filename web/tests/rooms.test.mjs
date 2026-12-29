@@ -18,7 +18,7 @@ try{
  b.addEventListener('message',observe);
  const input=setInterval(()=>{
    const steer=TRACK.at(p.s+7).curve*9-p.lat*.16-p.latVel*.16-p.yawRate*.24;
-   send(a,{type:'input',throttle:1,steer,rescues:p.rescues,boost:true,energy:1,validTime:99,slip:.6,phase:'hold',boosts:3});
+   send(a,{type:'input',throttle:p.vel<22||p.s>65?1:0,steer,rescues:p.rescues,boost:true,energy:1,validTime:99,slip:.6,phase:'hold',boosts:3});
  },40);
  let next;
  try{next=await waitFor(b,d=>d.type==='snapshot'&&d.cars.find(c=>c.id===chosen).gate===1,20000)}

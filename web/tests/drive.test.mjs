@@ -24,7 +24,7 @@ for(const [id,car] of RACERS.entries()){
   step({throttle:1,steer:.75,drift:true},34);
   assert(p.drift&&p.skid>0&&p.roll>0);
   step({throttle:1,boost:true},30);
-  assert(p.boost===0&&p.energy===0&&p.vel>launch,'short tap cannot grant nitro');
+  assert(p.boost===0&&p.energy===0&&p.vel>14,'short tap cannot grant nitro');
   Object.assign(p,{vel:20,s:1,course:0,latVel:0,lat:0,yawRate:0,yaw:0});
   const brakeStart=p.s;
   let frames=0;

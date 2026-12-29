@@ -4,9 +4,13 @@ const limit=(v,m)=>Math.max(-m,Math.min(m,v));
 const mix=(x,y,k)=>x+(y-x)*k;
 const follow=(x,y,k,dt)=>mix(x,y,1-Math.exp(-k*dt));
 const common={rack:.22,returnRate:12,turnRate:10,rear:.66,front:.91,loss:2.25,launch:1.08,mid:0,coast:1.12,drag:.0045};
-const setups=[{...common,rack:.23,returnRate:14,turnRate:11,rear:.65,front:.91,loss:2.25,launch:1.04,mid:.088,coast:1.02,drag:.0047}];
-export function handling(id){return setups[id]||common}
+// Isolated Huobao tune. Settings are scalar physical coefficients; the
+// developer pad supplies a private copy, never a network command.
+const fire=Object.freeze({...common,rack:.315,turnRate:15,returnRate:17,front:.94,rear:.69,
+  coast:.75,drag:.00168,power:16.2,steerGain:1,yawGain:1.18,frontLoad:1,rearLoad:1,driftDrag:1,jet:14});
+export function handling(id){return id===0?fire:common}
 export function engineForce(data,speed,cfg){
+  if(cfg.power)return cfg.power/(1+.55*(speed/55)**2);
   const f=Math.abs(speed)/data.top;
   // Specific wheel force with a smooth power falloff. "top" is a gearing reference.
   return data.acc*(cfg.launch+cfg.mid*Math.exp(-((f-.54)**2)/.09))/(1+.72*f**3);
@@ -24,20 +28,21 @@ export function contact(c){
 // Wrap angles, never clamp a car into the forward half of the track.
 const angle=x=>Math.atan2(Math.sin(x),Math.cos(x));
 const ease=x=>x*x*(3-2*x);
-export function corner(c,cmd,data,point,dt){
-  const cfg=handling(c.id),speed=Math.abs(c.vel);
+export function corner(c,cmd,data,point,dt,cfg=handling(c.id)){
+  const speed=Math.abs(c.vel),v3=c.id===0;
   const stick=limit(Number(cmd.steer)||0,1);
   c.contact=Math.max(0,c.contact-dt);
-  const rate=stick?cfg.turnRate/(1+.00075*speed*speed):cfg.returnRate;
+  const rate=stick?cfg.turnRate/(1+(v3 ? .00028 : .00075)*speed*speed):cfg.returnRate;
   c.steer=follow(c.steer,stick,rate*data.handling,dt);
-  const roadRack=cfg.rack/(1+.0016*speed*speed);
-  const slideRack=cfg.rack/(1+.00046*speed*speed);
+  const roadRack=v3?cfg.steerGain*.238/(1+.00083*speed*speed):cfg.rack/(1+.0016*speed*speed);
+  const slideRack=v3?cfg.steerGain*cfg.rack/(1+.00030*speed*speed):cfg.rack/(1+.00046*speed*speed);
   const bendInput=c.steer*(.76+.24*Math.abs(c.steer));
   // Handbrake pressure builds and releases continuously. No timer, road or
   // collision event flips steering or instructs the driver to stop sliding.
   const pressed=!!cmd.drift;
   c.driftAge=pressed?c.driftAge+dt:0;
   c.steeredSlide=pressed&&(c.steeredSlide||Math.abs(stick)>.12);
+  const lastPressure=c.slide;
   c.slide=Math.max(0,Math.min(1,c.slide+dt*(pressed?1/.31:-1/.46)));
   const sliding=ease(c.slide)*ease(Math.max(0,Math.min(1,(speed-7)/9)));
   const load=limit((c.vel-c.previousSpeed)/dt/16,1);
@@ -46,7 +51,7 @@ export function corner(c,cmd,data,point,dt){
   const g=grip[c.id]*(1+.00054*speed*speed);
   c.frontGrip=mix(1,cfg.front,sliding)*(1-.07*load);
   c.rearGrip=mix(1,cfg.rear,sliding)*(1+.08*load);
-  const axle=.87,halfTrack=.84;
+  const axle=v3 ? .8775 : .87,halfTrack=.84;
   const n=Math.ceil(dt*120),h=dt/n;
   const sign=Math.sign(c.vel)||1;
   // Course is the direction of forward rolling velocity, even when backwards.
@@ -64,6 +69,8 @@ export function corner(c,cmd,data,point,dt){
   const fast=ease(Math.max(0,Math.min(1,(speed-14)/10)));
   const cf=mix(83,38,sliding)*grip[c.id]*c.frontGrip,cr=mix(83,30,sliding)*grip[c.id]*c.rearGrip;
   const maxF=mix(17.5,8.9,sliding)*g*c.frontGrip,maxR=mix(17,16,sliding)*g*c.rearGrip;
+  const dynamic=v3?Math.max(0,(speed-19)/30):0;
+  const sideLoad=v3?1+.00078*speed*speed+sliding*.30:1;
   const rack=mix(roadRack*c.steer,slideRack*bendInput,ease(c.slide))*data.handling;
   for(let k=0;k<n;k++){
     c.frontAngle=follow(c.frontAngle,rack,24,h);
@@ -77,11 +84,16 @@ export function corner(c,cmd,data,point,dt){
     const shoulder=maxF*Math.tanh(cf*frontPatch/maxF);
     c.fyF=shoulder+sliding*driveAngle*16*grip[c.id];
     c.fyR=maxR*Math.tanh(cr*rear/maxR);
+    if(v3){
+      c.fyF*=sideLoad*cfg.frontLoad;
+      c.fyR*=sideLoad*cfg.rearLoad*(1+sliding*.31*dynamic);
+    }
     // Left/right rolling speed difference at the two sides of the axle.
     const scrub=halfTrack*c.yawRate;
     const longitudinalDrag=halfTrack*limit(4.85*scrub,6*g);
     const torque=axle*(c.fyF*Math.cos(c.frontAngle)-c.fyR)-longitudinalDrag;
-    c.yawRate+=h*torque/.62;
+    const yawResistance=v3?Math.sqrt(sideLoad):1;
+    c.yawRate+=h*(torque-longitudinalDrag*(yawResistance-1))*(v3?cfg.yawGain:1)/.62;
     const normal=c.fyF*Math.cos(beta+c.frontAngle)+c.fyR*Math.cos(beta);
     const ds=c.vel*Math.cos(course)/Math.hypot(1-point.curve*c.lat,point.grade);
     const rotation=point.curve*ds;
@@ -96,7 +108,11 @@ export function corner(c,cmd,data,point,dt){
   c.side=Math.sign(c.slip);
   c.phase=c.drift?(c.steer*c.slip<-.02?'counter':Math.abs(c.slip)>.22?'hold':'entry'):c.slide>0?'recover':'grip';
   c.traction=Math.min(1,Math.abs(Math.sin(c.slip))*2.1)*sliding;
-  const loss=cfg.loss*c.traction+Math.sin(c.slip)**2*4+sliding*(.16+fast*2.3);
+  // The handbrake does work as pressure rises. Releasing it gives no impulse.
+  const transfer=Math.max(0,c.slide-lastPressure);
+  const loss=v3?cfg.driftDrag*(Math.min(speed,42)*.165*transfer/dt+
+    c.traction*1.65+Math.sin(c.slip)**2*2.2+sliding*.44):
+    cfg.loss*c.traction+Math.sin(c.slip)**2*4+sliding*(.16+fast*2.3);
   c.vel=sign*Math.max(0,speed-dt*loss);
   c.latVel=c.vel*Math.sin(course);
 }

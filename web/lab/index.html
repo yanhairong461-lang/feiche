@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>赤焰号 · 驾驶调试场</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#122437;color:#f3f8ff;font:14px system-ui;font-variant-numeric:tabular-nums;user-select:none}
+canvas{position:fixed;inset:0;z-index:-1}aside,footer,nav{position:fixed;left:18px;display:flex;gap:8px;align-items:center}
+nav{top:18px}aside,header{background:#071c2be8;backdrop-filter:blur(9px);border-radius:16px;padding:16px}
+aside{top:74px;width:264px;max-height:calc(100vh - 182px);overflow:auto;display:block}
+header{position:fixed;top:18px;right:18px;width:222px;line-height:1.7}
+b{color:#ffd369}strong{font:italic 700 46px system-ui;letter-spacing:-2px}
+button,select{cursor:pointer;background:#10283e;color:white;font:inherit;font-weight:600;border:1px solid #ffffff26;padding:10px 14px;border-radius:11px;touch-action:none}
+button:active,.active,#reset{background:#ffc459;color:#142037}
+label{display:block;margin:12px 0;color:#d2e6f2}output{float:right;font-weight:700;color:#75ead4}input{width:100%;accent-color:#59e1bd;margin:6px 0}
+footer{bottom:20px;right:18px;justify-content:center}footer button{min-width:58px;height:62px}
+small{display:block;color:#a6c6db;line-height:1.6;margin-top:9px}
+#metric{white-space:pre-wrap}summary{cursor:pointer;font-weight:700}#tip{color:#70dfc7}
+@media(max-width:680px){nav{left:8px;top:8px}aside{top:60px;left:8px;width:46%;padding:11px}header{top:60px;right:8px;width:48%;font-size:12px;padding:10px}footer{left:4px;right:4px;gap:4px}footer button{min-width:0;flex:1;padding:4px}strong{font-size:32px}}
+</style>
+<nav><select id="road" aria-label="测试路段"></select><button id="reset">重新起步</button><button id="csv">导出 CSV</button></nav>
+<aside><details open><summary>赤焰号　/　实时调校</summary><div id="sliders"></div>
+<button id="restore">恢复原参数</button><small>W / S 油门与刹车　A / D 转向<br>Shift 漂移　B 氮气　R 复位<br>本机实验 · 参数仅在本页生效</small></details></aside>
+<header><b>V3　/　DRIVE LAB</b><div><strong id="speed">0</strong> km/h</div><div id="metric"></div><small id="tip">装载火宝与赤焰号…</small></header>
+<footer><button data-key="a">◀</button><button data-key="d">▶</button><button data-key="shift">漂移</button><button data-key="b">氮气</button><button data-key="s">刹车</button><button data-key="w">油门</button></footer>
+<script type="importmap">{"imports":{"three":"../dist/vendor/three/three.module.min.js"}}</script>
+<script type="module" src="./drive.mjs"></script></html>

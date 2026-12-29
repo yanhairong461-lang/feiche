@@ -157,7 +157,7 @@ export function createMixer(ctx,destination=ctx.destination){
         const closing=(p.vel-c.vel)*gap/Math.max(1,distance);
         motors[c.id](c,own,distance,side/Math.hypot(distance,2),clamp(1+closing/270,.9,1.11),now);
       }
-      const speed=clamp(Math.abs(p.vel)/31,0,1);
+      const speed=p.id===0?Math.pow(clamp(Math.abs(p.vel)/88,0,1),.67):clamp(Math.abs(p.vel)/31,0,1);
       set(air.gain,.35*speed**2,now,.11);
       set(wind.frequency,360+speed*1100,now);
       const scrub=p.traction||0;

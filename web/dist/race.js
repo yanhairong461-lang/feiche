@@ -3,7 +3,7 @@
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const mod=(v,n)=>((v%n)+n)%n;
 export const RACERS=[
- {name:'火宝',car:'赤焰号',color:'#f24a32',accent:'#ffd170',top:23.1,acc:7.3,handling:1.02,mass:1.0,desc:'极速 · 复古火焰跑车'},
+ {name:'火宝',car:'赤焰号',color:'#f24a32',accent:'#ffd170',top:71.5,acc:7.3,handling:1.02,mass:1.0,desc:'极速 · 复古火焰跑车'},
  {name:'米卡',car:'青澜号',color:'#12bcae',accent:'#e9fff6',top:22.1,acc:7.8,handling:1.18,mass:.85,desc:'操控 · 四轮科技赛车'},
  {name:'闪闪',car:'雷鸣号',color:'#ffc024',accent:'#fff4bc',top:22.5,acc:8.4,handling:1.04,mass:.93,desc:'加速 · 沙地越野车'},
  {name:'咕噜',car:'月影号',color:'#ac63ef',accent:'#fbd5ff',top:22.8,acc:7.2,handling:1.12,mass:.90,desc:'漂移 · 飞碟造型赛车'},
@@ -39,14 +39,13 @@ function impact(c,strength,x=0,z=0){
   c.hits++;
 }
 
-function drive(c,cmd,data,grade,dt){
+function drive(c,cmd,data,grade,dt,cfg){
   const brake=clamp(Number(cmd.brake)||0,0,1);
   const gas=brake?0:clamp(Number(cmd.throttle)||0,0,1);
   c.brake=brake;
   c.throttle=gas;
   const before=c.vel;
-  const braking=13.8/Math.sqrt(data.mass);
-  const cfg=handling(c.id);
+  const braking=(c.id===0?22+.005*before*before:13.8)/Math.sqrt(data.mass);
   const drag=cfg.coast+cfg.drag*before*before/data.mass;
   const slope=grade*8;
   c.reverseHold=brake&&before<=0?c.reverseHold+dt:0;
@@ -60,8 +59,14 @@ function drive(c,cmd,data,grade,dt){
     c.vel=Math.min(0,before+braking*dt);
   }else if(gas||c.boost>0){
     const torque=engineForce(data,before,cfg);
-    const power=gas*torque*(c.shift>0 ? .34 : 1)+(c.boost>0?9:0);
-    const gripBudget=15*grip[c.id]*Math.sqrt(Math.max(.19,1-c.traction**2));
+    const fire=c.id===0;
+    // Engage the handbrake progressively over the same speed range as tyre slip.
+    // Holding drift from a standstill must not cut launch torque to 14%.
+    const engagement=clamp((before-7)/9,0,1);
+    const pressure=fire ? Math.max(c.slide,cmd.drift ? .72 : 0)*engagement*(2-engagement) : 0;
+    const transfer=1-pressure*(.86-.54*Math.min(1,(before/64)**2));
+    const power=gas*torque*transfer*(c.shift>0 ? .34 : 1)+(c.boost>0?(cfg.jet??9):0);
+    const gripBudget=(fire?24:15)*grip[c.id]*Math.sqrt(Math.max(.19,1-c.traction**2));
     const force=Math.min(gripBudget,power/Math.sqrt(data.mass));
     c.vel=Math.max(0,before+(force-drag-slope)*dt);
   }else{
@@ -205,10 +210,13 @@ export class RaceSimulation{
  ranking(){return [...this.cars].sort((a,b)=>{if(a.finished!==null&&b.finished!==null)return a.finished-b.finished;if(a.finished!==null)return -1;if(b.finished!==null)return 1;return b.s-a.s;});}
  rank(){return this.ranking().indexOf(this.player)+1;}
  lap(){return Math.min(3,this.player.laps+1);}
+ boundary(c){rail(c,this)}
  step(delta,input={}){
   const dt=Number.isFinite(delta)?clamp(delta,0,.05):0;
-  if(dt>1/60){
-    const n=Math.ceil(dt*60);
+  // At boost speed keep relative motion below one chassis length per solve.
+  const hz=this.cars.some(c=>Math.abs(c.vel)>42)?120:60;
+  if(dt>1/hz){
+    const n=Math.ceil(dt*hz);
     for(let i=0;i<n;i++)this.step(dt/n,input);
     return;
   }
@@ -227,16 +235,17 @@ export class RaceSimulation{
    c.curve=cur.curve;
    const cmd=c.player?(this.humans?(input[c.id]||{}):input):racingLine(c,this.cars,this.track);
    if(requestBoost(c,cmd,dt)&&c.id===this.selected)this.event('氮气加速');
-   if(c.player)drive(c,cmd,data,cur.grade,dt);
+   const cfg=c.id===0&&this.settings&&!this.humans?this.settings:handling(c.id);
+   if(c.player)drive(c,cmd,data,cur.grade,dt,cfg);
    else{
      const cruise=Math.min(c.aiSpeed,Math.sqrt(17.5/Math.max(.01,cmd.sharp)));
      const target=cruise+(c.boost>0?9:0)-c.traction*1.6;
      cmd.brake=clamp((c.vel-target-1.2)*.21,0,1);
-     cmd.throttle=clamp(.73+(target-c.vel)*.23,0,1);
-     drive(c,cmd,data,cur.grade,dt);
+     cmd.throttle=clamp((c.id===0 ? .14 : .73)+(target-c.vel)*.23,0,1);
+     drive(c,cmd,data,cur.grade,dt,cfg);
    }
-   corner(c,cmd,data,cur,dt);
-   rail(c,this);
+   corner(c,cmd,data,cur,dt,cfg);
+   this.boundary(c);
   }
   resolveCars(this.cars,this.track);
   for(const c of this.cars){

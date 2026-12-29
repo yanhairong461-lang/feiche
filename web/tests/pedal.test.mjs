@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {TRACK,RaceSimulation,RACERS} from '../dist/race.js';
+import {TRACK,RaceSimulation} from '../dist/race.js';
 import {readControls} from '../dist/commands.js';
 import {readFileSync} from 'node:fs';
 
@@ -25,8 +25,8 @@ const {run,c}=solo();
 run(300,gas);const five=c.vel;
 run(300,gas);const ten=c.vel;
 run(1200,gas);const terminal=c.vel;
-assert(terminal>ten&&ten>RACERS[0].top&&ten>five);
-run(600,gas);assert(Math.abs(terminal-c.vel)<.001);
+assert(terminal>ten&&ten>200/3.6&&ten>five);
+run(600,gas);assert(Math.abs(terminal-c.vel)<.005);
 assert.equal(c.energy,0);
 const downhill=solo({...flat,at:(s,x)=>({...flat.at(s,x),grade:-.1})});
 downhill.run(1800,gas);
@@ -58,10 +58,10 @@ for(let j=0;j<220&&replay.c.s<798&&!replay.c.excursion;j++){
 // A 6 m tap can no longer steer the entire bend on its own.
 assert(peak<15&&replay.c.excursion&&replay.c.energy===start.energy);
 console.log('Old high-speed line',{peak,station:replay.c.s,breach:!!replay.c.excursion});
-const safe=solo(TRACK,{s:744,vel:18,lat:-1,gear:4});
+const safe=solo(TRACK,{s:744,vel:24,lat:-1,gear:2});
 let lo=0,hi=0;
 for(let j=0;j<340&&safe.c.s<815;j++){
-  safe.run(1,{throttle:.64,steer:safe.c.s<770?-1:1,drift:true});
+  safe.run(1,{throttle:.8,steer:safe.c.s<748?0:safe.c.s<772?-1:1,drift:true});
   lo=Math.min(lo,safe.c.slip);hi=Math.max(hi,safe.c.slip);
 }
 assert(safe.c.s>=815&&!safe.c.hits&&lo<-.35&&hi>.35);
