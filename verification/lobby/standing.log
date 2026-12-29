@@ -1,0 +1,25 @@
+08:32:15 | INFO: Data are loaded, start creating Blender stuff
+08:32:15 | INFO: Blender create Mesh node 0
+08:32:16 | INFO: glTF import finished in 0.82s
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+08:32:24 | INFO: Starting glTF 2.0 export
+08:32:24 | INFO: Extracting primitive: Mesh_0
+08:32:24 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+08:32:24 | INFO: Primitives created: 1
+08:32:24 | INFO: Finished glTF 2.0 export in 0.2262439727783203 s
+
+PASS huobao 30500 905448 {'name': 'Material_0', 'normalTexture': {'index': 0}, 'pbrMetallicRoughness': {'baseColorTexture': {'index': 1}, 'metallicRoughnessTexture': {'index': 2}}}
+08:32:24 | INFO: Data are loaded, start creating Blender stuff
+08:32:24 | INFO: Blender create Mesh node 0
+08:32:25 | INFO: glTF import finished in 0.83s
+08:32:33 | INFO: Starting glTF 2.0 export
+08:32:33 | INFO: Extracting primitive: Mesh_0
+08:32:33 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+08:32:33 | INFO: Primitives created: 1
+08:32:33 | INFO: Finished glTF 2.0 export in 0.15190744400024414 s
+
+PASS mika 23999 1037112 {'name': 'Material_0', 'normalTexture': {'index': 0}, 'pbrMetallicRoughness': {'baseColorTexture': {'index': 1}, 'metallicRoughnessTexture': {'index': 2}}}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

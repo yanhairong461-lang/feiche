@@ -230,6 +230,7 @@ export function raceAudio(button){
     }
   }
   function suspend(){
+    play.stopPreview();
     mixer?.quiet();
     if(context?.state==='running')context.suspend().catch(()=>{});
   }
@@ -251,9 +252,37 @@ export function raceAudio(button){
     else if(context)unlock();
   });
   window.addEventListener('pageshow',()=>{if(context)unlock()});
-  return (race,playing)=>{
+  const play=(race,playing)=>{
     if(!mixer)return;
     if(playing&&!document.hidden&&!muted&&context.state==='running')mixer.update(race);
     else mixer.quiet();
   };
+
+  let active;
+  play.stopPreview=()=>{
+    if(!active)return;
+    const t=context.currentTime;
+    active.bus.gain.cancelAndHoldAtTime?.(t);
+    active.bus.gain.setTargetAtTime(0,t,.009);
+    active.osc.stop(t+.045);active=null;
+  };
+  play.preview=id=>{
+    unlock();
+    if(!context||muted||document.hidden)return;
+    play.stopPreview();
+    const v=engines[id],t=context.currentTime,base=[53,124,76,89,37,99][id];
+    const osc=context.createOscillator(),bus=context.createGain();
+    const harmonics=Float32Array.from([0,...v.partials]);
+    osc.setPeriodicWave(context.createPeriodicWave(new Float32Array(harmonics.length),harmonics));
+    osc.frequency.setValueAtTime(base,t);
+    osc.frequency.exponentialRampToValueAtTime(base*(1.64+v.order*.42),t+.18);
+    osc.frequency.exponentialRampToValueAtTime(base*.87,t+.68);
+    bus.gain.setValueAtTime(0,t);bus.gain.linearRampToValueAtTime(.113,t+.053);
+    bus.gain.exponentialRampToValueAtTime(.0001,t+.81);
+    osc.connect(bus).connect(context.destination);
+    active={osc,bus};
+    osc.onended=()=>{if(active?.osc===osc)active=null;osc.disconnect();bus.disconnect()};
+    osc.start(t);osc.stop(t+.84);
+  };
+  return play;
 }

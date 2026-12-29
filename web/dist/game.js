@@ -32,8 +32,32 @@ pedalStatus();
 let input=neutral();
 let last=performance.now(),first=last,accumulator=0,online=false,sendClock=0;
 function safe(fn){try{fn();}catch(e){console.error(e);$('error').textContent='游戏暂时无法加载：'+e.message;$('error').classList.remove('hidden');$('loading').classList.add('hidden');}}
+let showroom,opening=0;
+function closeStage(){
+  opening++;
+  showroom?.dispose();
+  showroom=null;
+  sound.stopPreview();
+}
+async function openStage(){
+  const id=++opening;
+  $('arrival').hidden=false;
+  try{
+    const {createLobby}=await import('./lobby.js');
+    if(id!==opening)return;
+    showroom=createLobby($('stage'),pilotFleet);
+    showroom.select(selected);
+  }catch(error){
+    console.warn('3D 展示不可用',error);
+    $('arrival').textContent='展示暂不可用 · 仍可选车';
+  }
+}
 function selectRacer(index){
   selected=index;
+  $('driverName').textContent=RACERS[index].name;
+  $('vehicleName').textContent=RACERS[index].car;
+  $('specialty').textContent=['速度型','操控型','加速型','漂移型','力量型','均衡型'][index];
+  showroom?.select(index);
   [...$('gridCars').children].forEach((card,i)=>{
     card.classList.toggle('selected',i===index);
     card.setAttribute('aria-pressed',String(i===index));
@@ -47,13 +71,18 @@ RACERS.forEach((driver,index)=>{
   button.setAttribute('aria-label','选择'+driver.name+' · '+driver.car);
   const image=new Image();
   image.alt='';
-  image.src='./cards/'+cards[index]+'.webp';
+  image.src='./assets/lobby/'+cards[index]+'.webp';
   button.append(image);
-  button.onclick=()=>selectRacer(index);
+  button.onclick=()=>{
+    selectRacer(index);
+    try{localStorage.setItem('turbo-selected',String(index))}catch{}
+    sound.preview(index);
+  };
   $('gridCars').append(button);
 });
 try{let saved=Number(localStorage.getItem('turbo-selected'));if(Number.isInteger(saved)&&saved>=0&&saved<6)selected=saved;}catch{}
 selectRacer(selected);
+openStage();
 function clearInput(){
   unlock();keys.clear();
   pedals.clear();
@@ -64,6 +93,10 @@ function clearInput(){
 }
 let practice=false;
 function screen(name){
+  if(name!==home.dataset.page){
+    if(name==='lobby')openStage();
+    else closeStage();
+  }else if(name==='lobby'&&!showroom)openStage();
   home.dataset.page=name;
   $('pageTitle').textContent={course:'选择赛道',lobby:''}[name];
 }
@@ -288,7 +321,7 @@ const roomModal=$('roomModal');
 const roomStatus=$('roomStatus');
 const rooms=new Rooms(d=>{
  if(d.type==='room'){roomStatus.textContent='房间码：'+d.code+' · '+d.players.length+'/6 真人（不足6人由AI补位）';$('roomCode').value=d.code;$('roomPeople').replaceChildren();for(const p of d.players){let row=document.createElement('div');row.className='result';row.textContent=p.name+(p.peer===rooms.peer?'（你）':'')+(p.peer===d.host?' · 房主':'');$('roomPeople').append(row);}$('launchRoom').classList.toggle('hidden',d.host!==rooms.peer||d.active);$('launchRoom').disabled=d.players.length<2;}
- else if(d.type==='start'){if(rooms.racer===null)return;if(d.course!==TRACK.id){rooms.close();roomStatus.textContent='赛道版本不同，请更新服务器和网页。';return;}format(false);$('rank').nextElementSibling.textContent='/6';online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
+ else if(d.type==='start'){if(rooms.racer===null)return;if(d.course!==TRACK.id){rooms.close();roomStatus.textContent='赛道版本不同，请更新服务器和网页。';return;}closeStage();format(false);$('rank').nextElementSibling.textContent='/6';online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
  else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.elapsed>=race.elapsed){race.elapsed=d.elapsed;race.countdown=d.countdown;race.phase=d.phase;race.lastEvent=d.lastEvent;race.eventUntil=d.eventUntil;const before=race.player.rescues;race.cars=d.cars;race.player=race.cars.find(c=>c.id===selected);if(before!==race.player.rescues||race.player.excursion)clearInput();race.finishedAt=race.player.finished;if(race.player.finished!==null){race.phase='finished';finish();}}
  else if(d.type==='error')roomStatus.textContent=d.message;
  else if(d.type==='disconnected'){if(online){back();roomModal.classList.remove('hidden');}roomStatus.textContent='连接已断开，请重新创建或加入房间。';}

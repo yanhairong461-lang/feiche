@@ -1,0 +1,100 @@
+{
+  "errors": [],
+  "pairs": [],
+  "devices": [
+    {
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "screen": [
+        432,
+        768
+      ],
+      "buffer": [
+        669,
+        1190
+      ],
+      "sampleFPS": 91.6,
+      "p95ms": 12.400000000000546,
+      "bytes": 3380040,
+      "assets": [
+        "pilot/huobao_kart0.glb",
+        "lobby/huobao.glb",
+        "pilot/mika_kart0.glb",
+        "lobby/mika.glb",
+        "v21/paopao_kart0.glb",
+        "v21/paopao_driver0.glb"
+      ],
+      "engine": "three.js r175",
+      "quality": "balanced",
+      "angle": "0.0000",
+      "draws": "36",
+      "tris": "110665",
+      "textures": "13",
+      "driver": "0",
+      "source": "pilot",
+      "fps": "92.5"
+    },
+    {
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "screen": [
+        432,
+        768
+      ],
+      "buffer": [
+        669,
+        1190
+      ],
+      "sampleFPS": 85.3,
+      "p95ms": 18.100000000000364,
+      "bytes": 3380040,
+      "assets": [
+        "pilot/huobao_kart0.glb",
+        "lobby/huobao.glb",
+        "pilot/mika_kart0.glb",
+        "lobby/mika.glb",
+        "v21/paopao_kart0.glb",
+        "v21/paopao_driver0.glb"
+      ],
+      "engine": "three.js r175",
+      "quality": "balanced",
+      "angle": "0.0000",
+      "draws": "36",
+      "tris": "110665",
+      "textures": "13",
+      "driver": "0",
+      "source": "pilot",
+      "fps": "84.3"
+    },
+    {
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "screen": [
+        432,
+        768
+      ],
+      "buffer": [
+        669,
+        1190
+      ],
+      "sampleFPS": 69.5,
+      "p95ms": 24.600000000000364,
+      "bytes": 3380040,
+      "assets": [
+        "pilot/huobao_kart0.glb",
+        "lobby/huobao.glb",
+        "pilot/mika_kart0.glb",
+        "lobby/mika.glb",
+        "v21/paopao_kart0.glb",
+        "v21/paopao_driver0.glb"
+      ],
+      "engine": "three.js r175",
+      "quality": "balanced",
+      "angle": "0.0000",
+      "draws": "36",
+      "tris": "110665",
+      "textures": "13",
+      "driver": "0",
+      "source": "pilot",
+      "fps": "85.7"
+    }
+  ],
+  "pass": true
+}

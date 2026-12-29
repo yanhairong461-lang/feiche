@@ -1,0 +1,139 @@
+{
+  "errors": [],
+  "changes": [
+    {
+      "draws": 8494,
+      "textures": 26,
+      "buffers": 221,
+      "changes": [
+        [
+          "visible",
+          3319
+        ],
+        [
+          "visible",
+          3319
+        ]
+      ]
+    },
+    {
+      "draws": 12947,
+      "textures": 25,
+      "buffers": 247,
+      "changes": [
+        [
+          "visible",
+          3319
+        ],
+        [
+          "visible",
+          3319
+        ]
+      ]
+    },
+    {
+      "draws": 16245,
+      "textures": 23,
+      "buffers": 284,
+      "changes": [
+        [
+          "visible",
+          3319
+        ],
+        [
+          "visible",
+          3319
+        ]
+      ]
+    },
+    {
+      "draws": 18523,
+      "textures": 24,
+      "buffers": 284,
+      "changes": [
+        [
+          "visible",
+          3319
+        ],
+        [
+          "visible",
+          3319
+        ]
+      ]
+    },
+    {
+      "draws": 20893,
+      "textures": 25,
+      "buffers": 274,
+      "changes": [
+        [
+          "visible",
+          3319
+        ],
+        [
+          "visible",
+          3319
+        ]
+      ]
+    },
+    {
+      "draws": 23751,
+      "textures": 25,
+      "buffers": 248,
+      "changes": [
+        [
+          "visible",
+          3319
+        ],
+        [
+          "visible",
+          3319
+        ]
+      ]
+    }
+  ],
+  "start": {
+    "draws": 98,
+    "textures": 17,
+    "buffers": 156,
+    "changes": []
+  },
+  "resume": {
+    "draws": 3290,
+    "textures": 17,
+    "buffers": 156,
+    "changes": []
+  },
+  "syntheticHiddenDraws": 0,
+  "lost": true,
+  "released": {
+    "draws": 23905,
+    "textures": 5,
+    "buffers": 0,
+    "changes": [
+      [
+        "visible",
+        3319
+      ],
+      [
+        "visible",
+        3319
+      ]
+    ]
+  },
+  "back": {
+    "draws": 26916,
+    "textures": 22,
+    "buffers": 156,
+    "changes": [
+      [
+        "visible",
+        3319
+      ],
+      [
+        "visible",
+        3319
+      ]
+    ]
+  }
+}

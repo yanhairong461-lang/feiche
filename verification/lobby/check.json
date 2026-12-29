@@ -1,0 +1,185 @@
+{
+  "errors": [],
+  "pairs": [
+    {
+      "id": 0,
+      "name": "火宝",
+      "car": "赤焰号",
+      "latency": 246,
+      "source": "pilot"
+    },
+    {
+      "id": 1,
+      "name": "米卡",
+      "car": "青澜号",
+      "latency": 111,
+      "source": "pilot"
+    },
+    {
+      "id": 2,
+      "name": "闪闪",
+      "car": "雷鸣号",
+      "latency": 227,
+      "source": "v21"
+    },
+    {
+      "id": 3,
+      "name": "咕噜",
+      "car": "月影号",
+      "latency": 99,
+      "source": "v21"
+    },
+    {
+      "id": 4,
+      "name": "石墩",
+      "car": "林虎号",
+      "latency": 98,
+      "source": "v21"
+    },
+    {
+      "id": 5,
+      "name": "泡泡",
+      "car": "深蓝号",
+      "latency": 371,
+      "source": "v21"
+    }
+  ],
+  "devices": [
+    {
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "screen": [
+        432,
+        768
+      ],
+      "buffer": [
+        794,
+        1413
+      ],
+      "sampleFPS": 37.6,
+      "p95ms": 54.5,
+      "bytes": 3380040,
+      "assets": [
+        "pilot/huobao_kart0.glb",
+        "lobby/huobao.glb",
+        "pilot/mika_kart0.glb",
+        "lobby/mika.glb",
+        "v21/paopao_kart0.glb",
+        "v21/paopao_driver0.glb"
+      ],
+      "engine": "three.js r175",
+      "angle": "0.0000",
+      "draws": "36",
+      "tris": "110665",
+      "textures": "13",
+      "driver": "0",
+      "source": "pilot",
+      "fps": "28.2"
+    },
+    {
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "screen": [
+        393,
+        852
+      ],
+      "buffer": [
+        609,
+        1320
+      ],
+      "sampleFPS": 72.1,
+      "p95ms": 24.5,
+      "bytes": 3380040,
+      "assets": [
+        "pilot/huobao_kart0.glb",
+        "lobby/huobao.glb",
+        "pilot/mika_kart0.glb",
+        "lobby/mika.glb",
+        "v21/paopao_kart0.glb",
+        "v21/paopao_driver0.glb"
+      ],
+      "engine": "three.js r175",
+      "angle": "0.0000",
+      "draws": "36",
+      "tris": "110665",
+      "textures": "13",
+      "driver": "0",
+      "source": "pilot",
+      "fps": "70.8"
+    },
+    {
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "screen": [
+        375,
+        667
+      ],
+      "buffer": [
+        420,
+        747
+      ],
+      "sampleFPS": 135.5,
+      "p95ms": 12.200000000000273,
+      "bytes": 2978480,
+      "assets": [
+        "pilot/huobao_kart1.glb",
+        "lobby/huobao.glb",
+        "pilot/mika_kart1.glb",
+        "lobby/mika.glb",
+        "v21/paopao_kart1.glb",
+        "v21/paopao_driver1.glb"
+      ],
+      "engine": "three.js r175",
+      "angle": "0.0000",
+      "draws": "35",
+      "tris": "100107",
+      "textures": "11",
+      "driver": "0",
+      "source": "pilot",
+      "fps": "142.4"
+    }
+  ],
+  "audio": [
+    {
+      "start": 0,
+      "state": "running",
+      "t": 0.14133333333333334,
+      "peak": 0.9999642968177795,
+      "rev": 108.13040161132812
+    },
+    {
+      "start": 0.7013333333333334,
+      "state": "running",
+      "t": 0.6693333333333333,
+      "peak": 0.999995231628418,
+      "rev": 110.69231414794922
+    },
+    {
+      "start": 3.1306666666666665,
+      "state": "running",
+      "t": 0.29066666666666663,
+      "peak": 0.9999983906745911,
+      "rev": 139.53077697753906
+    },
+    {
+      "start": 4.64,
+      "state": "running",
+      "t": 0.2400000000000002,
+      "peak": 0.9999505281448364,
+      "rev": 206.2150115966797
+    },
+    {
+      "start": 6.12,
+      "state": "running",
+      "t": 0.301333333333333,
+      "peak": 0.9998824000358582,
+      "rev": 61.83619689941406
+    },
+    {
+      "start": 8.072,
+      "state": "running",
+      "t": 0.21866666666666745,
+      "peak": 0.9999507665634155,
+      "rev": 244.05996704101562
+    }
+  ],
+  "angle": 0.44,
+  "pass": true
+}

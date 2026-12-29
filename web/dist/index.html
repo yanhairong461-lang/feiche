@@ -7,6 +7,7 @@
 <title>极速岛屿 | Turbo Island</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="race-ui.css">
+<link rel="stylesheet" href="lobby.css">
 <link rel="icon" href="data:,">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 </head>
@@ -15,6 +16,12 @@
 <canvas id="world" aria-label="实时3D赛车赛道"></canvas>
 <div id="loading" class="loading">正在驶入极速岛屿…</div>
 <div id="home" class="home" data-page="lobby">
+ <div id="showroom" class="home-only">
+  <canvas id="stage" aria-label="拖动旋转人车展示镜头" tabindex="0"></canvas>
+  <div class="crest" aria-label="极速岛屿 Turbo Island"><i></i><b>极速<em>岛屿</em></b><i></i><small>TURBO ISLAND</small></div>
+  <div class="identity" aria-live="polite"><strong id="driverName"></strong><span id="vehicleName"></span> · <b id="specialty"></b></div>
+  <span id="arrival" role="status">正在驶入海岛…</span>
+ </div>
  <section id="gridCars" aria-label="选择车手"></section>
  <header class="home-head">
  <div class="wordmark"><span>TURBO ISLAND</span><h1>极速岛屿</h1></div>
@@ -22,7 +29,7 @@
  </header>
  <section class="garage">
  <div class="lobby">
-  <button id="enter" class="start">开始比赛</button>
+  <button id="enter" class="start"><b>开始比赛</b></button>
  </div>
  <section id="coursePanel">
  <div id="island"><canvas id="route" width="292" height="238"></canvas><b>风车海岛</b><span id="distance"></span></div>

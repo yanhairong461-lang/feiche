@@ -1,0 +1,95 @@
+[
+  {
+    "suffix": "",
+    "data": {
+      "engine": "three.js r175",
+      "quality": "balanced",
+      "angle": "0.0000",
+      "draws": "17",
+      "tris": "67051",
+      "textures": "4",
+      "driver": "0",
+      "source": "v21",
+      "faces": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+      ],
+      "label": "赤焰号",
+      "panels": [
+        681.53125,
+        767.640625,
+        815.734375
+      ]
+    },
+    "errors": []
+  },
+  {
+    "suffix": "?fleet=legacy",
+    "data": {
+      "engine": "three.js r175",
+      "quality": "balanced",
+      "angle": "0.0000",
+      "draws": "17",
+      "tris": "67051",
+      "textures": "4",
+      "driver": "0",
+      "source": "v21",
+      "faces": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+      ],
+      "label": "赤焰号",
+      "panels": [
+        681.53125,
+        767.640625,
+        815.734375
+      ],
+      "legacy": {
+        "engine": "three.js r175",
+        "quality": "balanced",
+        "huobao": "v09-lod0",
+        "lineup": "000000",
+        "car": "v010-lod0",
+        "readyMs": "2211",
+        "renderer": "p1"
+      }
+    },
+    "errors": []
+  },
+  {
+    "suffix": "?fleet=pilot",
+    "data": {
+      "engine": "three.js r175",
+      "quality": "balanced",
+      "angle": "0.0000",
+      "draws": "17",
+      "tris": "67051",
+      "textures": "4",
+      "driver": "0",
+      "source": "pilot",
+      "faces": [
+        288,
+        288,
+        288,
+        288,
+        288,
+        288
+      ],
+      "label": "赤焰号",
+      "panels": [
+        681.53125,
+        767.640625,
+        815.734375
+      ]
+    },
+    "errors": []
+  }
+]
