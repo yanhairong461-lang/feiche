@@ -1,0 +1,98 @@
+Info: Saved as "cape.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+18:46:02 | INFO: Starting glTF 2.0 export
+18:46:02 | INFO: Extracting primitive: arcade
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: canopy
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: headland
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: hibiscus_0
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: hibiscus_1
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: hibiscus_2
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: lantern
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: lash
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: pavilion
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: pinwheel
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: reef
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: sabre_palm
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: vine
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Finished glTF 2.0 export in 0.13138604164123535 s
+
+COAST near 1915720
+18:46:02 | INFO: Starting glTF 2.0 export
+18:46:02 | INFO: Extracting primitive: arcade
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: canopy
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: headland
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: hibiscus_0
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: hibiscus_1
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: hibiscus_2
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: lantern
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: lash
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: pavilion
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: pinwheel
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: reef
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: sabre_palm
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Extracting primitive: vine
+18:46:02 | INFO: Primitives created: 1
+18:46:02 | INFO: Finished glTF 2.0 export in 0.14787650108337402 s
+
+COAST low 1100660
+18:46:03 | INFO: Data are loaded, start creating Blender stuff
+18:46:03 | INFO: Blender create Mesh node arcade
+18:46:03 | INFO: Blender create Mesh node canopy
+18:46:03 | INFO: Blender create Mesh node headland
+18:46:03 | INFO: Blender create Mesh node hibiscus_0
+18:46:03 | INFO: Blender create Mesh node hibiscus_1
+18:46:03 | INFO: Blender create Mesh node hibiscus_2
+18:46:03 | INFO: Blender create Mesh node lantern
+18:46:03 | INFO: Blender create Mesh node lash
+18:46:03 | INFO: Blender create Mesh node pavilion
+18:46:03 | INFO: Blender create Mesh node pinwheel
+18:46:03 | INFO: Blender create Mesh node reef
+18:46:03 | INFO: Blender create Mesh node sabre_palm
+18:46:03 | INFO: Blender create Mesh node vine
+18:46:03 | INFO: glTF import finished in 0.14s
+PASS near 45432 triangles
+18:46:03 | INFO: Data are loaded, start creating Blender stuff
+18:46:03 | INFO: Blender create Mesh node arcade
+18:46:03 | INFO: Blender create Mesh node canopy
+18:46:03 | INFO: Blender create Mesh node headland
+18:46:03 | INFO: Blender create Mesh node hibiscus_0
+18:46:03 | INFO: Blender create Mesh node hibiscus_1
+18:46:03 | INFO: Blender create Mesh node hibiscus_2
+18:46:03 | INFO: Blender create Mesh node lantern
+18:46:03 | INFO: Blender create Mesh node lash
+18:46:03 | INFO: Blender create Mesh node pavilion
+18:46:03 | INFO: Blender create Mesh node pinwheel
+18:46:03 | INFO: Blender create Mesh node reef
+18:46:03 | INFO: Blender create Mesh node sabre_palm
+18:46:03 | INFO: Blender create Mesh node vine
+18:46:03 | INFO: glTF import finished in 0.09s
+PASS low 22508 triangles
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

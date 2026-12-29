@@ -1,0 +1,42 @@
+
+> turbo-island-web@0.8.0 test
+> node tests/simulation.test.mjs && node tests/drive.test.mjs && node tests/v3.test.mjs && node tests/drift.test.mjs && node tests/pedal.test.mjs && node tests/free.test.mjs && node tests/geometry.test.mjs && node tests/fleet.test.mjs && node tests/lineup.test.mjs && node tests/chiyan.test.mjs && node tests/mountain.test.mjs
+
+PASS: six cars, countdown, steering, drift, boost lock, 3 laps, rank and finish. { trackLength: '858.15', rank: 6, finish: '193.12' }
+┌─────────┬────────┬─────────┬────────────────┐
+│ (index) │ car    │ kmhAt2s │ brakingFrom72m │
+├─────────┼────────┼─────────┼────────────────┤
+│ 0       │ '火宝' │ '98.5'  │ '8.13'         │
+│ 1       │ '米卡' │ '47.8'  │ '11.49'        │
+│ 2       │ '闪闪' │ '49.5'  │ '12.02'        │
+│ 3       │ '咕噜' │ '43.1'  │ '11.82'        │
+│ 4       │ '石墩' │ '34.5'  │ '14.59'        │
+│ 5       │ '泡泡' │ '42.7'  │ '12.46'        │
+└─────────┴────────┴─────────┴────────────────┘
+PASS pedals, idle, shift, grip, pitch, rollback, brakes, impact
+PASS side clearance, rebound, grazing, pass, reverse and rail
+node:internal/modules/esm/module_job:702
+    return this.module.evaluateSync();
+                       ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(R<old*.75&&loss>7&&loss<16&&slip>15&&slip<35)
+
+    at file:///C:/Users/86139/Desktop/%E9%A3%9E%E8%BD%A6/TurboIsland_Pilot/web/tests/v3.test.mjs:15:3
+    at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+    at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+    at node:internal/modules/esm/loader:383:11
+    at TracingChannel.traceSync (node:diagnostics_channel:557:14)
+    at ModuleLoader.importForEntryPoint (node:internal/modules/esm/loader:372:21)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:184:34)
+    at node:internal/main/run_main_module:33:47 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.15.0

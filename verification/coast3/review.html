@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极速岛屿 · 风车海岛 V3 样板</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091d31;color:#ecf8ff;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1440px;margin:auto;padding:22px 26px}header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}h1{font-size:24px;letter-spacing:.06em;margin:0}b{color:#ffce59}
+button{background:#183651;color:#dcf3ff;border:none;border-radius:6px;padding:10px 14px;font-weight:600;cursor:pointer}
+button[aria-pressed=true]{background:#ffcd55;color:#122f47}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}figure{margin:0}img{width:100%;display:block;border-radius:6px}
+figcaption{margin:14px 0 8px;font-weight:600}p{color:#bdd7e8;margin:12px 0 0}
+@media(max-width:780px){section{grid-template-columns:repeat(3,72vw);overflow-x:auto;scroll-snap-type:x mandatory}figure{scroll-snap-align:start}main{padding:14px}}
+</style>
+<main><header><h1>极速岛屿　<b>风车海岛 V3</b>　/　起点至瀑布桥</h1><nav></nav></header>
+<section><figure><figcaption>01　原始概念海报</figcaption><a href="../../reference/02_竖屏比赛目标画面.png"><img alt="海报" src="../../reference/02_竖屏比赛目标画面.png"></a></figure>
+<figure><figcaption>02　原赛道 · 网页实拍</figcaption><a><img alt="改动前"></a></figure>
+<figure><figcaption>03　V3 样板 · 网页实拍</figcaption><a><img alt="样板"></a></figure></section>
+<p id="detail"></p><p>右两图使用同一组驾驶输入和追尾相机，按赛道位置暂停采样。海报为构图参考，手绘的道路透视与现有路线不同。点图查看原始尺寸。</p></main>
+<script>
+const rows=[[3,'起点的岸边加入草沿、塔楼与棕榈。原有上层道路仍限制天空占比。'],[19,'近岸枝叶与水雾分开成层。视线朝向桥洞，海面露出有限。'],[34,'双侧水幕和藤蔓形成桥洞轮廓。水帘顶部仍偏齐整。'],[49,'桥底和侧岩的材质仍需手工雕刻与烘焙。'],[65,'宫殿与彩色风车从桥洞后方出现。'],[78,'宫殿、花瓣风车和斜拱廊补足出桥天际线。与海报相比，盘山道路和水湾仍缺少纵深。'],[96,'路外的远岸是景观，不增加可驾驶路线。'],[112,'样板外的过渡区，观察撤出时的远景变化。']]
+function view(n,text){
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.value==n))
+ document.querySelectorAll('figure a').forEach((a,i)=>{if(i)a.href=a.firstChild.src=(i===1?'before':'sample')+n+'.jpg'})
+ document.querySelector('#detail').textContent=n+' m　'+text
+}
+for(const r of rows){const b=document.createElement('button');b.value=r[0];b.textContent=r[0]+' m';b.onclick=()=>view(...r);document.querySelector('nav').append(b)}
+view(...rows[5])
+</script></html>

@@ -584,6 +584,7 @@ export async function createIslandRenderer(canvas){
   });
   const quality=new URLSearchParams(location.search).get('quality');
   const mobile=quality==='mobile'||(quality!=='high'&&(/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&navigator.platform==='MacIntel'));
+  const sampleCoast=new URLSearchParams(location.search).get('coast')==='v3';
   const [island,gardens,rock,...racers]=await Promise.all([
     load('windmill_mountain'),load('garden'),
     new T.TextureLoader().loadAsync('./assets/limestone.png'),...roster]);
@@ -599,6 +600,9 @@ export async function createIslandRenderer(canvas){
   const integrated=debug&&/Intel|SwiftShader/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
   const balanced=integrated&&quality!=='high'&&!mobile;
   canvas.dataset.quality=mobile?'mobile':balanced?'balanced':'high';
+  const coast=sampleCoast?await import('./coast3.js').then(m=>m.coastKit(load,mobile||balanced))
+    .catch(e=>{console.warn('coast fallback',e);return null}):null;
+  if(sampleCoast)canvas.dataset.coast=coast?'v3':'fallback';
   const sparks=cinders();
   const present=film(renderer,mobile||balanced);
   renderer.shadowMap.enabled=true;
@@ -637,12 +641,14 @@ export async function createIslandRenderer(canvas){
   for(const node of [...island.children]){
     if(!node.isMesh)continue;
     mapMaterial(node,time,lagoon.texture,shadow,rock,mobile);
+    coast?.adapt(node);
     node.receiveShadow=true;
     const moving=node.name.startsWith('petals_');
     if(moving){node.scale.multiplyScalar(1.24);rotors.push(node)}
     node.castShadow=!moving && !['Ocean_and_foam','Road_Surface_and_Markings','twin_falls'].includes(node.name);
     if(node.geometry.index.count>48000)splitScenery(scene,node);
   }
+  const cape=coast?.install(scene,time);
   const trimGarden=garden(scene,gardens,mobile);
   // Sample the actual shoreline and sky once, excluding the reflective surface itself.
   const ocean=island.getObjectByName('Ocean_and_foam');
@@ -773,6 +779,7 @@ export async function createIslandRenderer(canvas){
       shadow.update(renderer,cars[selected]);
       drawn=0;
       trimGarden(camera.position);
+      cape?.(camera,driver.s,home);
       present(scene,camera,driver,dt);
       if(bench)canvas.dataset.six=drawn===63?'1':'0';
     }

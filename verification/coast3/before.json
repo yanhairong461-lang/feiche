@@ -1,0 +1,101 @@
+{
+  "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "canvas": {
+    "fleet": "pilot",
+    "mika": "pilot",
+    "shanshan": "pilot",
+    "gulu": "pilot",
+    "engine": "three.js r175",
+    "quality": "high",
+    "lineup": "111111",
+    "car": "pilot",
+    "huobao": "pilot",
+    "readyMs": "3938",
+    "renderer": "p1"
+  },
+  "frames": 309,
+  "fps": 23.874646516155963,
+  "samples": [
+    {
+      "s": 3.235870250812224,
+      "lat": 0.38140647213437834,
+      "time": 1.8333333333333317,
+      "speed": 15.05449192336153,
+      "hits": 1,
+      "laps": 0,
+      "phase": "running",
+      "hold": true
+    },
+    {
+      "s": 19.03962741406316,
+      "lat": 0.04905517707654809,
+      "time": 2.7333333333333285,
+      "speed": 19.376433766953102,
+      "hits": 1,
+      "laps": 0,
+      "phase": "running",
+      "hold": true
+    },
+    {
+      "s": 34.02933392926938,
+      "lat": -0.32857677941481594,
+      "time": 3.4666666666666592,
+      "speed": 21.488505036731635,
+      "hits": 1,
+      "laps": 0,
+      "phase": "running",
+      "hold": true
+    },
+    {
+      "s": 49.33016736006648,
+      "lat": -0.46843343976366564,
+      "time": 4.183333333333324,
+      "speed": 21.74605557394735,
+      "hits": 1,
+      "laps": 0,
+      "phase": "running",
+      "hold": true
+    },
+    {
+      "s": 65.20600082534654,
+      "lat": 0.2841180088986562,
+      "time": 4.9166666666666545,
+      "speed": 21.565303394764474,
+      "hits": 1,
+      "laps": 0,
+      "phase": "running",
+      "hold": true
+    },
+    {
+      "s": 78.36419653946744,
+      "lat": 0.4345630169889744,
+      "time": 5.516666666666652,
+      "speed": 22.180998181318994,
+      "hits": 1,
+      "laps": 0,
+      "phase": "running",
+      "hold": true
+    },
+    {
+      "s": 96.10752457586432,
+      "lat": 0.39030824712936646,
+      "time": 6.383333333333316,
+      "speed": 21.58323401708014,
+      "hits": 3,
+      "laps": 0,
+      "phase": "running",
+      "hold": true
+    },
+    {
+      "s": 112.04322034539986,
+      "lat": 1.1774352256217253,
+      "time": 7.116666666666647,
+      "speed": 22.09189435075791,
+      "hits": 5,
+      "laps": 0,
+      "phase": "running",
+      "hold": true
+    }
+  ],
+  "errors": []
+}
