@@ -14,8 +14,9 @@ export function pull(){
  }
  return {t100,t200,peak:rnd(peak),log};
 }
-export function arc(speed,mode,settings){
+export function arc(speed,mode,settings,assistMode){
  const sim=new Pad(settings),c=sim.player;
+ if(assistMode)sim.assistMode=assistMode;
  Object.assign(c,{vel:speed,gear:speed>40?4:speed>30?3:2});
  const log=[],rs=[];
  for(let i=0;i<150;i++){

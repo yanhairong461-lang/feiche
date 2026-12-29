@@ -1,3 +1,4 @@
+import {resistSpin} from './drift-assist.js';
 // Track frame: +s is forward and +lat is driver left. Angles in radians.
 // vel is signed road speed; latVel is its cross-track component, not an extra translation.
 const limit=(v,m)=>Math.max(-m,Math.min(m,v));
@@ -28,11 +29,11 @@ export function contact(c){
 // Wrap angles, never clamp a car into the forward half of the track.
 const angle=x=>Math.atan2(Math.sin(x),Math.cos(x));
 const ease=x=>x*x*(3-2*x);
-export function corner(c,cmd,data,point,dt,cfg=handling(c.id)){
+export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
   const speed=Math.abs(c.vel),v3=c.id===0;
   const stick=limit(Number(cmd.steer)||0,1);
   c.contact=Math.max(0,c.contact-dt);
-  const rate=stick?cfg.turnRate/(1+(v3 ? .00028 : .00075)*speed*speed):cfg.returnRate;
+  const rate=stick?cfg.turnRate*(1+(assist?.rise??0))/(1+(v3 ? .00028 : .00075)*speed*speed):cfg.returnRate;
   c.steer=follow(c.steer,stick,rate*data.handling,dt);
   const roadRack=v3?cfg.steerGain*.238/(1+.00083*speed*speed):cfg.rack/(1+.0016*speed*speed);
   const slideRack=v3?cfg.steerGain*cfg.rack/(1+.00030*speed*speed):cfg.rack/(1+.00046*speed*speed);
@@ -71,7 +72,12 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id)){
   const maxF=mix(17.5,8.9,sliding)*g*c.frontGrip,maxR=mix(17,16,sliding)*g*c.rearGrip;
   const dynamic=v3?Math.max(0,(speed-19)/30):0;
   const sideLoad=v3?1+.00078*speed*speed+sliding*.30:1;
-  const rack=mix(roadRack*c.steer,slideRack*bendInput,ease(c.slide))*data.handling;
+  // Keep handbrake pressure and the nitro eligibility clock independent of assist.
+  // Unload the extra cornering force during countersteer, before the slip flips.
+  const inside=Math.max(0,Math.min(1,1+Math.min(0,c.steer*c.slip)*6));
+  const force=sliding*c.steer*c.steer*inside;
+  const capacity=1+force*(assist?.corner??0);
+  const rack=(1+Math.sqrt(sliding)*(assist?.rack??0))*mix(roadRack*c.steer,slideRack*bendInput,ease(c.slide))*data.handling;
   for(let k=0;k<n;k++){
     c.frontAngle=follow(c.frontAngle,rack,24,h);
     const beta=angle(c.yaw-course),spin=c.yawRate*axle/v;
@@ -88,12 +94,16 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id)){
       c.fyF*=sideLoad*cfg.frontLoad;
       c.fyR*=sideLoad*cfg.rearLoad*(1+sliding*.31*dynamic);
     }
+    // More load at both contact patches bends the velocity path, not just the mesh.
+    c.fyF*=capacity;
+    c.fyR*=capacity;
     // Left/right rolling speed difference at the two sides of the axle.
     const scrub=halfTrack*c.yawRate;
     const longitudinalDrag=halfTrack*limit(4.85*scrub,6*g);
     const torque=axle*(c.fyF*Math.cos(c.frontAngle)-c.fyR)-longitudinalDrag;
     const yawResistance=v3?Math.sqrt(sideLoad):1;
-    c.yawRate+=h*(torque-longitudinalDrag*(yawResistance-1))*(v3?cfg.yawGain:1)/.62;
+    const damper=assist?resistSpin(beta,c.yawRate,sliding*assist.damping):0;
+    c.yawRate+=h*(torque-longitudinalDrag*(yawResistance-1)-damper)*(v3?cfg.yawGain:1)/.62;
     const normal=c.fyF*Math.cos(beta+c.frontAngle)+c.fyR*Math.cos(beta);
     const ds=c.vel*Math.cos(course)/Math.hypot(1-point.curve*c.lat,point.grade);
     const rotation=point.curve*ds;
@@ -113,6 +123,8 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id)){
   const loss=v3?cfg.driftDrag*(Math.min(speed,42)*.165*transfer/dt+
     c.traction*1.65+Math.sin(c.slip)**2*2.2+sliding*.44):
     cfg.loss*c.traction+Math.sin(c.slip)**2*4+sliding*(.16+fast*2.3);
-  c.vel=sign*Math.max(0,speed-dt*loss);
+  // No added thrust. Keep most of the initial scrub at lower speeds.
+  const relief=(assist?.loss??0)*Math.min(1,speed/36);
+  c.vel=sign*Math.max(0,speed-dt*loss*(1-relief));
   c.latVel=c.vel*Math.sin(course);
 }

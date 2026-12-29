@@ -1,3 +1,4 @@
+import {modes} from '../dist/drift-assist.js';
 import * as T from 'three';
 import {GLTFLoader} from '../dist/vendor/three/loaders/GLTFLoader.js';
 import {loadPair,seatDriver} from '../dist/lineup.js';
@@ -25,6 +26,8 @@ for(const [key,name,min,max,step] of settings){
 $('restore').onclick=()=>settings.forEach(([k])=>{$(k).value=handling(0)[k];$(k).oninput()});
 if(innerWidth<680)document.querySelector('details').open=false;
 courses.forEach(([title],id)=>$('road').add(new Option(title,id)));
+for(const [id,label] of Object.entries(modes))$('assist').add(new Option(label,id));
+$('assist').value='standard';
 const view=new T.WebGLRenderer({antialias:true});
 document.body.append(view.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.1,650);
@@ -80,12 +83,12 @@ function clear(){keys.clear();touch.clear()}
 function restart(){
   clear();
   const path=course(Number($('road').value));
-  run=new RaceSimulation(0,path);run.settings=tune;run.phase='running';c=run.player;
+  run=new RaceSimulation(0,path);run.settings=tune;run.assistMode=$('assist').value;run.phase='running';c=run.player;
   run.cars=[c];Object.assign(c,{lat:0,s:0});paint(path);
   marks=[];history=[];over=false;sliding=false;
   t0=t100=t200=entry=exit=R=undefined;bank=0;last=performance.now();
 }
-$('road').onchange=$('reset').onclick=restart;
+$('assist').onchange=$('road').onchange=$('reset').onclick=restart;
 addEventListener('blur',clear);
 document.addEventListener('visibilitychange',clear);
 addEventListener('keydown',e=>{
@@ -119,8 +122,8 @@ function advance(input){
   const p=run.track.at(c.s,c.lat);
   marks.push(p);if(marks.length>13)marks.shift();
   R=marks.length===13?radius(marks[0],marks[6],p):Infinity;
-  if(!history.length)history.push('t_s,x_m,z_m,s_m,kmh,R_m,slip_deg,steer,gas,brake,drift,energy,boost,hits,entry_kmh,exit_kmh,t100,t200,'+settings.map(([key])=>key));
-  history.push([t,p.x,p.z,c.s,v,R,c.slip*180/Math.PI,input.steer,input.throttle,input.brake,+active,c.energy,c.boost,c.hits,entry,exit,t100,t200,...settings.map(([key])=>tune[key])].map(n=>Number.isFinite(n)?+n.toFixed(5):'').join(','));
+  if(!history.length)history.push('assist,t_s,x_m,z_m,s_m,kmh,R_m,slip_deg,steer,gas,brake,drift,energy,boost,hits,entry_kmh,exit_kmh,t100,t200,'+settings.map(([key])=>key));
+  history.push(run.assistMode+','+[t,p.x,p.z,c.s,v,R,c.slip*180/Math.PI,input.steer,input.throttle,input.brake,+active,c.energy,c.boost,c.hits,entry,exit,t100,t200,...settings.map(([key])=>tune[key])].map(n=>Number.isFinite(n)?+n.toFixed(5):'').join(','));
   over=c.s>=run.track.end||c.s< -45||t>=300;
 }
 function render(now){

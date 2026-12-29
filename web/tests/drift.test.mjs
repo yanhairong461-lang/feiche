@@ -4,8 +4,9 @@ import {command} from '../dist/commands.js';
 import {creditDrift} from '../dist/nitro.js';
 
 const dt=1/60;
-function solo(s=-3,vel=0,lat=0){
+function solo(s=-3,vel=0,lat=0,mode){
   const r=new RaceSimulation(0),p=r.player;
+  if(mode)r.assistMode=mode;
   r.phase='running';
   r.cars=[p];
   Object.assign(p,{s,vel,lat});
@@ -44,8 +45,9 @@ for(const bad of [{steeredSlide:false},{slide:.1},{slip:.01},{vel:9},{contact:.2
   run({throttle:1,drift:true,steer:-1});
   assert(p.contact>0&&p.hits===1);assert.equal(p.energy,0);
 }
+// Original V3 recorded steering sequences remain exact master-mode fixtures.
 const corner=(ticks,counter=false,sBend=false)=>{
-  const {p,run}=sBend?solo(744,24,-1):solo(135,30,-2);p.gear=sBend?2:3;
+  const {p,run}=sBend?solo(744,24,-1,'master'):solo(135,30,-2,'master');p.gear=sBend?2:3;
   const rows=[];
   for(let j=0;j<ticks;j++){
     const steer=sBend?(p.s<748?0:p.s<772?-1:1):(counter&&j>61 ? .9 : -.7);
@@ -81,7 +83,7 @@ const corner=(ticks,counter=false,sBend=false)=>{
   assert.equal(p.boosts,1);assert.equal(p.boost,0);assert.equal(p.energy,0);
 }
 {
-  const {p,run}=solo(744,24,-1);p.gear=2;
+  const {p,run}=solo(744,24,-1,'master');p.gear=2;
   let min=0,max=0,turn=false;
   for(let j=0;j<340&&p.s<815;j++){
     run({throttle:.8,steer:p.s<748?0:p.s<772?-1:1,drift:true});

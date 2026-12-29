@@ -1,0 +1,16 @@
+{
+  "errors": [],
+  "snapshots": 52,
+  "session": {
+    "mode": "master",
+    "peak": 52.110279257953856,
+    "two": 80,
+    "emptyBoost": true,
+    "gas": 0
+  },
+  "drift": true,
+  "rules": [
+    "standard",
+    "standard"
+  ]
+}

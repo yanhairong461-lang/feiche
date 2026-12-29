@@ -1,3 +1,4 @@
+import {roomMode} from './dist/drift-assist.js';
 // Minimal, dependency-free RFC 6455 server for trusted local networks.
 // The server, never the clients, advances the shared simulation and calculates results.
 import {createHash,randomBytes} from 'node:crypto';
@@ -8,7 +9,7 @@ const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function code(){let s;do{s=[...randomBytes(5)].map(x=>ALPH[x%ALPH.length]).join('');}while(rooms.has(s));return s;}
 function send(p,obj){if(p.socket.destroyed)return;const d=Buffer.from(JSON.stringify(obj));if(p.socket.writableLength>512*1024){p.socket.destroy();return;}let header=d.length<126?Buffer.from([0x81,d.length]):Buffer.from([0x81,126,d.length>>8,d.length&255]);if(d.length>65535)return;p.socket.write(Buffer.concat([header,d]));}
 function notice(p,message){send(p,{type:'error',message});}
-function roomState(r){return {type:'room',code:r.code,host:r.host?.id,players:[...r.peers].map(p=>({peer:p.id,racer:p.racer,name:RACERS[p.racer].name})),active:!!r.sim};}
+function roomState(r){return {type:'room',assistMode:roomMode,code:r.code,host:r.host?.id,players:[...r.peers].map(p=>({peer:p.id,racer:p.racer,name:RACERS[p.racer].name})),active:!!r.sim};}
 function broadcast(r,data){for(const p of r.peers)send(p,data);}
 function leave(p){let r=p.room;if(!r)return;r.peers.delete(p);p.room=null;if(r.sim){let c=r.sim.cars.find(c=>c.id===p.racer);if(c){c.player=false;r.sim.humans.delete(c.id);}}if(!r.peers.size){rooms.delete(r.code);return;}if(r.host===p)r.host=[...r.peers][0];broadcast(r,roomState(r));}
 function join(p,r,wanted){if(r.sim||r.peers.size>=6)return notice(p,'房间正在比赛或已满。');if(p.room)leave(p);let used=new Set([...r.peers].map(x=>x.racer));p.racer=Number.isInteger(wanted)&&wanted>=0&&wanted<6&&!used.has(wanted)?wanted:[0,1,2,3,4,5].find(x=>!used.has(x));p.room=r;r.peers.add(p);if(!r.host)r.host=p;send(p,{type:'identity',peer:p.id,racer:p.racer});broadcast(r,roomState(r));}
@@ -17,7 +18,7 @@ function message(p,m){
  if(m.type==='create'){if(rooms.size>=100)return notice(p,'房间过多，请稍后重试。');const r={code:code(),host:null,peers:new Set(),sim:null};rooms.set(r.code,r);join(p,r,m.racer);}
  else if(m.type==='join'){const r=rooms.get(String(m.code||'').toUpperCase());if(!r)return notice(p,'没有找到该房间。');join(p,r,m.racer);}
  else if(m.type==='leave'){leave(p);}
- else if(m.type==='start'){const r=p.room;if(!r||r.host!==p||r.sim)return;if(r.peers.size<2)return notice(p,'至少需要两名真实玩家加入。');let ids=[...r.peers].map(q=>q.racer);r.sim=new RaceSimulation(p.racer,TRACK,ids);for(const q of r.peers){q.cmd={throttle:0};q.pendingBoost=false;}broadcast(r,{type:'start',course:TRACK.id});}
+ else if(m.type==='start'){const r=p.room;if(!r||r.host!==p||r.sim)return;if(r.peers.size<2)return notice(p,'至少需要两名真实玩家加入。');let ids=[...r.peers].map(q=>q.racer);r.sim=new RaceSimulation(p.racer,TRACK,ids);for(const q of r.peers){q.cmd={throttle:0};q.pendingBoost=false;}broadcast(r,{type:'start',assistMode:roomMode,course:TRACK.id});}
  else if(m.type==='input'&&p.room?.sim){const t=Date.now();const car=p.room.sim.cars.find(c=>c.id===p.racer);
    if(car.excursion||(m.rescues??0)!==car.rescues){p.cmd={};p.pendingBoost=false;return}
    p.lastInput=t;

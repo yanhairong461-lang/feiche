@@ -58,14 +58,20 @@ for(let j=0;j<220&&replay.c.s<798&&!replay.c.excursion;j++){
 // A 6 m tap can no longer steer the entire bend on its own.
 assert(peak<15&&replay.c.excursion&&replay.c.energy===start.energy);
 console.log('Old high-speed line',{peak,station:replay.c.s,breach:!!replay.c.excursion});
-const safe=solo(TRACK,{s:744,vel:24,lat:-1,gear:2});
-let lo=0,hi=0;
-for(let j=0;j<340&&safe.c.s<815;j++){
-  safe.run(1,{throttle:.8,steer:safe.c.s<748?0:safe.c.s<772?-1:1,drift:true});
-  lo=Math.min(lo,safe.c.slip);hi=Math.max(hi,safe.c.slip);
+// Retain the pre-assist steering trace, then take the same S at a higher speed.
+for(const [mode,vel,gasLevel,begin,swap,turn] of [
+  ['master',24,.8,748,772,1],['standard',29,1,746,771,.95],['easy',29,1,747,772,1]
+]){
+  const safe=solo(TRACK,{s:744,vel,lat:-1,gear:2});
+  safe.r.assistMode=mode;
+  let lo=0,hi=0;
+  for(let j=0;j<340&&safe.c.s<815;j++){
+    safe.run(1,{throttle:gasLevel,steer:safe.c.s<begin?0:safe.c.s<swap?-turn:1,drift:true});
+    lo=Math.min(lo,safe.c.slip);hi=Math.max(hi,safe.c.slip);
+  }
+  assert(safe.c.s>=815&&!safe.c.hits&&lo<-.35&&hi>.35);
+  console.log('PASS controlled switchback',mode,lo*180/Math.PI,hi*180/Math.PI,safe.c.energy);
 }
-assert(safe.c.s>=815&&!safe.c.hits&&lo<-.35&&hi>.35);
-console.log('PASS controlled switchback',lo*180/Math.PI,hi*180/Math.PI,safe.c.energy);
 
 const crash=solo(flat,{s:TRACK.checks[0]-.4,vel:29,lat:4.45,latVel:14,yaw:.51});
 crash.run(1,gas);

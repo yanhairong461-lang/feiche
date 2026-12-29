@@ -1,0 +1,13 @@
+{
+  "errors": [],
+  "snapshots": 0,
+  "session": {
+    "mode": "master",
+    "peak": 52.412879005624056,
+    "two": 77,
+    "emptyBoost": true,
+    "gas": 0,
+    "hits": 2,
+    "cleanPeak": 8.492733056965704
+  }
+}

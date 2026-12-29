@@ -1,3 +1,4 @@
+import {modes,modeOf,roomMode} from './drift-assist.js';
 import {command as neutral,readControls} from './commands.js';
 import {duration} from './nitro.js';
 import {RACERS,TRACK,RaceSimulation,clamp,timeString} from './race.js';
@@ -31,6 +32,29 @@ for(const el of document.querySelectorAll('.gasMode'))el.onclick=()=>{
 pedalStatus();
 let input=neutral();
 let last=performance.now(),first=last,accumulator=0,online=false,sendClock=0;
+let preference='standard';
+try{preference=modeOf(localStorage.getItem('turbo-drift-v4'))}catch{}
+function syncAssist(){
+  race.assistMode=online?roomMode:preference;
+  for(const button of document.querySelectorAll('[data-assist]')){
+    button.disabled=online;
+    button.setAttribute('aria-pressed',String(button.dataset.assist===race.assistMode));
+  }
+}
+for(const group of document.querySelectorAll('.driftOptions')){
+  for(const [mode,label] of Object.entries(modes)){
+    const button=document.createElement('button');
+    button.type='button';button.dataset.assist=mode;button.textContent=label;
+    button.onclick=()=>{
+      if(online||scene==='race'&&!paused)return;
+      clearInput();
+      preference=mode;syncAssist();
+      try{localStorage.setItem('turbo-drift-v4',mode)}catch{}
+    };
+    group.append(button);
+  }
+}
+syncAssist();
 function safe(fn){try{fn();}catch(e){console.error(e);$('error').textContent='游戏暂时无法加载：'+e.message;$('error').classList.remove('hidden');$('loading').classList.add('hidden');}}
 let showroom,opening=0;
 function closeStage(){
@@ -130,7 +154,7 @@ function begin(){
   rooms.close();
   online=false;
   $('roomModal').classList.add('hidden');
-  race=new RaceSimulation(selected);
+  race=new RaceSimulation(selected);syncAssist();
   if(practice){
     race.cars=[race.player];
     Object.assign(race.player,{s:-3,lat:0});
@@ -138,7 +162,7 @@ function begin(){
 $('rank').nextElementSibling.textContent=practice?'/1':'/6';
 updateHUD();scene='race';paused=false;handledFinish=false;clearInput();accumulator=0;renderer.eye=null;renderer.target=null;home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');try{localStorage.setItem('turbo-selected',String(selected));}catch{};}
 $('start').addEventListener('click',begin);
-function back(){format(false);screen('lobby');rooms.close();online=false;$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');renderer.eye=null;}
+function back(){format(false);screen('lobby');rooms.close();online=false;syncAssist();$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');renderer.eye=null;}
 $('back').onclick=back;$('restart').onclick=begin;
 $('pause').onclick=()=>{if(scene==='race'&&race.phase!=='finished'){if(online){$('modalTitle').textContent='联机比赛继续进行';$('modalText').textContent='联机无法暂停全场。可以返回车库退出房间，或关闭提示继续驾驶。';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');clearInput();return;}paused=true;clearInput();$('modalTitle').textContent='比赛暂停';$('modalText').textContent='准备好继续了吗？';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');}};
 $('resume').onclick=()=>{paused=false;clearInput();modal.classList.add('hidden');};
@@ -321,7 +345,7 @@ const roomModal=$('roomModal');
 const roomStatus=$('roomStatus');
 const rooms=new Rooms(d=>{
  if(d.type==='room'){roomStatus.textContent='房间码：'+d.code+' · '+d.players.length+'/6 真人（不足6人由AI补位）';$('roomCode').value=d.code;$('roomPeople').replaceChildren();for(const p of d.players){let row=document.createElement('div');row.className='result';row.textContent=p.name+(p.peer===rooms.peer?'（你）':'')+(p.peer===d.host?' · 房主':'');$('roomPeople').append(row);}$('launchRoom').classList.toggle('hidden',d.host!==rooms.peer||d.active);$('launchRoom').disabled=d.players.length<2;}
- else if(d.type==='start'){if(rooms.racer===null)return;if(d.course!==TRACK.id){rooms.close();roomStatus.textContent='赛道版本不同，请更新服务器和网页。';return;}closeStage();format(false);$('rank').nextElementSibling.textContent='/6';online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
+ else if(d.type==='start'){if(rooms.racer===null)return;if(d.course!==TRACK.id){rooms.close();roomStatus.textContent='赛道版本不同，请更新服务器和网页。';return;}closeStage();format(false);$('rank').nextElementSibling.textContent='/6';online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);syncAssist();updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
  else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.elapsed>=race.elapsed){race.elapsed=d.elapsed;race.countdown=d.countdown;race.phase=d.phase;race.lastEvent=d.lastEvent;race.eventUntil=d.eventUntil;const before=race.player.rescues;race.cars=d.cars;race.player=race.cars.find(c=>c.id===selected);if(before!==race.player.rescues||race.player.excursion)clearInput();race.finishedAt=race.player.finished;if(race.player.finished!==null){race.phase='finished';finish();}}
  else if(d.type==='error')roomStatus.textContent=d.message;
  else if(d.type==='disconnected'){if(online){back();roomModal.classList.remove('hidden');}roomStatus.textContent='连接已断开，请重新创建或加入房间。';}

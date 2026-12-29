@@ -6,16 +6,18 @@ import {RaceSimulation} from '../dist/race.js';
 import {handling} from '../dist/handling.js';
 import {arc,pull} from '../../verification/v3/measure.mjs';
 
+// Historical coefficients and fixed inputs are the unassisted master contract.
 const baseline=JSON.parse(readFileSync(new URL('../../verification/v3/before.json',import.meta.url)));
 const {t100,t200,peak}=pull();
 assert(t100>=1.8&&t100<=2.5&&t200>=5&&t200<=7&&peak>220&&peak<280);
 for(const v of [20,25,30,40,55]){
-  const {R,loss,slip}=arc(v,'tight');
+  const {R,loss,slip}=arc(v,'tight',undefined,'master');
   const old=baseline.rows.find(r=>r.speed===v&&r.mode==='tight').R;
   assert(R<old*.75&&loss>7&&loss<16&&slip>15&&slip<35);
-  assert(arc(v,'counter').R>R*1.3);
+  assert(arc(v,'counter',undefined,'master').R>R*1.3);
 }
 const pad=new Pad(),c=pad.player;
+pad.assistMode='master';
 let launch,jetPeak=0,chargedAt,metres=0;
 for(let i=0;i<1800;i++){
   const on=i>=140&&c.energy<1&&!launch;
@@ -60,6 +62,7 @@ for(const [id,start,release,swap,steer,finish] of [
   [1,54,97,Infinity,.6,135],[2,37,96,Infinity,-1,130],[3,44,112,75,-.8,148]
 ]){
   const r=new RaceSimulation(0,course(id)),p=r.player;
+  r.assistMode='master';
   r.phase='running';r.cars=[p];Object.assign(p,{s:0,lat:0});
   let lo=0,hi=0,offset=0,entry,exit;
   for(let j=0;j<600&&p.s<finish;j++){

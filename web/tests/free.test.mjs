@@ -53,10 +53,10 @@ for(const lat of [-2,2]){
   run({throttle:1},16);
   assert(!c.slide&&c.rearGrip>.96&&!c.hits);
 }
-// Each model receives the same driver-only controls with its own turn-in and release.
+// V3 fixed turn timings in master mode. Each model receives the same driver-only controls with its own turn-in and release.
 const inputs=[[1,157],[.8,159],[1,162],[1,164],[1,164],[1,157]];
 for(const [id,[pressure,release]] of inputs.entries()){
-  const a=bend(id===0?32:18,(_,c)=>c.s<release?-pressure:0,'gas',id);
+  const a=bend(id===0?32:18,(_,c)=>c.s<release?-pressure:0,'gas',id,'master');
   assert(a.s>=205&&!a.hits&&a.peak>=15&&a.peak<30&&a.energy>0);
   console.log('PASS driver',id,'peak',a.peak.toFixed(2),'deg; closest rail',a.slack.toFixed(2),'m');
 }

@@ -1,0 +1,7 @@
+
+> turbo-island-web@0.8.0 test:rooms
+> node tests/rooms.test.mjs
+
+First gate probe 75.67885645121825 1 0
+Reverse probe 89.60415931726848 -0.3055934960574903 0
+PASS: real WebSocket two clients, unique racers, shared authority, two humans and four AI, synchronized movement.

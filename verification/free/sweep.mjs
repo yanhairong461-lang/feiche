@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import {RaceSimulation,TRACK} from '../../web/dist/race.js';
 import {clearance} from '../../web/dist/contacts.js';
 const angle=180/Math.PI;
-export function bend(speed,steer,mode='gas',id=0){
+export function bend(speed,steer,mode='gas',id=0,assistMode){
  const race=new RaceSimulation(id),c=race.player;
+ if(assistMode)race.assistMode=assistMode;
  race.phase='running';race.cars=[c];Object.assign(c,{s:135,lat:0,vel:speed,gear:speed>20?5:4});
  const trace=[];
  let peak=0,grip=1,slack=9;

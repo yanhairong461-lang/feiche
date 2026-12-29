@@ -1,3 +1,4 @@
+import {activeProfile,roomMode} from './drift-assist.js';
 // Shared pure simulation: no DOM, no renderer. Units: metres, seconds.
 // Inputs are serialized commands, suitable for a future authoritative server.
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -39,7 +40,7 @@ function impact(c,strength,x=0,z=0){
   c.hits++;
 }
 
-function drive(c,cmd,data,grade,dt,cfg){
+function drive(c,cmd,data,grade,dt,cfg,assist){
   const brake=clamp(Number(cmd.brake)||0,0,1);
   const gas=brake?0:clamp(Number(cmd.throttle)||0,0,1);
   c.brake=brake;
@@ -65,7 +66,7 @@ function drive(c,cmd,data,grade,dt,cfg){
     const engagement=clamp((before-7)/9,0,1);
     const pressure=fire ? Math.max(c.slide,cmd.drift ? .72 : 0)*engagement*(2-engagement) : 0;
     const transfer=1-pressure*(.86-.54*Math.min(1,(before/64)**2));
-    const power=gas*torque*transfer*(c.shift>0 ? .34 : 1)+(c.boost>0?(cfg.jet??9):0);
+    const power=gas*torque*(transfer+(assist?.power??0)*c.slide*engagement)*(c.shift>0 ? .34 : 1)+(c.boost>0?(cfg.jet??9):0);
     const gripBudget=(fire?24:15)*grip[c.id]*Math.sqrt(Math.max(.19,1-c.traction**2));
     const force=Math.min(gripBudget,power/Math.sqrt(data.mass));
     c.vel=Math.max(0,before+(force-drag-slope)*dt);
@@ -197,7 +198,7 @@ function racingLine(c,cars,track){
 }
 
 export class RaceSimulation{
- constructor(selected=0,track=TRACK,humans=null){this.track=track;this.selected=selected;this.humans=humans?new Set(humans):null;this.reset();}
+ constructor(selected=0,track=TRACK,humans=null){this.assistMode=roomMode;this.track=track;this.selected=selected;this.humans=humans?new Set(humans):null;this.reset();}
  reset(){
  this.elapsed=0;this.countdown=3;this.phase='countdown';this.lastEvent='';this.eventUntil=0;this.finishedAt=null;
  const order=[...RACERS.keys()].filter(x=>x!==this.selected);order.push(this.selected);
@@ -236,7 +237,9 @@ export class RaceSimulation{
    const cmd=c.player?(this.humans?(input[c.id]||{}):input):racingLine(c,this.cars,this.track);
    if(requestBoost(c,cmd,dt)&&c.id===this.selected)this.event('氮气加速');
    const cfg=c.id===0&&this.settings&&!this.humans?this.settings:handling(c.id);
-   if(c.player)drive(c,cmd,data,cur.grade,dt,cfg);
+   const mode=this.humans?roomMode:this.assistMode;
+   const assist=c.player?activeProfile(c.id,mode,cmd,c.vel,c.contact,c.steeredSlide):null;
+   if(c.player)drive(c,cmd,data,cur.grade,dt,cfg,assist);
    else{
      const cruise=Math.min(c.aiSpeed,Math.sqrt(17.5/Math.max(.01,cmd.sharp)));
      const target=cruise+(c.boost>0?9:0)-c.traction*1.6;
@@ -244,7 +247,7 @@ export class RaceSimulation{
      cmd.throttle=clamp((c.id===0 ? .14 : .73)+(target-c.vel)*.23,0,1);
      drive(c,cmd,data,cur.grade,dt,cfg);
    }
-   corner(c,cmd,data,cur,dt,cfg);
+   corner(c,cmd,data,cur,dt,cfg,assist);
    this.boundary(c);
   }
   resolveCars(this.cars,this.track);
