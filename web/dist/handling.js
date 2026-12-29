@@ -15,6 +15,12 @@ const tunes=[fire,...[
   [18.1,.00226,19],[16.6,.00154,15.6]
 ].map(([power,drag,jet])=>Object.freeze({...fire,power,drag,jet,coast:.85}))];
 export function handling(id,player=true){return player||!id?tunes[id]:common}
+// Longitudinal resistance per unit mass (m/s²). Keep the same aerodynamic
+// coefficient under power and on lift. Disengaging drive unloads the gearbox.
+export function coastForces(speed,cfg,mass){
+  return {roll:cfg.coast*.32,air:cfg.drag*speed*speed/mass,
+    engine:Math.min(1,Math.abs(speed)/4)*(.085+.00165*Math.abs(speed))};
+}
 export function engineForce(data,speed,cfg){
   if(cfg.power)return cfg.power/(1+.55*(speed/55)**2);
   const f=Math.abs(speed)/data.top;
@@ -125,8 +131,14 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
   c.traction=Math.min(1,Math.abs(Math.sin(c.slip))*2.1)*sliding;
   // The handbrake does work as pressure rises. Releasing it gives no impulse.
   const transfer=Math.max(0,c.slide-lastPressure);
-  const loss=v3?cfg.driftDrag*(Math.min(speed,42)*.165*transfer/dt+
-    c.traction*1.65+Math.sin(c.slip)**2*2.2+sliding*.44):
+  // Unpowered rear wheels need less locking torque. At large slip the
+  // full scrub returns. These terms only dissipate kinetic energy.
+  const free=c.player&&!c.throttle&&!c.brake&&!c.boost;
+  const severity=ease(Math.min(1,Math.max(0,(Math.abs(c.slip)-.44)/.29)));
+  const entry=free?mix(.042,.165,severity):.165;
+  const scrubScale=free?mix(.46,1,severity):1;
+  const loss=v3?cfg.driftDrag*(Math.min(speed,42)*entry*transfer/dt+
+    (c.traction*1.65+Math.sin(c.slip)**2*2.2+sliding*.44)*scrubScale):
     cfg.loss*c.traction+Math.sin(c.slip)**2*4+sliding*(.16+fast*2.3);
   // No added thrust. Keep most of the initial scrub at lower speeds.
   const relief=(assist?.loss??0)*Math.min(1,speed/36);

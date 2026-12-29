@@ -125,7 +125,7 @@ function advance(input){
 }
 function render(now){
   const held=new Set([...keys,...touch.values()]);
-  let input=readControls(held,new Map(),0,false);
+  let input=readControls(held,new Map());
   document.querySelectorAll('[data-key]').forEach(b=>b.classList.toggle('active',held.has(b.dataset.key)));
   bank+=Math.min(.16,(now-last)/1000);last=now;
   while(bank>=dt){

@@ -10,25 +10,7 @@ const ui=$('raceUI'),home=$('home'),modal=$('modal');
 let renderer,selected=0,race=new RaceSimulation(0),scene='home',paused=false,handledFinish=false;
 const sound=raceAudio($('audio'));
 const keys=new Set(),pedals=new Map();
-const steering=new Map();
-let boostPulse=false,locked=false,tapGas=true;
-try{tapGas=localStorage.getItem('turbo-pedal')!=='hold'}catch{}
-function pedalStatus(){
-  $('hint').textContent=(tapGas?'点按油门开关':'按住油门起步')+' · 长按刹车倒车 · 漂移半槽可喷射';
-  $('throttle').classList.toggle('locked',locked);
-  $('throttle').setAttribute('aria-pressed',String(locked));
-  $('gasHint').textContent=tapGas?(locked?'再点松开':'点按'):'按住';
-  for(const el of document.querySelectorAll('.gasMode')){
-    el.textContent=tapGas?'油门   ·   点按保持（推荐） ⇄':'油门   ·   长按加速 ⇄';
-    el.setAttribute('aria-pressed',String(tapGas));
-  }
-}
-function unlock(){if(locked){locked=false;pedalStatus()}}
-for(const el of document.querySelectorAll('.gasMode'))el.onclick=()=>{
-  clearInput();tapGas=!tapGas;pedalStatus();
-  try{localStorage.setItem('turbo-pedal',tapGas?'tap':'hold')}catch{}
-};
-pedalStatus();
+let boostPulse=false;
 let input=neutral();
 let last=performance.now(),first=last,accumulator=0,online=false,sendClock=0;
 function safe(fn){try{fn();}catch(e){console.error(e);$('error').textContent='游戏暂时无法加载：'+e.message;$('error').classList.remove('hidden');$('loading').classList.add('hidden');}}
@@ -84,9 +66,8 @@ try{let saved=Number(localStorage.getItem('turbo-selected'));if(Number.isInteger
 selectRacer(selected);
 openStage();
 function clearInput(){
-  unlock();keys.clear();
+  keys.clear();
   pedals.clear();
-  steering.clear();
   boostPulse=false;
   input=neutral();
   if(online)rooms.send({type:'input',rescues:race.player.rescues,...input});
@@ -143,67 +124,35 @@ $('back').onclick=back;$('restart').onclick=begin;
 $('pause').onclick=()=>{if(scene==='race'&&race.phase!=='finished'){if(online){$('modalTitle').textContent='联机比赛继续进行';$('modalText').textContent='联机无法暂停全场。可以返回车库退出房间，或关闭提示继续驾驶。';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');clearInput();return;}paused=true;clearInput();$('modalTitle').textContent='比赛暂停';$('modalText').textContent='准备好继续了吗？';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');}};
 $('resume').onclick=()=>{paused=false;clearInput();modal.classList.add('hidden');};
 function finish(){if(handledFinish)return;handledFinish=true;clearInput();$('modalTitle').textContent=race.rank()===1?'夺得冠军！':'比赛完成！';$('modalText').textContent='第 '+race.rank()+' 名 · '+timeString(race.finishedAt??race.elapsed);let wrap=$('results');wrap.replaceChildren();race.ranking().forEach((c,i)=>{let row=document.createElement('div');row.className='result'+(c.id===race.player.id?' me':'');let name=document.createElement('span'),status=document.createElement('span');name.textContent=`${i+1}  ${RACERS[c.id].name}${c.player?'（你）':''}`;status.textContent=c.finished!==null?timeString(c.finished):'竞速中';row.append(name,status);wrap.appendChild(row);});$('resume').classList.add('hidden');modal.classList.remove('hidden');}
-const steer=$('steer');
-function steerAt(e){
-  const r=steer.getBoundingClientRect();
-  const value=clamp((e.clientX-r.left-r.width/2)/(r.width*.38),-1,1);
-  steering.set(e.pointerId,Math.sign(value)*Math.max(0,(Math.abs(value)-.055)/.945));
-}
-steer.addEventListener('pointerdown',e=>{
-  if(paused||!modal.classList.contains('hidden'))return;
-  e.preventDefault();
-  steer.setPointerCapture(e.pointerId);
-  steerAt(e);
-});
-steer.addEventListener('pointermove',e=>{if(steering.has(e.pointerId))steerAt(e)});
-for(const event of ['pointerup','pointercancel','lostpointercapture']){
-  steer.addEventListener(event,e=>{
-    if(steering.delete(e.pointerId)&&event!=='pointerup')clearInput();
-  });
-}
-const pedalIds=['drift','boost','throttle','brake'];
-let lastToggle=-Infinity;
-function press(id,pointer,down){
-  const other=[...pedals].filter(([p])=>p!==pointer).map(([,v])=>v);
-  pedals.set(pointer,id);
-  if(id==='brake'){unlock();boostPulse=false;lastToggle=-Infinity}
-  if(id==='boost')boostPulse=true;
-  // A locked accelerator changes only on a fresh press, never on a slide across it.
-  if(id==='throttle'&&tapGas&&down&&!other.includes('throttle')&&!other.includes('brake')&&!keys.has('s')&&!keys.has('arrowdown')){
-    const now=performance.now();
-    if(now-lastToggle<165)return;
-    lastToggle=now;
-    locked=!locked;
-    pedalStatus();
-  }
-}
-for(const id of pedalIds){
+// Each contact owns one button. Directions, brake and nitro need a fresh
+// press. Only the adjacent throttle and drift pads allow a continuous roll.
+for(const id of ['left','right','throttle','drift','brake','boost']){
   const button=$(id);
   button.addEventListener('pointerdown',e=>{
-    if(paused||!modal.classList.contains('hidden')||e.button!==0||race.player.excursion)return;
+    if(paused||unfocused||!modal.classList.contains('hidden')||e.button!==0||race.player.excursion)return;
     e.preventDefault();
     button.setPointerCapture(e.pointerId);
-    press(id,e.pointerId,true);
+    pedals.set(e.pointerId,id);
+    if(id==='boost')boostPulse=true;
+    if(id==='brake')boostPulse=false;
   });
   button.addEventListener('pointermove',e=>{
     if(!pedals.has(e.pointerId))return;
-    const x=e.clientX,y=e.clientY;
-    for(const name of pedalIds){
+    const inside=(name,padding)=>{
       const r=$(name).getBoundingClientRect();
-      if(x>r.left+5&&x<r.right-5&&y>r.top+5&&y<r.bottom-5){
-        if(name!==pedals.get(e.pointerId))press(name,e.pointerId,false);
-        return;
-      }
+      return e.clientX>=r.left-padding&&e.clientX<=r.right+padding&&
+        e.clientY>=r.top-padding&&e.clientY<=r.bottom+padding;
+    };
+    if(id==='drift'||id==='throttle'){
+      const other=id==='drift'?'throttle':'drift';
+      pedals.set(e.pointerId,inside(id,0)?id:inside(other,0)?other:null);
+    }else if(!inside(id,5)){
+      pedals.delete(e.pointerId);
     }
-    const cur=pedals.get(e.pointerId);
-    if(!cur)return;
-    const r=$(cur).getBoundingClientRect();
-    if(x<r.left-12||x>r.right+12||y<r.top-12||y>r.bottom+12)pedals.set(e.pointerId,null);
   });
   for(const ev of ['pointerup','pointercancel','lostpointercapture']){
     button.addEventListener(ev,e=>{
-      if(!pedals.delete(e.pointerId))return;
-      if(ev!=='pointerup')clearInput();
+      if(pedals.delete(e.pointerId)&&ev!=='pointerup')clearInput();
     });
   }
 }
@@ -218,7 +167,6 @@ window.addEventListener('keydown',e=>{
   if(!modal.classList.contains('hidden'))return;
   if(['arrowleft','arrowright',' ','shift','arrowup','arrowdown','w','s','a','d','b'].includes(key))e.preventDefault();
   if(key==='b'&&!e.repeat)boostPulse=true;
-  if(key==='s'||key==='arrowdown')unlock();
   keys.add(key);
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -276,13 +224,9 @@ function mini(){
 }
 function controls(){
   const enabled=!race.player.excursion&&!unfocused&&!document.hidden&&modal.classList.contains('hidden');
-  // Most recent direction wins. Lifting that thumb restores any remaining contact.
-  let steerTouch=0;
-  for(const value of steering.values())steerTouch=value;
-  input=enabled?readControls(keys,pedals,steerTouch,boostPulse,tapGas,locked):neutral();
+  input=enabled?readControls(keys,pedals,boostPulse):neutral();
   $('left').classList.toggle('active',input.steer>.1);
   $('right').classList.toggle('active',input.steer<-.1);
-  $('steerDot').style.left=(50-input.steer*30)+'%';
   for(const id of ['drift','boost','brake','throttle'])$(id).classList.toggle('active',Boolean(input[id]));
 }
 function updateHUD(){const p=race.player;$('rank').textContent=race.rank();$('lap').textContent=race.lap()+'/3';$('timer').textContent=timeString(race.elapsed);$('speed').textContent=String(Math.round(Math.abs(p.vel)*3.6));

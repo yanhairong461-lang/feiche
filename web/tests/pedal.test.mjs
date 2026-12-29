@@ -13,13 +13,42 @@ function solo(track=flat,init={}){
   return {r,c,run:(n,input)=>{for(let j=0;j<n;j++)r.step(dt,input)}};
 }
 const gas={throttle:1};
-const keys=new Set(),press=new Map([[1,'drift']]);
-assert.deepEqual(readControls(keys,press,-1,false,true,true),{throttle:1,brake:0,steer:1,drift:true,boost:false});
-press.set(1,'brake');
-assert.equal(readControls(keys,press,0,false,true,true).throttle,0);
-press.set(1,'throttle');
-assert.equal(readControls(keys,press,0,false,true,false).throttle,0);
-assert.equal(readControls(keys,press,0,false,false,false).throttle,1);
+const keys=new Set(),press=new Map([[1,'left'],[2,'drift']]);
+assert.deepEqual(readControls(keys,press),{throttle:0,brake:0,steer:1,drift:true,boost:false});
+press.set(3,'right');
+assert.equal(readControls(keys,press).steer,-1);
+press.delete(3);press.set(2,'throttle');
+assert.equal(readControls(keys,press).throttle,1);
+press.set(3,'brake');
+assert.equal(readControls(keys,press).throttle,0);
+press.clear();
+assert.equal(readControls(keys,press).throttle,0);
+for(const [key,steer] of [['a',1],['arrowleft',1],['d',-1],['arrowright',-1]]){
+  assert.equal(readControls(new Set([key]),press).steer,steer);
+}
+
+// With no nitro or pedal, both drift and ordinary rolling have zero
+// longitudinal engine drive. Compare identical straight starts on all six.
+for(let id=0;id<6;id++){
+  const exercise=cmd=>{
+    const sim=new RaceSimulation(id,flat),car=sim.player;
+    sim.phase='running';sim.cars=[car];
+    Object.assign(car,{s:0,lat:0,vel:30,gear:3,load:1});
+    for(let step=0;step<30;step++){
+      sim.step(dt,cmd);
+      assert.equal(car.motorDrive,0);
+      assert.equal(car.throttle,0);
+      assert.equal(car.brake,cmd.brake??0);
+    }
+    assert(car.load<.01);
+    const v=car.vel;
+    sim.step(dt,{throttle:1});
+    assert(car.motorDrive>0);
+    return v;
+  };
+  const glide=exercise({}),slide=exercise({drift:true,steer:1}),stop=exercise({brake:1});
+  assert(30>glide&&glide>slide&&slide>stop);
+}
 
 const {run,c}=solo();
 run(300,gas);const five=c.vel;

@@ -11,7 +11,7 @@ export const RACERS=[
  {name:'石墩',car:'林虎号',color:'#79a948',accent:'#d6bf84',top:21.9,acc:6.9,handling:.88,mass:1.38,desc:'稳定 · 重型越野皮卡'},
  {name:'泡泡',car:'深蓝号',color:'#278ce8',accent:'#aef0ff',top:23.0,acc:7.5,handling:1.06,mass:1,desc:'均衡 · 水翼式赛车'}
 ];
-import {corner,dynamics,grip,contact,handling,engineForce} from './handling.js';
+import {corner,dynamics,grip,contact,handling,coastForces,engineForce} from './handling.js';
 import {requestBoost,creditDrift,minimum} from './nitro.js';
 import {TRACK} from './course.js';
 export {TRACK,buildTrack,trackElevation} from './course.js';
@@ -50,6 +50,7 @@ function drive(c,cmd,data,grade,dt,cfg,assist){
   const gas=brake?0:clamp(Number(cmd.throttle)||0,0,1);
   c.brake=brake;
   c.throttle=gas;
+  c.motorDrive=0;
   const before=c.vel;
   // Light cars are tyre-limited too. Do not amplify braking below nominal mass.
   const braking=cfg.power?(22+.005*before*before)/Math.sqrt(Math.max(1,data.mass)):13.8/Math.sqrt(data.mass);
@@ -62,6 +63,7 @@ function drive(c,cmd,data,grade,dt,cfg,assist){
     const reverse=data.acc*.6;
     c.vel=Math.min(0,before+(reverse*((before/5.7)**2-brake)-slope*.32)*dt);
     c.throttle=brake*.64;
+    c.motorDrive=-reverse*brake;
   }else if(before<0&&gas){
     c.vel=Math.min(0,before+braking*dt);
   }else if(gas||c.boost>0){
@@ -73,10 +75,15 @@ function drive(c,cmd,data,grade,dt,cfg,assist){
     const pressure=fire ? Math.max(c.slide,cmd.drift ? .72 : 0)*engagement*(2-engagement) : 0;
     const coupling=cmd.drift?pressure:pressure*pressure;
     const transfer=1-coupling*(.86-.54*Math.min(1,(before/64)**2));
-    const power=gas*torque*(transfer+(assist?.power??0)*c.slide*engagement)*(c.shift>0 ? .34 : 1)+(c.boost>0?(cfg.jet??9):0);
+    const motor=gas*torque*(transfer+(assist?.power??0)*c.slide*engagement)*(c.shift>0 ? .34 : 1);
+    const power=motor+(c.boost>0?(cfg.jet??9):0);
     const gripBudget=(fire?24:22)*grip[c.id]*Math.sqrt(Math.max(.19,1-c.traction**2));
     const force=Math.min(gripBudget,power/Math.sqrt(data.mass));
+    c.motorDrive=Math.min(gripBudget,motor/Math.sqrt(data.mass));
     c.vel=Math.max(0,before+(force-drag-slope)*dt);
+  }else if(c.player&&before>0){
+    const {roll,air,engine}=coastForces(before,cfg,data.mass);
+    c.vel=Math.max(0,before-(roll+air+engine+slope)*dt);
   }else{
     // A stopped car holds position on a slope.
     c.vel=Math.sign(before)*Math.max(0,Math.abs(before)-Math.max(.42,drag+slope*Math.sign(before))*dt);
@@ -102,7 +109,7 @@ function drivetrain(c,data,grade,dt){
     if(c.gear>old&&c.load>.52)c.pop=.094;
   }
   if(c.id!==1&&c.id!==3&&c.load>.72&&c.throttle===0&&fraction>.6&&!c.brake&&!c.pop)c.pop=.09;
-  const load=clamp(c.throttle*(.98-.25*fraction)+grade*1.2+(c.boost>0 ? .45 : 0),0,1);
+  const load=clamp(c.throttle*(.98-.25*fraction+grade*1.2)+(c.boost>0 ? .45 : 0),0,1);
   c.load+=(load-c.load)*(1-Math.exp(-dt*17));
   const ratio=c.gear<0?.38:(c.id===1||c.id===3)?1:ratios[c.gear-1];
   const revs=clamp(fraction/ratio+.12*c.load*(1-Math.min(1,fraction/ratio)),0,1);
@@ -145,7 +152,7 @@ function rail(c,sim){
   // A severe normal impact breaks away the timber panel. Ordinary side rubs stay inside.
   if(outward*Math.sqrt(mass)>9.4&&c.vel>19){
     c.excursion=.001;c.breach=c.s;c.drop=0;c.down=0;
-    c.vel*=.58;c.latVel*=.53;c.boost=0;c.drift=false;c.throttle=0;
+    c.vel*=.58;c.latVel*=.53;c.boost=0;c.drift=false;c.throttle=0;c.motorDrive=0;
     return;
   }
   c.lat=sign*edge;
@@ -274,7 +281,7 @@ export class RaceSimulation{
     drivetrain(c,RACERS[c.id],this.track.at(c.s).grade,dt);
     checkpoint(c,c.prevS,this.track);
     if(c.laps===3){
-      c.finished=this.elapsed;c.vel=0;c.boost=0;c.drift=false;c.throttle=0;
+      c.finished=this.elapsed;c.vel=0;c.boost=0;c.drift=false;c.throttle=0;c.motorDrive=0;
       if(c.id===this.selected)this.finishedAt=this.elapsed;
       if(!this.humans&&c.player)this.phase='finished';
     }
