@@ -1,0 +1,125 @@
+18:23:05 | INFO: Data are loaded, start creating Blender stuff
+18:23:05 | INFO: Blender create Mesh node arm_l
+18:23:05 | INFO: Blender create Mesh node arm_l.001
+18:23:05 | INFO: Blender create Mesh node feel_l
+18:23:05 | INFO: Blender create Mesh node feel_r
+18:23:05 | INFO: Blender create Mesh node helmet
+18:23:05 | INFO: Blender create Mesh node pilot
+18:23:05 | INFO: glTF import finished in 0.04s
+18:23:05 | INFO: Data are loaded, start creating Blender stuff
+18:23:05 | INFO: Blender create Mesh node brake_lights
+18:23:05 | INFO: Blender create Mesh node coachwork
+18:23:05 | INFO: Blender create Mesh node running_lights
+18:23:05 | INFO: Blender create Mesh node seat
+18:23:05 | INFO: Blender create Mesh node Torus
+18:23:05 | INFO: Blender create Mesh node lunar_tread
+18:23:05 | INFO: glTF import finished in 0.04s
+FIT 0 0
+CUSHION_NEAREST_SAMPLED_VERTEX_MM 1.27
+arm_l steering 151 [(0.13, 0.26), (-0.53, -0.42), (1.13, 1.34)]
+arm_l pilot 58 [(0.08, 0.26), (-0.02, 0.1), (1.15, 1.32)]
+arm_r steering 155 [(-0.26, -0.13), (-0.53, -0.42), (1.13, 1.34)]
+arm_r pilot 100 [(-0.28, -0.08), (-0.23, 0.1), (1.13, 1.32)]
+helmet pilot 77 [(-0.25, 0.17), (-0.18, 0.07), (1.4, 1.49)]
+pilot seat 71 [(-0.2, 0.25), (-0.24, 0.21), (1.06, 1.17)]
+PASS GRIPS AND HEAD 0 0
+FIT 0 -1
+CUSHION_NEAREST_SAMPLED_VERTEX_MM 1.27
+arm_l steering 108 [(0.11, 0.27), (-0.53, -0.41), (1.07, 1.25)]
+arm_l pilot 61 [(0.08, 0.28), (-0.11, 0.11), (1.1, 1.3)]
+arm_r steering 143 [(-0.25, -0.12), (-0.54, -0.41), (1.22, 1.43)]
+arm_r pilot 93 [(-0.29, -0.08), (-0.14, 0.11), (1.16, 1.34)]
+helmet pilot 144 [(-0.25, 0.19), (-0.17, 0.23), (1.4, 1.52)]
+pilot seat 71 [(-0.2, 0.25), (-0.24, 0.21), (1.06, 1.17)]
+PASS GRIPS AND HEAD 0 -1
+FIT 0 -0.7
+CUSHION_NEAREST_SAMPLED_VERTEX_MM 1.27
+arm_l steering 122 [(0.12, 0.28), (-0.53, -0.42), (1.08, 1.28)]
+arm_l pilot 60 [(0.08, 0.28), (-0.03, 0.1), (1.14, 1.3)]
+arm_r steering 161 [(-0.26, -0.12), (-0.54, -0.42), (1.2, 1.41)]
+arm_r pilot 94 [(-0.29, -0.08), (-0.14, 0.1), (1.16, 1.33)]
+helmet pilot 128 [(-0.35, 0.21), (-0.16, 0.18), (1.4, 1.5)]
+pilot seat 71 [(-0.2, 0.25), (-0.24, 0.21), (1.06, 1.17)]
+PASS GRIPS AND HEAD 0 -0.7
+FIT 0 0.7
+CUSHION_NEAREST_SAMPLED_VERTEX_MM 1.27
+arm_l steering 156 [(0.12, 0.26), (-0.54, -0.42), (1.2, 1.41)]
+arm_l pilot 56 [(0.08, 0.25), (-0.03, 0.1), (1.16, 1.33)]
+arm_r steering 125 [(-0.28, -0.12), (-0.53, -0.42), (1.08, 1.28)]
+arm_r pilot 104 [(-0.29, -0.08), (-0.22, 0.1), (1.09, 1.3)]
+helmet pilot 69 [(-0.23, 0.2), (-0.19, -0.01), (1.4, 1.5)]
+pilot seat 71 [(-0.2, 0.25), (-0.24, 0.21), (1.06, 1.17)]
+PASS GRIPS AND HEAD 0 0.7
+FIT 0 1
+CUSHION_NEAREST_SAMPLED_VERTEX_MM 1.27
+arm_l steering 142 [(0.12, 0.25), (-0.54, -0.41), (1.22, 1.43)]
+arm_l pilot 56 [(0.08, 0.25), (-0.03, 0.1), (1.16, 1.34)]
+arm_r steering 112 [(-0.27, -0.11), (-0.53, -0.41), (1.07, 1.25)]
+arm_r pilot 132 [(-0.31, -0.08), (-0.32, 0.11), (1.08, 1.29)]
+helmet pilot 62 [(-0.2, 0.19), (-0.19, -0.01), (1.4, 1.5)]
+pilot seat 71 [(-0.2, 0.25), (-0.24, 0.21), (1.06, 1.17)]
+PASS GRIPS AND HEAD 0 1
+18:23:05 | INFO: Data are loaded, start creating Blender stuff
+18:23:05 | INFO: Blender create Mesh node arm_l
+18:23:05 | INFO: Blender create Mesh node arm_l.001
+18:23:05 | INFO: Blender create Mesh node feel_l
+18:23:05 | INFO: Blender create Mesh node feel_r
+18:23:05 | INFO: Blender create Mesh node helmet
+18:23:05 | INFO: Blender create Mesh node pilot
+18:23:05 | INFO: glTF import finished in 0.02s
+18:23:05 | INFO: Data are loaded, start creating Blender stuff
+18:23:05 | INFO: Blender create Mesh node brake_lights
+18:23:05 | INFO: Blender create Mesh node coachwork
+18:23:05 | INFO: Blender create Mesh node running_lights
+18:23:05 | INFO: Blender create Mesh node seat
+18:23:05 | INFO: Blender create Mesh node Torus
+18:23:05 | INFO: Blender create Mesh node lunar_tread
+18:23:05 | INFO: glTF import finished in 0.03s
+FIT 1 0
+CUSHION_NEAREST_SAMPLED_VERTEX_MM 20.04
+arm_l steering 127 [(0.13, 0.26), (-0.53, -0.42), (1.13, 1.34)]
+arm_l pilot 41 [(0.09, 0.27), (-0.02, 0.1), (1.15, 1.32)]
+arm_r steering 128 [(-0.26, -0.13), (-0.53, -0.42), (1.13, 1.34)]
+arm_r pilot 76 [(-0.3, -0.09), (-0.23, 0.1), (1.13, 1.32)]
+helmet pilot 51 [(-0.33, 0.17), (-0.16, 0.07), (1.4, 1.52)]
+pilot seat 52 [(-0.2, 0.26), (-0.27, 0.2), (1.05, 1.17)]
+PASS GRIPS AND HEAD 1 0
+FIT 1 -1
+CUSHION_NEAREST_SAMPLED_VERTEX_MM 20.04
+arm_l steering 100 [(0.11, 0.27), (-0.54, -0.41), (1.07, 1.25)]
+arm_l pilot 43 [(0.09, 0.27), (-0.11, 0.11), (1.1, 1.3)]
+arm_r steering 120 [(-0.26, -0.11), (-0.53, -0.42), (1.22, 1.44)]
+arm_r pilot 68 [(-0.29, -0.09), (-0.14, 0.1), (1.16, 1.34)]
+helmet pilot 97 [(-0.36, 0.19), (-0.14, 0.17), (1.4, 1.51)]
+pilot seat 52 [(-0.2, 0.26), (-0.27, 0.2), (1.05, 1.17)]
+PASS GRIPS AND HEAD 1 -1
+FIT 1 -0.7
+CUSHION_NEAREST_SAMPLED_VERTEX_MM 20.04
+arm_l steering 103 [(0.12, 0.27), (-0.54, -0.42), (1.07, 1.28)]
+arm_l pilot 41 [(0.09, 0.27), (-0.03, 0.1), (1.14, 1.3)]
+arm_r steering 133 [(-0.26, -0.12), (-0.54, -0.42), (1.2, 1.41)]
+arm_r pilot 67 [(-0.29, -0.09), (-0.14, 0.1), (1.16, 1.33)]
+helmet pilot 86 [(-0.35, 0.21), (-0.17, 0.12), (1.4, 1.51)]
+pilot seat 52 [(-0.2, 0.26), (-0.27, 0.2), (1.05, 1.17)]
+PASS GRIPS AND HEAD 1 -0.7
+FIT 1 0.7
+CUSHION_NEAREST_SAMPLED_VERTEX_MM 20.04
+arm_l steering 132 [(0.12, 0.26), (-0.54, -0.42), (1.2, 1.41)]
+arm_l pilot 35 [(0.09, 0.27), (-0.03, 0.1), (1.16, 1.33)]
+arm_r steering 105 [(-0.27, -0.12), (-0.54, -0.42), (1.07, 1.28)]
+arm_r pilot 83 [(-0.31, -0.09), (-0.23, 0.1), (1.09, 1.3)]
+helmet pilot 47 [(-0.29, 0.19), (-0.18, -0.02), (1.4, 1.53)]
+pilot seat 52 [(-0.2, 0.26), (-0.27, 0.2), (1.05, 1.17)]
+PASS GRIPS AND HEAD 1 0.7
+FIT 1 1
+CUSHION_NEAREST_SAMPLED_VERTEX_MM 20.04
+arm_l steering 120 [(0.11, 0.26), (-0.53, -0.42), (1.22, 1.44)]
+arm_l pilot 35 [(0.09, 0.25), (-0.03, 0.1), (1.16, 1.34)]
+arm_r steering 104 [(-0.27, -0.11), (-0.54, -0.41), (1.07, 1.25)]
+arm_r pilot 92 [(-0.31, -0.09), (-0.32, 0.11), (1.08, 1.3)]
+helmet pilot 48 [(-0.21, 0.18), (-0.18, -0.02), (1.4, 1.5)]
+pilot seat 52 [(-0.2, 0.26), (-0.27, 0.2), (1.05, 1.17)]
+PASS GRIPS AND HEAD 1 1
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

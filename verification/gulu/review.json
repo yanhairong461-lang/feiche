@@ -1,0 +1,15 @@
+{
+  "checked": 44,
+  "fallback": {
+    "engine": "three.js r175",
+    "quality": "mobile",
+    "angle": "0.0000",
+    "draws": "40",
+    "tris": "80367",
+    "textures": "20",
+    "driver": "3",
+    "source": "v21"
+  },
+  "previous": "pilot",
+  "errors": []
+}

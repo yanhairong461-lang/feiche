@@ -31,7 +31,7 @@ async function pair(load,name,lod,pilot){
 }
 
 export async function loadPair(load,id,experiment=false){
-  const pilot=experiment&&(id===0||id===1||id===2);
+  const pilot=experiment&&(id===0||id===1||id===2||id===3);
   const model=await pair(load,names[id],0,pilot);
   if(pilot&&id===0){
     const head=model.getObjectByName('helmet');
@@ -44,12 +44,13 @@ export async function loadPair(load,id,experiment=false){
     }
     model.userData.mika=true;
   }
-  if(pilot&&id===2){
+  if(pilot&&(id===2||id===3)){
     for(const part of ['helmet','pilot','arm_l','arm_r','seat','steering','brake_lights','running_lights',
       'wheel_front_l','wheel_front_r','wheel_back_l','wheel_back_r']){
-      if(!model.getObjectByName(part)?.isMesh)throw Error('Missing Shanshan component '+part);
+      if(!model.getObjectByName(part)?.isMesh)throw Error('Missing '+names[id]+' component '+part);
     }
-    model.userData.shanshan=true;
+    if(id===3&&(!model.getObjectByName('feel_l')||!model.getObjectByName('feel_r')))throw Error('Missing feelers');
+    model.userData[names[id]]=true;
   }
   const nodes=[];
   model.traverse(node=>{if(node.isMesh)nodes.push(node)});
@@ -112,6 +113,10 @@ export function seatDriver(model,id){
       // The lightning crest sits high and the driver's chin clears a raised fist.
       head.position.x=headRest.x+lean*.2;
       head.rotation.set(.014*wave+(boost ? .044:0),head.rotation.y*.58,-lean*.48,'YXZ');
+    }
+    if(model.userData.gulu){
+      head.position.x=headRest.x+lean*.35;
+      head.rotation.set(.018*wave+(boost ? .038:0),head.rotation.y*.69,-lean*.67,'YXZ');
     }
     body.rotation.z=-lean*.45;
     body.scale.y=1+.009*wave;

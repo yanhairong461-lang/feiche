@@ -1,0 +1,36 @@
+16:14:23 | INFO: Data are loaded, start creating Blender stuff
+16:14:23 | INFO: Blender create Mesh node 0
+16:14:25 | INFO: glTF import finished in 1.20s
+00:05.875  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:07.250  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\raw_driver_front.png'
+PASS OPTIX raw_driver front
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:08.203  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\raw_driver_side.png'
+PASS OPTIX raw_driver side
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:09.297  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\raw_driver_rear.png'
+PASS OPTIX raw_driver rear
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:10.141  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\raw_driver_upper.png'
+PASS OPTIX raw_driver upper
+16:14:31 | INFO: Data are loaded, start creating Blender stuff
+16:14:31 | INFO: Blender create Mesh node 0
+16:14:32 | INFO: glTF import finished in 1.10s
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:12.266  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\raw_car_front.png'
+PASS OPTIX raw_car front
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:12.953  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\raw_car_side.png'
+PASS OPTIX raw_car side
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:13.688  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\raw_car_rear.png'
+PASS OPTIX raw_car rear
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:14.625  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\raw_car_upper.png'
+PASS OPTIX raw_car upper
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

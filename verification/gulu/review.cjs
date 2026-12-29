@@ -1,0 +1,27 @@
+const {chromium}=require('playwright-core')
+const {pathToFileURL}=require('node:url'),path=require('node:path')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+  const p=await b.newPage({viewport:{width:1180,height:860}})
+  await p.goto(pathToFileURL(path.join(__dirname,'review.html')).href)
+  const count=await p.evaluate(()=>[document.images.length,[...document.images].filter(i=>!i.naturalWidth).map(i=>i.src)])
+  assert(count[0]===44&&count[1].length===0,JSON.stringify(count))
+  await p.locator('main section').first().screenshot({path:path.join(__dirname,'summary.jpg'),quality:93})
+  const mobile=await b.newPage({viewport:{width:393,height:852},isMobile:true,hasTouch:true})
+  const errors=[]
+  mobile.on('pageerror',e=>errors.push(e.message))
+  await mobile.route('**/lobby/gulu.glb',r=>r.abort())
+  await mobile.goto('http://127.0.0.1:8021/?fleet=pilot&quality=mobile')
+  await mobile.locator('.racer').nth(3).tap()
+  await mobile.waitForSelector('#stage[data-driver="3"][data-source="v21"]')
+  const result=await mobile.locator('#stage').evaluate(c=>({...c.dataset}))
+  await mobile.locator('.racer').nth(2).tap()
+  await mobile.waitForSelector('#stage[data-driver="2"][data-source="pilot"]')
+  assert.deepEqual(errors,[])
+  fs.writeFileSync(path.join(__dirname,'review.json'),JSON.stringify({checked:count[0],fallback:result,previous:'pilot',errors},null,2))
+  console.log('PASS 44 photos and lobby fallback')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

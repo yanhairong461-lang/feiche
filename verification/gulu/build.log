@@ -1,0 +1,140 @@
+SOURCE gulu_raw ec82507319e30d4bf221644cc4b9e0ea4fb3d7a933d2fc656c2b1c10ec7b33fa
+18:22:22 | INFO: Data are loaded, start creating Blender stuff
+18:22:22 | INFO: Blender create Mesh node 0
+18:22:22 | INFO: glTF import finished in 0.81s
+helmet 4650
+feel_l 461
+feel_r 461
+pilot 1310
+arm_l 568
+SOURCE gulu_ufo_kart_raw 512c2a551a2856fb337a7cbfbffa559ec320eae536951759c93f3d6a2fa114fc
+18:22:31 | INFO: Data are loaded, start creating Blender stuff
+18:22:31 | INFO: Blender create Mesh node 0
+18:22:32 | INFO: glTF import finished in 0.82s
+coachwork 4350
+brake_lights 350
+running_lights 270
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+18:22:36 | INFO: Starting glTF 2.0 export
+18:22:36 | INFO: Extracting primitive: arm_l
+18:22:36 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Extracting primitive: arm_l.001
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Extracting primitive: feel_l
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Extracting primitive: feel_r
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Extracting primitive: helmet
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Extracting primitive: pilot
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Finished glTF 2.0 export in 0.1228935718536377 s
+
+PASS driver 0 8354 457088
+18:22:36 | INFO: Starting glTF 2.0 export
+18:22:36 | INFO: Extracting primitive: brake_lights
+18:22:36 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Extracting primitive: coachwork
+18:22:36 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Extracting primitive: running_lights
+18:22:36 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Extracting primitive: seat
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Extracting primitive: Torus
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Extracting primitive: lunar_tread
+18:22:36 | INFO: Primitives created: 1
+18:22:36 | INFO: Finished glTF 2.0 export in 0.14600801467895508 s
+
+REPAIRED kart 0 1
+PASS kart 0 12602 483880
+SOURCE gulu_raw ec82507319e30d4bf221644cc4b9e0ea4fb3d7a933d2fc656c2b1c10ec7b33fa
+18:22:37 | INFO: Data are loaded, start creating Blender stuff
+18:22:37 | INFO: Blender create Mesh node 0
+18:22:37 | INFO: glTF import finished in 0.81s
+helmet 2050
+feel_l 184
+feel_r 183
+pilot 580
+arm_l 282
+SOURCE gulu_ufo_kart_raw 512c2a551a2856fb337a7cbfbffa559ec320eae536951759c93f3d6a2fa114fc
+18:22:45 | INFO: Data are loaded, start creating Blender stuff
+18:22:45 | INFO: Blender create Mesh node 0
+18:22:46 | INFO: glTF import finished in 0.80s
+coachwork 2100
+brake_lights 145
+running_lights 124
+18:22:50 | INFO: Starting glTF 2.0 export
+18:22:50 | INFO: Extracting primitive: arm_l
+18:22:50 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:22:50 | INFO: Primitives created: 1
+18:22:50 | INFO: Extracting primitive: arm_l.001
+18:22:50 | INFO: Primitives created: 1
+18:22:50 | INFO: Extracting primitive: feel_l
+18:22:50 | INFO: Primitives created: 1
+18:22:50 | INFO: Extracting primitive: feel_r
+18:22:50 | INFO: Primitives created: 1
+18:22:50 | INFO: Extracting primitive: helmet
+18:22:50 | INFO: Primitives created: 1
+18:22:50 | INFO: Extracting primitive: pilot
+18:22:50 | INFO: Primitives created: 1
+18:22:50 | INFO: Finished glTF 2.0 export in 0.07188749313354492 s
+
+REPAIRED driver 1 1
+PASS driver 1 3785 259544
+18:22:50 | INFO: Starting glTF 2.0 export
+18:22:50 | INFO: Extracting primitive: brake_lights
+18:22:50 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:22:50 | INFO: Primitives created: 1
+18:22:50 | INFO: Extracting primitive: coachwork
+18:22:50 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:22:50 | INFO: Primitives created: 1
+18:22:50 | INFO: Extracting primitive: running_lights
+18:22:51 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:22:51 | INFO: Primitives created: 1
+18:22:51 | INFO: Extracting primitive: seat
+18:22:51 | INFO: Primitives created: 1
+18:22:51 | INFO: Extracting primitive: Torus
+18:22:51 | INFO: Primitives created: 1
+18:22:51 | INFO: Extracting primitive: lunar_tread
+18:22:51 | INFO: Primitives created: 1
+18:22:51 | INFO: Finished glTF 2.0 export in 0.1700446605682373 s
+
+REPAIRED kart 1 2
+PASS kart 1 7313 325296
+SOURCE gulu_raw ec82507319e30d4bf221644cc4b9e0ea4fb3d7a933d2fc656c2b1c10ec7b33fa
+18:22:51 | INFO: Data are loaded, start creating Blender stuff
+18:22:51 | INFO: Blender create Mesh node 0
+18:22:52 | INFO: glTF import finished in 0.99s
+gulu_standing 24398
+18:23:02 | INFO: Starting glTF 2.0 export
+18:23:02 | INFO: Extracting primitive: gulu_standing
+18:23:02 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+18:23:02 | INFO: Primitives created: 1
+18:23:02 | INFO: Finished glTF 2.0 export in 0.14920997619628906 s
+
+PASS standing 2 24398 1082752
+helmet 71990
+feel_l 7999
+feel_r 8000
+pilot 27399
+arm_l 12000
+SOURCE gulu_ufo_kart_raw 512c2a551a2856fb337a7cbfbffa559ec320eae536951759c93f3d6a2fa114fc
+18:23:10 | INFO: Data are loaded, start creating Blender stuff
+18:23:10 | INFO: Blender create Mesh node 0
+18:23:10 | INFO: glTF import finished in 0.84s
+coachwork 92000
+brake_lights 3068
+running_lights 3064
+00:57.156  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+Info: No new files have been packed
+Info: Saved as "gulu.blend"
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

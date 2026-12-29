@@ -1,0 +1,37 @@
+{
+  "gulu_kart0.glb": {
+    "tris": 12602,
+    "bytes": 483880,
+    "errors": 0,
+    "warnings": 0,
+    "info": 2
+  },
+  "gulu_kart1.glb": {
+    "tris": 7313,
+    "bytes": 325296,
+    "errors": 0,
+    "warnings": 0,
+    "info": 2
+  },
+  "gulu_driver0.glb": {
+    "tris": 8354,
+    "bytes": 457088,
+    "errors": 0,
+    "warnings": 0,
+    "info": 1
+  },
+  "gulu_driver1.glb": {
+    "tris": 3785,
+    "bytes": 259544,
+    "errors": 0,
+    "warnings": 0,
+    "info": 1
+  },
+  "../lobby/gulu.glb": {
+    "tris": 24398,
+    "bytes": 1082752,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  }
+}

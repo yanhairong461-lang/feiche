@@ -1,0 +1,70 @@
+18:23:24 | INFO: Data are loaded, start creating Blender stuff
+18:23:24 | INFO: Blender create Mesh node brake_lights
+18:23:24 | INFO: Blender create Mesh node coachwork
+18:23:24 | INFO: Blender create Mesh node running_lights
+18:23:24 | INFO: Blender create Mesh node seat
+18:23:24 | INFO: Blender create Mesh node Torus
+18:23:24 | INFO: Blender create Mesh node lunar_tread
+18:23:24 | INFO: glTF import finished in 0.05s
+00:06.453  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:08.109  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\kart_front.png'
+PASS OPTIX kart front
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:09.016  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\kart_side.png'
+PASS OPTIX kart side
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:09.547  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\kart_rear.png'
+PASS OPTIX kart rear
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:09.984  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\kart_view.png'
+PASS OPTIX kart view
+18:23:31 | INFO: Data are loaded, start creating Blender stuff
+18:23:31 | INFO: Blender create Mesh node arm_l
+18:23:31 | INFO: Blender create Mesh node arm_l.001
+18:23:31 | INFO: Blender create Mesh node feel_l
+18:23:31 | INFO: Blender create Mesh node feel_r
+18:23:31 | INFO: Blender create Mesh node helmet
+18:23:31 | INFO: Blender create Mesh node pilot
+18:23:31 | INFO: glTF import finished in 0.03s
+18:23:31 | INFO: Data are loaded, start creating Blender stuff
+18:23:31 | INFO: Blender create Mesh node brake_lights
+18:23:31 | INFO: Blender create Mesh node coachwork
+18:23:31 | INFO: Blender create Mesh node running_lights
+18:23:31 | INFO: Blender create Mesh node seat
+18:23:31 | INFO: Blender create Mesh node Torus
+18:23:31 | INFO: Blender create Mesh node lunar_tread
+18:23:31 | INFO: glTF import finished in 0.05s
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:10.578  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\seat_front.png'
+PASS OPTIX seat front
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:11.016  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\seat_side.png'
+PASS OPTIX seat side
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:11.422  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\seat_rear.png'
+PASS OPTIX seat rear
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:11.844  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\seat_view.png'
+PASS OPTIX seat view
+18:23:33 | INFO: Data are loaded, start creating Blender stuff
+18:23:33 | INFO: Blender create Mesh node gulu_standing
+18:23:33 | INFO: glTF import finished in 0.05s
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:12.359  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\standing_front.png'
+PASS OPTIX standing front
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:12.781  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\standing_side.png'
+PASS OPTIX standing side
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:13.172  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\standing_rear.png'
+PASS OPTIX standing rear
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:13.563  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\gulu\standing_view.png'
+PASS OPTIX standing view
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

@@ -127,6 +127,39 @@ function storm(model){
   };
 }
 
+// The scan faces slightly to its left. Tilt the upper body about the hip,
+// with delayed, opposing follow-through at the two feeler tips.
+function lunar(driver){
+  const mesh=driver.getObjectByName('gulu_standing');
+  mesh.material.normalScale.setScalar(.4);
+  mesh.material.envMapIntensity=.72;
+  const pose=morph(mesh,[
+    (x,y,z)=>{
+      const w=s(y,.095,.41);
+      return [-x*.037*w,.027*w,-z*.032*w];
+    },
+    (x,y,z)=>{
+      const w=s(y,.21,.42);
+      return [.114*(z+.05)*w,-.037*x*w,-.114*x*w];
+    },
+    ...[-1,1].map(side=>(x,y,z)=>{
+      const tip=s(side*x,.052,.101)*s(y,.722,.914);
+      return [.066*tip,-.035*side*tip,.03*tip];
+    }),
+    (x,y,z)=>{
+      const w=s(z,.085,.151)*(1-s(abs(x-.078),.116,.151))*(1-s(abs(y-.572),.101,.131));
+      return [0,(.572-y)*w*.94,-.018*w];
+    }
+  ]);
+  return t=>{
+    pose[0]=.47+.43*sin(3.1*t)+.16*pulse(t,6.4,1.6,.37);
+    pose[1]=.66*sin(1.84*t)+.26*sin(t);
+    pose[2]=.65*sin(t*3.1-.67)+.23*sin(t*4.3);
+    pose[3]=.62*sin(t*3.1+.86)-.22*sin(t*4.1);
+    pose[4]=pulse(t,4.7,2.22,.087);
+  };
+}
+
 // Repose only the local copy of V2.1. Detect each leg including its shoe
 // using welded connectivity, so the abdomen and shoulder plates stay intact.
 function stand(body){
@@ -185,11 +218,11 @@ function standIn(model,id){
 export async function buildPair(id,pilot,low=false){
   const loader=new GLTFLoader();
   const load=path=>loader.loadAsync('./assets/'+path+'.glb').then(g=>g.scene);
-  const raw=pilot&&id<3;
+  const raw=pilot&&id<4;
   const file=(raw?'pilot/':'v21/')+names[id];
   const [kart,driver]=await Promise.all([load(file+'_kart'+Number(low)),
     load(raw?'lobby/'+names[id]:file+'_driver'+Number(low))]);
-  const animate=raw&&id===2?storm(driver):raw?original(driver,id):standIn(driver,id);
+  const animate=raw&&id===3?lunar(driver):raw&&id===2?storm(driver):raw?original(driver,id):standIn(driver,id);
   const root=new T.Group();
   root.add(driver,kart);
   for(const o of [kart,driver])o.traverse(m=>{
@@ -201,11 +234,11 @@ export async function buildPair(id,pilot,low=false){
   const box=new T.Box3().setFromObject(driver,true);
   const scale=[2.31,2.10,1.99,2,2.18,2.02][id]/(box.max.y-box.min.y);
   driver.scale.setScalar(scale);
-  driver.position.set(id===0?-1.044:-1.035,-box.min.y*scale,.48);
-  driver.rotation.y=raw&&id===0?.31:.47;
-  kart.scale.setScalar([.791,.78,.748,.735,.726,.76][id]);
+  driver.position.set(raw&&id===3?-1.076:id===0?-1.044:-1.035,-box.min.y*scale,.48);
+  driver.rotation.y=raw&&id===3?.12:raw&&id===0?.31:.47;
+  kart.scale.setScalar(raw&&id===3?.806:[.791,.78,.748,.735,.726,.76][id]);
   kart.rotation.y=-.53;
-  kart.position.set(id===0?.922:.855,0,.02);
+  kart.position.set(raw&&id===3?.919:id===0?.922:.855,0,.02);
   kart.position.y=-new T.Box3().setFromObject(kart,true).min.y;
   const body=kart.getObjectByName('coachwork'),base=body.position.y;
   const lights=kart.getObjectByName('running_lights');

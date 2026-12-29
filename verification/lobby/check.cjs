@@ -69,7 +69,7 @@ async function check(b){
    const latency=Date.now()-before
    assert.equal(await p.locator('#driverName').textContent(),name)
    assert.equal(await p.locator('.racer.selected').count(),1)
-   assert.equal(await p.locator('#stage').getAttribute('data-source'),id<3?'pilot':'v21')
+   assert.equal(await p.locator('#stage').getAttribute('data-source'),id<4?'pilot':'v21')
    await p.waitForTimeout(id===0?550:1230)
    await shot(p,'final-'+id)
    log.pairs.push({id,name,car:await p.locator('#vehicleName').innerText(),latency,source:await p.locator('#stage').getAttribute('data-source')})

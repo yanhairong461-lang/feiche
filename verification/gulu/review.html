@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>咕噜与月影号 · 试验版实机对照</title>
+<style>
+*{box-sizing:border-box}body{max-width:1240px;margin:auto;padding:3vw;background:#101922;color:#f7faff;font:16px/1.6 system-ui,sans-serif}
+h1,h2{margin:1em 0 .15em;line-height:1.3}h1{font-size:clamp(28px,4.5vw,52px)}h2{font-size:23px}strong,a{color:#ffc743}p,figcaption{color:#bdd1e2;margin:.4em 0 1em}
+section{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px;align-items:start}
+figure{margin:0}img{background:#2c3540;display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px}
+.portrait img{aspect-ratio:9/16}.pair img{aspect-ratio:10/9}
+@media(max-width:730px){section{grid-template-columns:1fr 1fr;gap:7px}figcaption{font-size:13px}.pair{grid-template-columns:1fr}}
+</style>
+<header><strong>极速岛屿　/　混元试验组 04　/　2026.12.29</strong>
+<h1>咕噜 × 月影号</h1>
+<p>在 <a href="http://127.0.0.1:8021/?fleet=pilot">8021 试验入口</a> 点第四个头像。点击下方任一图片查看原尺寸。</p></header>
+<main></main>
+<script>
+function row(title,description,items,style=''){
+ const main=document.querySelector('main'),h=document.createElement('h2'),p=document.createElement('p'),section=document.createElement('section')
+ h.textContent=title;p.textContent=description
+ section.style.setProperty('--n',items.length);section.className=style
+ for(const [name,src] of items){
+  const f=document.createElement('figure'),link=document.createElement('a'),img=new Image(),cap=document.createElement('figcaption')
+  img.alt=cap.textContent=name;img.src=link.href=src
+  link.append(img);f.append(link,cap);section.append(f)
+ }
+ main.append(h,p,section)
+}
+row('实际网页 · 默认镜头','保留原始 HUD。房间图为两台本机 Chrome 客户端的开赛画面。',[
+ ['第四头像选中','home.jpg'],['追尾视角','chase.jpg'],['风车岛弯道','island.jpg'],['双客户端开赛','room.jpg']],'portrait')
+row('展示与回退','拖动选车镜头、竖屏模拟与六车结算。移动画质来自桌面模拟，未测 iPhone。',[
+ ['旋转至右侧限位','rotated.jpg'],['移动画质试验组','mobile.jpg'],['缺失驾驶员文件时回退','recovery.jpg'],['三圈结算','grid.jpg']],'portrait')
+const ref='../../../../TurboIsland_3D_Gulu/input/'
+const sheet='../../../TurboIsland_Huobao_Study/reference/v21/'
+row('原始设定 · 咕噜和月影号','主参考包含完整驾驶姿态，生成车体的裁图只保留部分座舱。',[['角色总表',sheet+'01_characters.png'],['三视图与乘坐',sheet+'05_gulu_ufo_kart.png']],'pair')
+const sides=[['front','正面','02'],['side','侧面','03'],['rear','背面','04']]
+row('造型来源 · 咕噜','全身站姿输入只有一个视角，另外两面用于检查三维体积。高模和游戏文件均以 Blender Cycles 重新渲染。',[
+ ['原始设定',ref+'01_gulu_character.png'],['站姿三分之四','standing_view.png'],['首页实拍','home.jpg']])
+for(const [s,label,i] of sides){
+ row('角色 · '+label,'',[['原始高模','raw_driver_'+s+'.png'],['游戏站姿','standing_'+s+'.png'],['游戏驾驶姿态','seat_'+s+'.png']])
+ row('车辆 · '+label,'',[['三视图设定',ref+i+'_gulu_car_'+s+'.png'],['原始高模','raw_car_'+s+'.png'],['游戏车辆','kart_'+s+'.png']])
+}
+row('游戏资产 · 装配前后','移除原扫描后方的紫色手部残片，重建座椅、舱内衬、方向盘和连接轮毂的半轴。',[['原始座舱','raw_car_upper.png'],['独立转向机构','kart_view.png'],['驾驶员就座','seat_view.png']])
+for(const [s,label] of sides.concat([['quarter','三分之四'],['drive','转向动作']])){
+ row('网页检视 · '+label,'仅在浏览器测试上下文内固定观察相机、隐藏 HUD。转向动作为按键驶出后的瞬间。',[['V2.1 保留版','v21_'+s+'.jpg'],['混元试验版','pilot_'+s+'.jpg']],'pair')
+}
+</script>
+</html>
