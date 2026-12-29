@@ -31,7 +31,7 @@ async function pair(load,name,lod,pilot){
 }
 
 export async function loadPair(load,id,experiment=false){
-  const pilot=experiment&&(id===0||id===1);
+  const pilot=experiment&&(id===0||id===1||id===2);
   const model=await pair(load,names[id],0,pilot);
   if(pilot&&id===0){
     const head=model.getObjectByName('helmet');
@@ -43,6 +43,13 @@ export async function loadPair(load,id,experiment=false){
       if(!model.getObjectByName(part))throw Error('Missing Mika component '+part);
     }
     model.userData.mika=true;
+  }
+  if(pilot&&id===2){
+    for(const part of ['helmet','pilot','arm_l','arm_r','seat','steering','brake_lights','running_lights',
+      'wheel_front_l','wheel_front_r','wheel_back_l','wheel_back_r']){
+      if(!model.getObjectByName(part)?.isMesh)throw Error('Missing Shanshan component '+part);
+    }
+    model.userData.shanshan=true;
   }
   const nodes=[];
   model.traverse(node=>{if(node.isMesh)nodes.push(node)});
@@ -101,13 +108,18 @@ export function seatDriver(model,id){
     head.position.y+=.012*wave+(winner ? .038*Math.sin(9*t):0);
     head.position.x+=lean*.61;
     head.rotation.set(.024*wave+(boost ? .095:0),home ? .31+.13*wave:T.MathUtils.clamp(.47*bend+.3*turn,-.46,.46),-lean,'YXZ');
+    if(model.userData.shanshan){
+      // The lightning crest sits high and the driver's chin clears a raised fist.
+      head.position.x=headRest.x+lean*.2;
+      head.rotation.set(.014*wave+(boost ? .044:0),head.rotation.y*.58,-lean*.48,'YXZ');
+    }
     body.rotation.z=-lean*.45;
     body.scale.y=1+.009*wave;
     if(model.userData.pilot){
       const close=Math.pow(Math.max(0,Math.cos(t*1.88+1.17)),154);
       head.morphTargetInfluences[head.morphTargetDictionary.Blink]=close;
       tail.rotation.y=.029*wave;
-    }else if(id!==1)eyes.scale.y=1-.915*Math.pow(Math.max(0,Math.cos(t*1.88+id)),154);
+    }else if(id!==1&&eyes)eyes.scale.y=1-.915*Math.pow(Math.max(0,Math.cos(t*1.88+id)),154);
     rim.rotation.z=.45*turn;
     for(const {arm,grip,axis,length} of arms){
       target.copy(grip).applyQuaternion(rim.quaternion).add(rim.position).sub(arm.position);

@@ -94,6 +94,39 @@ function original(model,id){
   };
 }
 
+// Hold the original wide stance. Lift the clenched fist at the elbow and
+// rotate the lightning crest about the neck without moving either foot.
+function storm(model){
+  const mesh=model.getObjectByName('shanshan_standing');
+  mesh.material.normalScale.setScalar(.53);
+  mesh.material.envMapIntensity=.58;
+  const pose=morph(mesh,[
+    (x,y,z)=>{
+      const w=s(y,.17,.44);
+      return [.009*w,.012*w,.006*w];
+    },
+    (x,y,z)=>{
+      const w=s(y,.462,.553),a=.183*w;
+      return [(x-.012)*(cos(a)-1)+z*sin(a),-.026*x*w,z*(cos(a)-1)-(x-.012)*sin(a)];
+    },
+    (x,y,z)=>{
+      const w=(1-s(x,-.182,-.086))*s(y,.297,.344)*(1-s(y,.465,.49));
+      const a=-.53*w,dx=x+.132,dy=y-.36;
+      return [dx*(cos(a)-1)-dy*sin(a),dx*sin(a)+dy*(cos(a)-1),.055*w];
+    },
+    (x,y,z)=>{
+      const w=s(z,.109,.16)*(1-s(abs(y-.641),.038,.07))*(1-s(abs(x-.012),.116,.161));
+      return [0,w*(.641-y)*.87,-.008*w];
+    }
+  ]);
+  return t=>{
+    pose[0]=.54+.44*sin(t*3.37);
+    pose[1]=.53*sin(t*1.8)+.23*sin(t*.97);
+    pose[2]=.075+.063*sin(t*3.8)+.84*pulse(t,6.43,1.6,.73);
+    pose[3]=pulse(t,4.71,2.32,.074)+pulse(t,7.61,3.68,.069);
+  };
+}
+
 // Repose only the local copy of V2.1. Detect each leg including its shoe
 // using welded connectivity, so the abdomen and shoulder plates stay intact.
 function stand(body){
@@ -152,11 +185,11 @@ function standIn(model,id){
 export async function buildPair(id,pilot,low=false){
   const loader=new GLTFLoader();
   const load=path=>loader.loadAsync('./assets/'+path+'.glb').then(g=>g.scene);
-  const raw=pilot&&id<2;
+  const raw=pilot&&id<3;
   const file=(raw?'pilot/':'v21/')+names[id];
   const [kart,driver]=await Promise.all([load(file+'_kart'+Number(low)),
     load(raw?'lobby/'+names[id]:file+'_driver'+Number(low))]);
-  const animate=raw?original(driver,id):standIn(driver,id);
+  const animate=raw&&id===2?storm(driver):raw?original(driver,id):standIn(driver,id);
   const root=new T.Group();
   root.add(driver,kart);
   for(const o of [kart,driver])o.traverse(m=>{

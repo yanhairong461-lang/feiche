@@ -1,0 +1,66 @@
+SOURCE shanshan_raw 05c69f7d8c5850d0dd71fc07ab7ed0225c97736a505196d7c15506c441a98f39
+14:10:14 | INFO: Data are loaded, start creating Blender stuff
+14:10:14 | INFO: Blender create Mesh node 0
+14:10:15 | INFO: glTF import finished in 0.99s
+helmet 5609
+pilot 1910
+arm_l 1059
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+14:10:24 | INFO: Starting glTF 2.0 export
+14:10:24 | INFO: Extracting primitive: arm_l
+14:10:24 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:10:24 | INFO: Primitives created: 1
+14:10:24 | INFO: Extracting primitive: arm_l.001
+14:10:24 | INFO: Primitives created: 1
+14:10:24 | INFO: Extracting primitive: helmet
+14:10:24 | INFO: Primitives created: 1
+14:10:24 | INFO: Extracting primitive: pilot
+14:10:24 | INFO: Primitives created: 1
+14:10:24 | INFO: Finished glTF 2.0 export in 0.14757275581359863 s
+
+PASS driver 0 9637 461648
+SOURCE shanshan_raw 05c69f7d8c5850d0dd71fc07ab7ed0225c97736a505196d7c15506c441a98f39
+14:10:25 | INFO: Data are loaded, start creating Blender stuff
+14:10:25 | INFO: Blender create Mesh node 0
+14:10:25 | INFO: glTF import finished in 0.79s
+helmet 2260
+pilot 805
+arm_l 445
+14:10:34 | INFO: Starting glTF 2.0 export
+14:10:34 | INFO: Extracting primitive: arm_l
+14:10:34 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:10:34 | INFO: Primitives created: 1
+14:10:34 | INFO: Extracting primitive: arm_l.001
+14:10:34 | INFO: Primitives created: 1
+14:10:34 | INFO: Extracting primitive: helmet
+14:10:34 | INFO: Primitives created: 1
+14:10:34 | INFO: Extracting primitive: pilot
+14:10:34 | INFO: Primitives created: 1
+14:10:34 | INFO: Finished glTF 2.0 export in 0.07993364334106445 s
+
+PASS driver 1 3955 239616
+SOURCE shanshan_raw 05c69f7d8c5850d0dd71fc07ab7ed0225c97736a505196d7c15506c441a98f39
+14:10:34 | INFO: Data are loaded, start creating Blender stuff
+14:10:34 | INFO: Blender create Mesh node 0
+14:10:35 | INFO: glTF import finished in 0.94s
+shanshan_standing 27599
+helmet 74999
+pilot 32000
+arm_l 16399
+SOURCE shanshan_yellow_buggy_raw 7a425f76571db6ffe953d20651a53b105cd9ef0e795dc61eff45857470eb7b32
+14:10:53 | INFO: Data are loaded, start creating Blender stuff
+14:10:53 | INFO: Blender create Mesh node 0
+14:10:54 | INFO: glTF import finished in 0.87s
+coachwork 99699
+seat 9519
+brake_lights 2500
+running_lights 2498
+wheel_front_l 19799
+00:48.468  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+Info: No new files have been packed
+Info: Saved as "shanshan.blend"
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

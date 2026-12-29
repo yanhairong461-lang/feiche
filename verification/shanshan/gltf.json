@@ -1,0 +1,37 @@
+{
+  "shanshan_kart0.glb": {
+    "tris": 12818,
+    "bytes": 502876,
+    "errors": 0,
+    "warnings": 0,
+    "info": 5
+  },
+  "shanshan_kart1.glb": {
+    "tris": 6337,
+    "bytes": 321156,
+    "errors": 0,
+    "warnings": 0,
+    "info": 5
+  },
+  "shanshan_driver0.glb": {
+    "tris": 9637,
+    "bytes": 461648,
+    "errors": 0,
+    "warnings": 0,
+    "info": 3
+  },
+  "shanshan_driver1.glb": {
+    "tris": 3955,
+    "bytes": 239616,
+    "errors": 0,
+    "warnings": 0,
+    "info": 3
+  },
+  "../lobby/shanshan.glb": {
+    "tris": 27599,
+    "bytes": 1071492,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  }
+}

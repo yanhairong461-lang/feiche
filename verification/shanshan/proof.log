@@ -1,0 +1,68 @@
+14:10:53 | INFO: Data are loaded, start creating Blender stuff
+14:10:53 | INFO: Blender create Mesh node brake_lights
+14:10:53 | INFO: Blender create Mesh node coachwork
+14:10:53 | INFO: Blender create Mesh node running_lights
+14:10:53 | INFO: Blender create Mesh node seat
+14:10:53 | INFO: Blender create Mesh node Torus
+14:10:53 | INFO: Blender create Mesh node wheel_front_l
+14:10:53 | INFO: glTF import finished in 0.04s
+00:04.328  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:04.906  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\kart_front.png'
+PASS OPTIX kart front
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:05.313  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\kart_side.png'
+PASS OPTIX kart side
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:05.688  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\kart_rear.png'
+PASS OPTIX kart rear
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:06.031  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\kart_view.png'
+PASS OPTIX kart view
+14:10:57 | INFO: Data are loaded, start creating Blender stuff
+14:10:57 | INFO: Blender create Mesh node arm_l
+14:10:57 | INFO: Blender create Mesh node arm_l.001
+14:10:57 | INFO: Blender create Mesh node helmet
+14:10:57 | INFO: Blender create Mesh node pilot
+14:10:57 | INFO: glTF import finished in 0.03s
+14:10:57 | INFO: Data are loaded, start creating Blender stuff
+14:10:57 | INFO: Blender create Mesh node brake_lights
+14:10:57 | INFO: Blender create Mesh node coachwork
+14:10:57 | INFO: Blender create Mesh node running_lights
+14:10:57 | INFO: Blender create Mesh node seat
+14:10:57 | INFO: Blender create Mesh node Torus
+14:10:57 | INFO: Blender create Mesh node wheel_front_l
+14:10:57 | INFO: glTF import finished in 0.05s
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:06.547  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\seat_front.png'
+PASS OPTIX seat front
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:06.938  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\seat_side.png'
+PASS OPTIX seat side
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:07.281  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\seat_rear.png'
+PASS OPTIX seat rear
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:07.625  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\seat_view.png'
+PASS OPTIX seat view
+14:10:59 | INFO: Data are loaded, start creating Blender stuff
+14:10:59 | INFO: Blender create Mesh node shanshan_standing
+14:10:59 | INFO: glTF import finished in 0.06s
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:08.094  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\standing_front.png'
+PASS OPTIX standing front
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:08.422  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\standing_side.png'
+PASS OPTIX standing side
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:08.750  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\standing_rear.png'
+PASS OPTIX standing rear
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:09.094  render           | Saved: 'C:\Users\86139\Desktop\飞车\TurboIsland_Pilot\verification\shanshan\standing_view.png'
+PASS OPTIX standing view
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

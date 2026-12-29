@@ -1,0 +1,132 @@
+SOURCE shanshan_raw 05c69f7d8c5850d0dd71fc07ab7ed0225c97736a505196d7c15506c441a98f39
+14:03:38 | INFO: Data are loaded, start creating Blender stuff
+14:03:38 | INFO: Blender create Mesh node 0
+14:03:39 | INFO: glTF import finished in 0.92s
+helmet 5609
+pilot 1910
+arm_l 1060
+SOURCE shanshan_yellow_buggy_raw 7a425f76571db6ffe953d20651a53b105cd9ef0e795dc61eff45857470eb7b32
+14:03:48 | INFO: Data are loaded, start creating Blender stuff
+14:03:48 | INFO: Blender create Mesh node 0
+14:03:49 | INFO: glTF import finished in 0.95s
+coachwork 5788
+seat 534
+brake_lights 148
+running_lights 148
+wheel_front_l 1390
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+14:03:55 | INFO: Starting glTF 2.0 export
+14:03:55 | INFO: Extracting primitive: arm_l
+14:03:55 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:03:55 | INFO: Primitives created: 1
+14:03:55 | INFO: Extracting primitive: arm_l.001
+14:03:55 | INFO: Primitives created: 1
+14:03:55 | INFO: Extracting primitive: helmet
+14:03:55 | INFO: Primitives created: 1
+14:03:55 | INFO: Extracting primitive: pilot
+14:03:55 | INFO: Primitives created: 1
+14:03:55 | INFO: Finished glTF 2.0 export in 0.17754626274108887 s
+
+PASS driver 0 9639 465596
+14:03:55 | INFO: Starting glTF 2.0 export
+14:03:55 | INFO: Extracting primitive: brake_lights
+14:03:55 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:03:55 | INFO: Primitives created: 1
+14:03:55 | INFO: Extracting primitive: coachwork
+14:03:55 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:03:55 | INFO: Primitives created: 1
+14:03:55 | INFO: Extracting primitive: running_lights
+14:03:55 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:03:55 | INFO: Primitives created: 1
+14:03:55 | INFO: Extracting primitive: seat
+14:03:55 | INFO: Primitives created: 1
+14:03:55 | INFO: Extracting primitive: Torus
+14:03:55 | INFO: Primitives created: 1
+14:03:55 | INFO: Extracting primitive: wheel_front_l
+14:03:55 | INFO: Primitives created: 1
+14:03:55 | INFO: Finished glTF 2.0 export in 0.1949777603149414 s
+
+REPAIRED kart 0 1
+REPAIRED kart 0 1
+PASS kart 0 12818 502848
+SOURCE shanshan_raw 05c69f7d8c5850d0dd71fc07ab7ed0225c97736a505196d7c15506c441a98f39
+14:03:55 | INFO: Data are loaded, start creating Blender stuff
+14:03:55 | INFO: Blender create Mesh node 0
+14:03:56 | INFO: glTF import finished in 0.86s
+helmet 2260
+pilot 804
+arm_l 445
+SOURCE shanshan_yellow_buggy_raw 7a425f76571db6ffe953d20651a53b105cd9ef0e795dc61eff45857470eb7b32
+14:04:09 | INFO: Data are loaded, start creating Blender stuff
+14:04:09 | INFO: Blender create Mesh node 0
+14:04:10 | INFO: glTF import finished in 0.87s
+coachwork 2778
+seat 274
+brake_lights 67
+running_lights 66
+wheel_front_l 628
+14:04:17 | INFO: Starting glTF 2.0 export
+14:04:17 | INFO: Extracting primitive: arm_l
+14:04:17 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:04:17 | INFO: Primitives created: 1
+14:04:17 | INFO: Extracting primitive: arm_l.001
+14:04:17 | INFO: Primitives created: 1
+14:04:17 | INFO: Extracting primitive: helmet
+14:04:17 | INFO: Primitives created: 1
+14:04:17 | INFO: Extracting primitive: pilot
+14:04:17 | INFO: Primitives created: 1
+14:04:17 | INFO: Finished glTF 2.0 export in 0.07450389862060547 s
+
+PASS driver 1 3954 240952
+14:04:17 | INFO: Starting glTF 2.0 export
+14:04:17 | INFO: Extracting primitive: brake_lights
+14:04:17 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:04:17 | INFO: Primitives created: 1
+14:04:17 | INFO: Extracting primitive: coachwork
+14:04:17 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:04:17 | INFO: Primitives created: 1
+14:04:17 | INFO: Extracting primitive: running_lights
+14:04:17 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:04:17 | INFO: Primitives created: 1
+14:04:17 | INFO: Extracting primitive: seat
+14:04:17 | INFO: Primitives created: 1
+14:04:17 | INFO: Extracting primitive: Torus
+14:04:17 | INFO: Primitives created: 1
+14:04:17 | INFO: Extracting primitive: wheel_front_l
+14:04:17 | INFO: Primitives created: 1
+14:04:17 | INFO: Finished glTF 2.0 export in 0.19081711769104004 s
+
+REPAIRED kart 1 1
+PASS kart 1 6337 321132
+SOURCE shanshan_raw 05c69f7d8c5850d0dd71fc07ab7ed0225c97736a505196d7c15506c441a98f39
+14:04:17 | INFO: Data are loaded, start creating Blender stuff
+14:04:17 | INFO: Blender create Mesh node 0
+14:04:18 | INFO: glTF import finished in 0.90s
+shanshan_standing 27599
+14:04:34 | INFO: Starting glTF 2.0 export
+14:04:34 | INFO: Extracting primitive: shanshan_standing
+14:04:34 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+14:04:34 | INFO: Primitives created: 1
+14:04:34 | INFO: Finished glTF 2.0 export in 0.2392585277557373 s
+
+PASS standing 2 27599 1071492
+helmet 74999
+pilot 31999
+arm_l 16400
+SOURCE shanshan_yellow_buggy_raw 7a425f76571db6ffe953d20651a53b105cd9ef0e795dc61eff45857470eb7b32
+14:04:45 | INFO: Data are loaded, start creating Blender stuff
+14:04:45 | INFO: Blender create Mesh node 0
+14:04:47 | INFO: glTF import finished in 1.44s
+coachwork 99699
+seat 9519
+brake_lights 2500
+running_lights 2498
+wheel_front_l 19799
+01:25.844  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+Info: No new files have been packed
+Info: Saved as "shanshan.blend"
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
+
+Blender quit

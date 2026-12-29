@@ -1,0 +1,43 @@
+{
+  "errors": [],
+  "pairs": [],
+  "devices": [
+    {
+      "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "screen": [
+        432,
+        768
+      ],
+      "buffer": [
+        669,
+        1190
+      ],
+      "sampleFPS": 98.3,
+      "p95ms": 12.200000000000728,
+      "bytes": 5377824,
+      "assets": [
+        "pilot/huobao_kart0.glb",
+        "lobby/huobao.glb",
+        "pilot/mika_kart0.glb",
+        "lobby/mika.glb",
+        "v21/paopao_kart0.glb",
+        "v21/paopao_driver0.glb",
+        "pilot/shanshan_kart0.glb",
+        "lobby/shanshan.glb",
+        "v21/gulu_kart0.glb",
+        "v21/gulu_driver0.glb"
+      ],
+      "engine": "three.js r175",
+      "quality": "balanced",
+      "angle": "0.0000",
+      "draws": "47",
+      "tris": "107498",
+      "textures": "21",
+      "driver": "2",
+      "source": "pilot",
+      "fps": "98.9"
+    }
+  ],
+  "angle": 0.4396,
+  "pass": true
+}
