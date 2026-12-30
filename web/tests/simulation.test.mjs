@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {clearance} from '../dist/contacts.js';
 import { TRACK, RaceSimulation } from '../dist/race.js';
 assert(TRACK.length > 300);
 assert(Math.hypot(TRACK.at(0).x-TRACK.at(TRACK.length).x,TRACK.at(0).z-TRACK.at(TRACK.length).z)<1e-6);
@@ -17,5 +18,7 @@ for(let i=0;i<19000&&sim.phase!=='finished';i++){
  const p=sim.player;sim.step(1/60,{throttle:1,steer:Math.max(-1,Math.min(1,-p.lat*.3-p.latVel*.08)),boost:i%600===0});
 }
 assert.equal(sim.phase,'finished');assert(sim.finishedAt>0);assert.equal(sim.lap(),3);assert(sim.rank()>=1&&sim.rank()<=6);
-for(const car of sim.cars)assert(Number.isFinite(car.s)&&Math.abs(car.lat)<=4.65);
+// The legal centre offset depends on the car footprint and yaw. Check
+// the whole hull against the actual rail, including cars still racing.
+for(const car of sim.cars)assert(Number.isFinite(car.s)&&!car.excursion&&Math.abs(car.lat)<=clearance(car)+1e-6);
 console.log('PASS: six cars, countdown, steering, drift, boost lock, 3 laps, rank and finish.',{trackLength:TRACK.length.toFixed(2),rank:sim.rank(),finish:sim.finishedAt.toFixed(2)});

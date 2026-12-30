@@ -1,4 +1,4 @@
-import {resistSpin} from './drift-assist.js';
+import {resistSpin,turnAssist,shoulderGrip} from './drift-assist.js';
 // Track frame: +s is forward and +lat is driver left. Angles in radians.
 // vel is signed road speed; latVel is its cross-track component, not an extra translation.
 const limit=(v,m)=>Math.max(-m,Math.min(m,v));
@@ -29,7 +29,7 @@ export function engineForce(data,speed,cfg){
 }
 export const grip=[1,1.15,.96,.84,.94,1.08];
 export function dynamics(){
-  return {yaw:0,yawRate:0,course:0,slip:0,frontAngle:0,frontGrip:1,rearGrip:1,fyF:0,fyR:0,slide:0,
+  return {turnMemory:0,yaw:0,yawRate:0,course:0,slip:0,frontAngle:0,frontGrip:1,rearGrip:1,fyF:0,fyR:0,slide:0,
     phase:'grip',side:0,drift:false,driftAge:0,traction:0,contact:0,
     steeredSlide:false,validTime:0,energy:0,boost:0,prevBoost:false,boosts:0};
 }
@@ -45,14 +45,18 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
   const stick=limit(Number(cmd.steer)||0,1);
   c.contact=Math.max(0,c.contact-dt);
   // Unpowered drift gives front tyres more bite on turn-in and reversal.
-  // The extra force follows slip and pressure, never a path or target heading.
+  // Wheel pressure and signed steering intent are separate from local grip.
   const loose=assist&&!c.throttle&&!c.boost;
   const blend=ease(Math.min(1,Math.max(0,(speed-7)/12)));
   c.freeSlide=follow(c.freeSlide||0,loose?blend:0,18,dt);
   const weight=assist?c.freeSlide:0;
   const counter=Math.min(1,Math.max(0,-stick*c.slip*4));
+  const aid=cmd.drift&&!assist?null:turnAssist(c,stick,point.curve,!!assist);
+  // Only the last touch of steering can leave a brief, fading edge response.
+  c.turnMemory=Math.max(Math.abs(stick),c.turnMemory-dt/.38);
+  const shoulderForce=shoulderGrip(c,stick);
   const rate=stick?cfg.turnRate*(1+(assist?.rise??0))/(1+(v3 ? .00028 : .00075)*speed*speed):cfg.returnRate;
-  c.steer=follow(c.steer,stick,rate*data.handling*(1+weight*(0.075+0.1*counter)),dt);
+  c.steer=follow(c.steer,stick,rate*(aid?.rate??1)*data.handling*(1+weight*(0.075+0.1*counter)),dt);
   const roadRack=v3?cfg.steerGain*.238/(1+.00083*speed*speed):cfg.rack/(1+.0016*speed*speed);
   const slideRack=v3?cfg.steerGain*cfg.rack/(1+.00030*speed*speed):cfg.rack/(1+.00046*speed*speed);
   const bendInput=c.steer*(.76+.24*Math.abs(c.steer));
@@ -62,8 +66,9 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
   c.driftAge=pressed?c.driftAge+dt:0;
   c.steeredSlide=pressed&&(c.steeredSlide||Math.abs(stick)>.12);
   const lastPressure=c.slide;
-  if(pressed)c.releaseRate=1/.46+c.freeSlide*0.62;
-  c.slide=Math.max(0,Math.min(1,c.slide+dt*(pressed?1/.31:-(c.releaseRate||1/.46))));
+  if(pressed)c.releaseRate=1/.46+c.freeSlide*.93;
+  const entryRate=(1+(loose&&aid?aid.entry:0))/.31;
+  c.slide=Math.max(0,Math.min(1,c.slide+dt*(pressed?entryRate:-(c.releaseRate||1/.46))));
   const sliding=ease(c.slide)*ease(Math.max(0,Math.min(1,(speed-7)/9)));
   const load=limit((c.vel-c.previousSpeed)/dt/16,1);
   // Downforce scales with dynamic pressure. Use it only for tyre loads,
@@ -71,6 +76,11 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
   const g=grip[c.id]*(1+.00054*speed*speed);
   c.frontGrip=mix(1,cfg.front,sliding)*(1-.07*load);
   c.rearGrip=mix(1,cfg.rear,sliding)*(1+.08*load);
+  // Restore rear grip under residual slip after lift, without steering.
+  if(!pressed&&c.player&&sliding){
+    const settle=ease(Math.min(1,Math.abs(c.slip)/.35));
+    c.rearGrip+=.11*settle*sliding*(1-sliding)*4*c.freeSlide;
+  }
   const axle=v3 ? .8775 : .87,halfTrack=.84;
   const n=Math.ceil(dt*120),h=dt/n;
   const sign=Math.sign(c.vel)||1;
@@ -98,7 +108,9 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
   const shoulderLoad=ease(Math.max(0,Math.min(1,(Math.abs(c.slip)-.32)/.13)));
   const capacity=1+force*(assist?.corner??0)+weight*force*(.055+.045*shoulderLoad+.04*ease(Math.max(0,Math.min(1,(30-speed)/7))));
   const reserve=weight*sliding;
-  const rack=(1+Math.sqrt(sliding)*(assist?.rack??0))*mix(roadRack*c.steer,slideRack*bendInput,ease(c.slide))*data.handling;
+  const alignment=Math.max(0,c.steer*Math.sign(stick));
+  const loadScale=1+(aid?.load??0)*alignment;
+  const rack=(aid?.rack??1)*(1+Math.sqrt(sliding)*(assist?.rack??0))*mix(roadRack*c.steer,slideRack*bendInput,ease(c.slide))*data.handling;
   for(let k=0;k<n;k++){
     c.frontAngle=follow(c.frontAngle,rack,24,h);
     const beta=angle(c.yaw-course),spin=c.yawRate*axle/v;
@@ -116,15 +128,22 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
       c.fyR*=sideLoad*cfg.rearLoad*(1+sliding*.31*dynamic);
     }
     // More load at both contact patches bends the velocity path, not just the mesh.
-    c.fyF*=capacity*(1+reserve*0.022*(1-Math.abs(c.steer)));
-    c.fyR*=capacity;
+    c.fyF*=loadScale*capacity*(1+reserve*0.022*(1-Math.abs(c.steer)));
+    c.fyR*=loadScale*capacity;
     c.fyR*=1+reserve*0.016;
+    // Balance the patch forces about the axle so the extra lateral grip
+    // contributes no steering torque of its own.
+    if(aid||shoulderForce){
+      const pair=limit((aid?.support??0)+shoulderForce,42)*.5*grip[c.id];
+      c.fyF+=pair;
+      c.fyR+=pair*Math.cos(c.frontAngle);
+    }
     // Left/right rolling speed difference at the two sides of the axle.
     const scrub=halfTrack*c.yawRate;
     const longitudinalDrag=halfTrack*limit(4.85*scrub,6*g);
     const torque=axle*(c.fyF*Math.cos(c.frontAngle)-c.fyR)-longitudinalDrag;
     const yawResistance=v3?Math.sqrt(sideLoad):1;
-    const damper=assist?resistSpin(beta,c.yawRate,sliding*assist.damping*(1+reserve*0.46)):0;
+    const damper=assist?resistSpin(beta,c.yawRate,sliding*assist.damping*(1+reserve*0.58)):0;
     c.yawRate+=h*(torque-longitudinalDrag*(yawResistance-1)-damper)*(v3?cfg.yawGain:1)/.62;
     const normal=c.fyF*Math.cos(beta+c.frontAngle)+c.fyR*Math.cos(beta);
     const ds=c.vel*Math.cos(course)/Math.hypot(1-point.curve*c.lat,point.grade);

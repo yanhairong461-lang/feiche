@@ -1,6 +1,6 @@
 const {chromium}=require('playwright-core')
 const {open}=require('../v52/web.cjs'),fs=require('fs'),assert=require('node:assert/strict')
-const file=name=>require('node:path').join(__dirname,name)
+const file=name=>require('node:path').join(__dirname,process.argv.includes('--arcade')?'../arcade':'.',name)
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome'})
  try{
