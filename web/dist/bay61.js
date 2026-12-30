@@ -23,10 +23,25 @@ export function shelves(put,rocks,rand){
    }
  }
 }
-export async function promontory(load,low){
- const src=await load('coast61/'+(low?'shelf':'ledge'))
+export async function promontory(load,low,fx){
+ const loader=new T.TextureLoader()
+ const [src,map,light]=await Promise.all([load('coast61/'+(low?'shelf':'ledge')),
+   fx.normalMaps?loader.loadAsync('./assets/coast61/strata.png'):null,
+   loader.loadAsync('./assets/coast61/cavity.png')])
+ for(const t of [map,light])if(t){t.flipY=false;t.colorSpace=T.NoColorSpace}
+ light.channel=1
  const stone=src.children[0]
  stone.name='ledge'
- stone.material=new T.MeshStandardMaterial({color:0xb99e9f,roughness:.84})
+ stone.material=new T.MeshStandardMaterial({color:0xc0acac,roughness:.82,normalMap:map,aoMap:light,aoMapIntensity:fx.ambientOcclusion?.78:0})
+ stone.material.normalScale.setScalar(.66)
+ stone.material.onBeforeCompile=s=>{
+   // R occlusion, G indirect bounce, B dry roughness. No direct light baked.
+   s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`
+      #include <roughnessmap_fragment>
+      vec3 crust=texture2D(aoMap,vAoMapUv).rgb;
+      diffuseColor.rgb*=1.+.48*crust.g;
+      ${fx.roughnessMaps?'roughnessFactor=crust.b;':''}
+   `)
+ }
  return stone
 }

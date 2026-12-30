@@ -38,13 +38,14 @@ export function sectorFilter(){
  return {register,update}
 }
 
-export function materialPass(mat,fade,role,relief){
+export function materialPass(mat,fade,role,relief,fx,detail){
  const old=mat.onBeforeCompile,tag=mat.customProgramCacheKey()
  mat.customProgramCacheKey=()=>tag+'west'+role
  mat.onBeforeCompile=(s,r)=>{
    old.call(mat,s,r)
    s.uniforms.westFade=fade
    s.uniforms.strataMap={value:relief}
+   s.uniforms.detailSheet={value:detail}
    s.vertexShader='varying vec3 bayPoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
       vec4 bayLocal=vec4(transformed,1.);
       #ifdef USE_INSTANCING
@@ -54,18 +55,36 @@ export function materialPass(mat,fade,role,relief){
       #include <project_vertex>
    `)
    const rock=role==='rock'
-   s.fragmentShader='varying vec3 bayPoint;uniform float westFade;uniform sampler2D strataMap;\n'+s.fragmentShader.replace('#include <alphamap_fragment>',`
+   s.fragmentShader='varying vec3 bayPoint;uniform float westFade;uniform sampler2D strataMap,detailSheet;\n'+s.fragmentShader.replace('#include <alphamap_fragment>',`
      #include <alphamap_fragment>
      if(westFade<1. && westFade<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
      ${rock?`
      vec2 ruv=vec2(bayPoint.x*.126+bayPoint.z*.092,bayPoint.y*.18);
      vec2 g=texture2D(strataMap,ruv).rg;
+     ${fx.proceduralNoise?`
+     vec2 grain=texture2D(strataMap,ruv*.43+vec2(.2,-.33)).rg;
+     g=mix(g,grain,.43);
+     ruv.x+=.8*grain.r;
+     diffuseColor.rgb*=mix(vec3(.78,.79,.94),vec3(1.19,1.1,.95),grain.g);
+     `:''}
      float strata=bayPoint.y*.57+.17*sin(ruv.x*3.)+.045*bayPoint.x+.22*g.g;
      float layers=smoothstep(.025,.13,fract(strata))*(1.-smoothstep(.8,1.,fract(strata)));
      vec3 pale=mix(vec3(.72,.68,.88),vec3(1.28,1.09,.86),g.r);
      if(diffuseColor.g<diffuseColor.r*1.27)diffuseColor.rgb*=pale*(.67+.18*layers+.43*g.g);
-     diffuseColor.rgb*=.68+.32*smoothstep(.0,1.4,bayPoint.y);
+     float dry=smoothstep(.06,.84,bayPoint.y+.35*(g.r-.5));
+     diffuseColor.rgb*=mix(vec3(.43,.55,.64),vec3(1.),dry);
      `:''}
+   `).replace('#include <metalnessmap_fragment>',`
+     #include <metalnessmap_fragment>
+     ${rock&&fx.roughnessMaps?'roughnessFactor=mix(.29,clamp(roughnessFactor,.6,.96),dry);':''}
+     ${role==='trim'?`
+        vec2 plaster=vec2(bayPoint.x+bayPoint.z,bayPoint.y)*.43;
+        vec3 stucco=textureGrad(detailSheet,(vec2(0.,1.)+.015+.97*fract(plaster))/vec2(3.,2.),dFdx(plaster)/vec2(3.,2.),dFdy(plaster)/vec2(3.,2.)).rgb;
+        ${fx.roughnessMaps?'roughnessFactor=mix(.55,stucco.b,.58);':''}
+     `:''}
+   `).replace('#include <normal_fragment_maps>',`
+     #include <normal_fragment_maps>
+     ${role==='trim'&&fx.normalMaps&&mat.isMeshStandardMaterial?'normal=normalize(normal+vec3(stucco.rg-.5,0.)*.18);':''}
    `).replace('#include <opaque_fragment>',`
      ${role==='leaf'?'outgoingLight+=diffuseColor.rgb*vec3(.21,.28,.105);':''}
      ${rock?'outgoingLight+=diffuseColor.rgb*vec3(.23,.194,.143);':''}

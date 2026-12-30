@@ -11,7 +11,7 @@ const T=await import('three');
 const {GLTFLoader}=await import(new URL('vendor/three/loaders/GLTFLoader.js',dist));
 const {coastKit}=await import(new URL('coast6.js',dist));
 T.TextureLoader.prototype.loadAsync=async function(path){
-  assert.equal(readFileSync(new URL(path,dist)).toString('ascii',8,12),'WEBP');return new T.Texture();
+  const img=readFileSync(new URL(path,dist));assert(img.toString('ascii',8,12)==='WEBP'||img.toString('ascii',1,4)==='PNG');return new T.Texture();
 };
 globalThis.self=globalThis
 // Geometry only. Real image decoding is checked by the browser run.

@@ -4,12 +4,13 @@ import {cascade,shore,tide} from './tide6.js'
 import {materialPass,pennants,sectorFilter} from './verge6.js'
 import {shelves,promontory} from './bay61.js'
 import {TRACK} from './course.js'
+import {look61} from './look61.js'
 import {finish} from './coast3.js'
 const region='capeMix*smoothstep(-85.,-73.,point.x)*(1.-smoothstep(-34.,-21.,point.x))*smoothstep(-37.,-22.,point.z)*(1.-smoothstep(66.,74.,point.z))'
 const rand=i=>T.MathUtils.euclideanModulo(Math.sin(i*71.7+12.31)*5311,1)
-export async function coastKit(load,low){
+export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
  const tex=new T.TextureLoader()
- const [ledge,buildings,scan,albedo,relief]=await Promise.all([promontory(load,low),load('coast6/'+(low?'lite':'full')),load('coast6/'+(low?'low':'near')),
+ const [ledge,buildings,scan,albedo,relief]=await Promise.all([promontory(load,low,fx),load('coast6/'+(low?'lite':'full')),load('coast6/'+(low?'low':'near')),
    tex.loadAsync('./assets/coast3/color_ao.webp'),tex.loadAsync('./assets/coast3/normal_rough.webp')])
  albedo.colorSpace=T.SRGBColorSpace
  albedo.anisotropy=relief.anisotropy=low?2:4
@@ -22,7 +23,7 @@ export async function coastKit(load,low){
   adapt(node){
    if(node.name==='Ocean_and_foam')tide(node.material,weight,depth,low)
    const kind={Road_Surface_and_Markings:0,Timber_Rails_and_Bunting:1}[node.name]
-   if(kind!==undefined)finish(node.material,kind,uniforms,false,region)
+   if(kind!==undefined)finish(node.material,kind,uniforms,false,region,fx)
    // The isolated old offshore stack has no driveable parts. Open the
    // sightline on the return bend without touching any track triangles.
    if(['coral_limestone','sunset_palace','hibiscus_gardens','tropical_leaves'].includes(node.name)){
@@ -59,7 +60,9 @@ export async function coastKit(load,low){
    const trim=low?new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}):new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.57,envMapIntensity:.24})
    const cove=scan.getObjectByName('cove').material
    cove.metalness=0;cove.envMapIntensity=.23
-   cove.normalScale.setScalar(.82);cove.aoMap=cove.roughnessMap;cove.aoMapIntensity=.64
+   cove.normalScale.setScalar(fx.normalMaps?.71:0)
+   cove.aoMap=cove.roughnessMap;cove.aoMapIntensity=fx.ambientOcclusion?.34:0
+   if(!fx.roughnessMaps){cove.roughnessMap=null;cove.roughness=.86}
    cove.onBeforeCompile=s=>{
      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
        float l=dot(diffuseColor.rgb,vec3(.24,.68,.08));
@@ -69,9 +72,9 @@ export async function coastKit(load,low){
      `)
    }
    const filter=sectorFilter()
-   for(const [mat,role] of [[cove,'rock'],[stone,'rock'],[leaf,'leaf'],[trim,'trim']])materialPass(mat,weight,role,limestone)
+   for(const [mat,role] of [[cove,'rock'],[stone,'rock'],[leaf,'leaf'],[trim,'trim']])materialPass(mat,weight,role,limestone,fx,relief)
    pennants(root,leaf)
-   materialPass(ledge.material,weight,"rock",limestone)
+   materialPass(ledge.material,weight,"rock",limestone,fx,relief)
    const props={ledge:ledge.material,cove,skyway:trim,arcspan:trim,belvedere:trim,reef:stone,pavilion:trim,lantern:trim,lash:trim}
    function put(n,x,y,z,w,h=w,d=w,a=0,shade=0xffffff){
      const k=n

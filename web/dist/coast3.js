@@ -39,7 +39,7 @@ const surf=`
 
 // Attach the same physical surface channels to existing map materials and
 // instanced modules. The normal basis is reconstructed from screen derivatives.
-export function finish(mat,kind,pack,local=false,region=null){
+export function finish(mat,kind,pack,local=false,region=null,fx=null){
  const prev=mat.onBeforeCompile,tag=mat.customProgramCacheKey();
  mat.customProgramCacheKey=()=>tag+'-cape-'+kind+local;
  mat.onBeforeCompile=(s,r)=>{
@@ -94,6 +94,8 @@ export function finish(mat,kind,pack,local=false,region=null){
       diffuseColor.rgb*=mix(vec3(1.),pigment.rgb*(1.42+.075*macroTone)*pigment.a,zone*${region&&kind===0?'.36':'1.'});
       ${region&&kind===0?`
         float band=abs(roadLane.x);
+        ${fx?.proceduralNoise?'diffuseColor.rgb*=1.+zone*.072*(noise2(point.xz*.78)-.5);':''}
+        ${fx?.ambientOcclusion?'diffuseColor.rgb*=1.-zone*.16*smoothstep(5.44,6.15,band);':''}
         float shoulder=1.-smoothstep(.0,1.84,abs(band-5.78));
         float seam=1.-smoothstep(.0,.016,abs(fract((point.z+point.x*.14)*.098)-.5));
         diffuseColor.rgb*=1.-zone*(.14*shoulder+.054*seam*closeRoad);
@@ -102,7 +104,7 @@ export function finish(mat,kind,pack,local=false,region=null){
       ${region?'}':''}
    `).replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
-      roughnessFactor=mix(roughnessFactor,nr.b,zone);
+      ${fx?.roughnessMaps===false?'':'roughnessFactor=mix(roughnessFactor,nr.b,zone);'}
    `).replace('#include <normal_fragment_maps>',`
       #include <normal_fragment_maps>
       vec3 dxCape=dFdx(-vViewPosition),dyCape=dFdy(-vViewPosition);
@@ -110,7 +112,7 @@ export function finish(mat,kind,pack,local=false,region=null){
       vec3 U=cross(dyCape,normal)*du.x+cross(normal,dxCape)*dv.x;
       vec3 V=cross(dyCape,normal)*du.y+cross(normal,dxCape)*dv.y;
       float scaleCape=inversesqrt(max(1.e-12,max(dot(U,U),dot(V,V))));
-      normal=normalize(normal+((nr.r-.5)*U+(nr.g-.5)*V)*scaleCape*zone*${kind===0?'.47':'1.08'});
+      normal=normalize(normal+((nr.r-.5)*U+(nr.g-.5)*V)*scaleCape*zone*${fx?.normalMaps===false?'0.':kind===0?'.47':'1.08'});
    `);
  };
 }
