@@ -454,7 +454,7 @@ function setVisibility(vehicle,opacity){
   vehicle.shadow.material.opacity=.83*opacity;
 }
 
-function pose(vehicle,c,time,home,sample,camera,winner,effects){
+function pose(vehicle,c,time,home,sample,camera,winner,effects,bayFX){
   const {group,model,head,wheels,wings,jets,smoke}=vehicle;
   const q=TRACK.at(c.s,c.lat);
   const turn=c.steer||0;
@@ -508,14 +508,20 @@ function pose(vehicle,c,time,home,sample,camera,winner,effects){
     jets.rotation.z=model.rotation.z;
   }
   smoke.forEach((puff,i)=>{
-    puff.visible=effects&&vehicle.opacity>.66&&(c.traction>.17||c.skid>.65);
+    puff.visible=effects&&(!bayFX||i<(bayFX.lite?6:10)&&camera.position.distanceToSquared(group.position)<1600)&&vehicle.opacity>.66&&(c.traction>.17||c.skid>.65);
     if(!puff.visible)return;
     const f=(time*1.84+Math.floor(i/2)*.2)%1;
     const trail=f*Math.min(c.vel*.17,4);
     puff.position.set((i%2?1:-1)*(vehicle.axles.z+f*.22)+Math.sin(slip)*trail,
       .14+f*.39,vehicle.axles.w-.08-Math.cos(slip)*trail);
     puff.scale.set(.52+f,.34+.66*f,1);
-    puff.material.opacity=(.08+.39*c.traction)*(1-f);
+    if(bayFX){
+      puff.material.color.setHex(c.excursion||c.surface==='grass'?0xe5c69d:0xeaf4ff)
+      puff.material.opacity=(.073+.38*c.traction)*(1-f)*(1-f*f)
+    }else{
+      puff.material.color.setHex(0xf2f7ff)
+      puff.material.opacity=(.08+.39*c.traction)*(1-f)
+    }
   });
 }
 
@@ -780,7 +786,9 @@ export async function createIslandRenderer(canvas){
       bank=home?0:T.MathUtils.damp(bank,clamp(p.curve*1.13+(driver.roll||0)*.41,-.065,.065),5,dt);
       camera.rotateZ(bank);
       const age=driver.hitTime;
-      bits.visible=!!(!home&&effects&&age<.26&&driver.impact>.16);
+      const bayFX=fx&&!home&&driver.s>=651&&driver.s<=845?fx:null
+      const sprayOn=effects&&(!bayFX||bayFX.particles)
+      bits.visible=!!(!home&&sprayOn&&age<.26&&driver.impact>.16);
       if(!home&&age<.24)camera.position.y+=.11*driver.impact*Math.sin(age*86)*Math.exp(-12*age);
       if(bits.visible){
         const origin=TRACK.at(driver.s+(driver.hitZ||0),driver.lat+(driver.hitX||0));
@@ -803,10 +811,10 @@ export async function createIslandRenderer(canvas){
         const retired=car.finished!==null&&car.id!==selected;
         setVisibility(vehicle,home ? Number(car.id===selected&&!overview) : (retired?0:gap<10?fade:1));
         if(vehicle.group.visible)pose(vehicle,home?preview:car,t,home,sample,camera,
-          !home&&car.finished!==null&&race.ranking()[0].id===car.id,effects);
+          !home&&car.finished!==null&&race.ranking()[0].id===car.id,sprayOn,bayFX);
       }
       tracks?.(cars[selected],home?null:driver,race.elapsed);
-      if(effects)sparks(cars[selected].jets,t,driver.boost);
+      if(effects)sparks(cars[selected].jets,t,sprayOn?driver.boost:0);
       shadow.update(renderer,cars[selected]);
       drawn=0;
       trimGarden(camera.position);

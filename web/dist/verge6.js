@@ -38,21 +38,26 @@ export function sectorFilter(){
  return {register,update}
 }
 
-export function materialPass(mat,fade,role,relief,fx,detail){
+export function materialPass(mat,fade,role,relief,fx,detail,clock){
  const old=mat.onBeforeCompile,tag=mat.customProgramCacheKey()
  mat.customProgramCacheKey=()=>tag+'west'+role
  mat.onBeforeCompile=(s,r)=>{
    old.call(mat,s,r)
-   s.uniforms.westFade=fade
+   s.uniforms.westFade=fade;s.uniforms.breeze=clock
    s.uniforms.strataMap={value:relief}
    s.uniforms.detailSheet={value:detail}
-   s.vertexShader='varying vec3 bayPoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
+   s.vertexShader='uniform float breeze;varying vec3 bayPoint;\n'+s.vertexShader.replace('#include <project_vertex>',`
       vec4 bayLocal=vec4(transformed,1.);
       #ifdef USE_INSTANCING
        bayLocal=instanceMatrix*bayLocal;
       #endif
       bayPoint=(modelMatrix*bayLocal).xyz;
       #include <project_vertex>
+      ${role==='leaf'?`
+      float phase=dot(bayPoint.xz,vec2(.63,.38))+breeze*1.83;
+      float gust=(sin(phase)+.33*sin(phase*2.2+.7*breeze))*smoothstep(.07,2.3,position.y);
+      gl_Position+=projectionMatrix*viewMatrix*vec4(.083,.008,.039,0.)*gust;
+      `:''}
    `)
    const rock=role==='rock'
    s.fragmentShader='varying vec3 bayPoint;uniform float westFade;uniform sampler2D strataMap,detailSheet;\n'+s.fragmentShader.replace('#include <alphamap_fragment>',`
@@ -86,7 +91,13 @@ export function materialPass(mat,fade,role,relief,fx,detail){
      #include <normal_fragment_maps>
      ${role==='trim'&&fx.normalMaps&&mat.isMeshStandardMaterial?'normal=normalize(normal+vec3(stucco.rg-.5,0.)*.18);':''}
    `).replace('#include <opaque_fragment>',`
-     ${role==='leaf'?'outgoingLight+=diffuseColor.rgb*vec3(.21,.28,.105);':''}
+     ${(role==='leaf'||role==='petal')&&fx.subsurfaceScattering?`
+       vec3 sunlight=normalize(vec3(-77.,113.,66.));
+       vec3 leafN=inverseTransformDirection(normal,viewMatrix);
+       float transmitted=smoothstep(-.24,.85,-dot(leafN,sunlight));
+       float sheen=pow(max(0.,dot(normalize(bayPoint-cameraPosition),sunlight)),4.);
+       outgoingLight+=diffuseColor.rgb*vec3(.99,.93,.54)*(.13+.51*transmitted+.25*sheen);
+     `:role==='leaf'?'outgoingLight+=diffuseColor.rgb*vec3(.21,.28,.105);':''}
      ${rock?'outgoingLight+=diffuseColor.rgb*vec3(.23,.194,.143);':''}
      #include <opaque_fragment>
    `)

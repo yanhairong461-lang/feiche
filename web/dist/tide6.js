@@ -83,7 +83,7 @@ export function tide(mat,amount,depth,low,mirror,localSea,fx){
  }
 }
 
-export function cascade(root,clock,amount,low){
+export function cascade(root,clock,amount,low,fx){
  const xyz=[],uv=[],meta=[],index=[],dust=[],seeds=[]
  for(const [id,[x,z,nx,nz,h,w]] of falls.entries()){
    const m=low?12:20,n=low?14:22
@@ -102,7 +102,7 @@ export function cascade(root,clock,amount,low){
        }
      }
    }
-   for(let i=0;i<(low?21:52);i++){
+   for(let i=0;i<(fx.lite?11:low?21:52);i++){
      const a=Math.sin(i*73.8+id*1.91),l=5.32+Math.cos(i*3.9)*.58
      dust.push(x+nx*l+a*w*.48*nz,.12,z+nz*l-a*w*.48*nx)
      seeds.push(i*31.681+id*7.3,i%4)
@@ -140,6 +140,34 @@ export function cascade(root,clock,amount,low){
    }`
  }))
  curtain.renderOrder=2;root.add(curtain)
+ // Short sunlit spray volumes over the pools. Integrate the chord of
+ // each ellipsoid analytically, without tracing the full frame.
+ if(fx.volumetricLighting){
+   const haze=new T.InstancedMesh(new T.SphereGeometry(1,14,9),new T.ShaderMaterial({
+    uniforms,transparent:true,depthWrite:false,
+    vertexShader:`varying vec3 ray,local;
+    void main(){
+     local=position;
+     vec3 eye=(inverse(instanceMatrix)*vec4(cameraPosition,1.)).xyz;
+     ray=local-eye;
+     gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(local,1.);
+    }`,
+    fragmentShader:`varying vec3 ray,local;uniform float amount,tick;
+    void main(){
+     float chord=max(0.,-dot(local,normalize(ray)));
+     float ribbons=.78+.22*sin(9.*(local.x+.43*local.y)+.78*tick);
+     float glow=.225*chord*chord*ribbons*(1.-smoothstep(.05,.9,local.y));
+     gl_FragColor=vec4(.97,.937,.812,amount*glow);
+     #include <colorspace_fragment>
+    }`
+   }),falls.length)
+   falls.forEach(([x,z,nx,nz,h,w],i)=>{
+     const m=new T.Matrix4().makeRotationZ(.52).scale(new T.Vector3(w*.91,h*.61,2.7))
+     haze.setMatrixAt(i,m.setPosition(x+5.56*nx-.73,1.5,z+5.56*nz))
+   })
+   haze.renderOrder=3;root.add(haze)
+ }
+ if(!fx.particles)return
  const points=new T.BufferGeometry()
  att(points,'position',dust,3);att(points,'seed',seeds,2)
  const spray=new T.Points(points,new T.ShaderMaterial({
@@ -153,7 +181,8 @@ export function cascade(root,clock,amount,low){
      p.y+=mix(f*3.4,8.*f*(1.-f),small);
      vec4 mv=viewMatrix*vec4(p,1.);
      vAlpha=sin(3.14159*f)*mix(.41,.94,small);
-     gl_PointSize=clamp(mix(890.+f*1670.,146.,small)/max(2.,-mv.z),1.,96.);
+     vAlpha*=1.-smoothstep(104.,162.,-mv.z);
+     gl_PointSize=clamp(mix(890.+f*1670.,146.,small)/max(2.,-mv.z),1.,${low?'58.':'96.'});
      gl_Position=projectionMatrix*mv;
    }`,fragmentShader:`varying float vAlpha;uniform float amount;
    void main(){

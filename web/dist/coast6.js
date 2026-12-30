@@ -75,9 +75,11 @@ export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
      `)
    }
    const filter=sectorFilter()
-   for(const [mat,role] of [[cove,'rock'],[stone,'rock'],[leaf,'leaf'],[trim,'trim']])materialPass(mat,weight,role,limestone,fx,relief)
+   for(const [mat,role] of [[cove,'rock'],[stone,'rock'],[leaf,'leaf'],[trim,'trim']])materialPass(mat,weight,role,limestone,fx,relief,clock)
+   const petals=trim.clone()
+   materialPass(petals,weight,'petal',limestone,fx,relief,clock)
    pennants(root,leaf)
-   materialPass(ledge.material,weight,"rock",limestone,fx,relief)
+   materialPass(ledge.material,weight,"rock",limestone,fx,relief,clock)
    const props={ledge:ledge.material,cove,skyway:trim,arcspan:trim,belvedere:trim,reef:stone,pavilion:trim,lantern:trim,lash:trim}
    function put(n,x,y,z,w,h=w,d=w,a=0,shade=0xffffff){
      const k=n
@@ -87,7 +89,7 @@ export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
    }
    function mill(x,y,z,k,angle=-Math.PI/2){
      put('lantern',x,y,z,k,k,k,angle)
-     const rotor=new T.Mesh(library('marigold'),trim)
+     const rotor=new T.Mesh(library('marigold'),petals)
      const mount=new T.Group()
      mount.position.set(x,y+5.86*k,z);mount.rotation.y=angle
      rotor.scale.setScalar(k);rotor.position.x=-1.55*k
@@ -110,7 +112,7 @@ export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
    const bath=rocks.slice()
    shelves(put,bath,rand)
    depth.value=shore(bath)
-   cascade(root,clock,weight,low)
+   cascade(root,clock,weight,low,fx)
    // Low spray rocks and sparse flowering ledges break up long cliff faces.
    for(const [x,z,r,h] of [[-82,86,3,2.3],[-84,83,1.42,1.13],[-79,85,1.26,.89],[-63,89,1.65,1.19],[-89,89,1.54,.78],[-25,91,1.6,1.47],[-20,86,2.6,1.17]]){
      put('cove',x,-.29,z,r*.1,h*.12,r*.12,-.6)
