@@ -1,5 +1,6 @@
 // Race-only west bay, 705–805 m. No camera or simulation writes.
 import * as T from 'three'
+import {bayMirror} from './mirror61.js'
 import {cascade,shore,tide} from './tide6.js'
 import {materialPass,pennants,sectorFilter} from './verge6.js'
 import {shelves,promontory} from './bay61.js'
@@ -18,10 +19,12 @@ export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
  buildings.add(ledge)
  const library=n=>(buildings.getObjectByName(n)||scan.getObjectByName(n)).geometry
  const original=new T.Group(),depth={value:null}
+ const mirror=fx.planarReflection?bayMirror():null,localSea={value:null}
  let oldRotor
  return {
+  localSea,
   adapt(node){
-   if(node.name==='Ocean_and_foam')tide(node.material,weight,depth,low)
+   if(node.name==='Ocean_and_foam')tide(node.material,weight,depth,low,mirror,localSea,fx)
    const kind={Road_Surface_and_Markings:0,Timber_Rails_and_Bunting:1}[node.name]
    if(kind!==undefined)finish(node.material,kind,uniforms,false,region,fx)
    // The isolated old offshore stack has no driveable parts. Open the
@@ -191,13 +194,15 @@ export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
    }
    scene.add(root,original)
    original.visible=false
-   return (cam,s,home)=>{
+   mirror?.build(root,fans)
+   return (cam,s,home,renderer)=>{
      const amount=home?0:T.MathUtils.smoothstep(s,651,702)*(1-T.MathUtils.smoothstep(s,807,845))
      root.visible=amount>0;weight.value=amount
      original.visible=oldRotor.visible=amount<.25
      if(!root.visible)return
      filter.update(cam)
      for(let i=0;i<fans.length;i++)fans[i].rotation.x=clock.value*(.54+.06*i)+Math.sin(.5*clock.value+i)*.11+i*1.9
+     mirror?.update(renderer,cam,clock.value)
      return amount
    }
   }

@@ -674,6 +674,13 @@ export async function createIslandRenderer(canvas){
   probe.position.set(61,1.55,74);
   sky.position.copy(probe.position);
   probe.update(renderer,scene);
+  if(coast?.localSea){
+    const local=new T.WebGLCubeRenderTarget(fx.high?128:64,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+    const eye=new T.CubeCamera(.4,330,local)
+    eye.position.set(-57,1.5,68);sky.position.copy(eye.position)
+    eye.update(renderer,scene)
+    coast.localSea.value=local.texture
+  }
   ocean.visible=true;
   const general=roadLight(renderer,scene,sky,mobile);
   const coastal=fx?.hdriLighting&&cape&&gl.getExtension('EXT_color_buffer_float')?roadLight(renderer,scene,sky,mobile,true):general;
@@ -803,7 +810,7 @@ export async function createIslandRenderer(canvas){
       shadow.update(renderer,cars[selected]);
       drawn=0;
       trimGarden(camera.position);
-      const mix=cape?.(camera,driver.s,home)||0;
+      const mix=cape?.(camera,driver.s,home,renderer)||0;
       if(fx){
         scene.environment=mix>.1?coastal:general;
         scene.environmentIntensity=1.-.13*mix;

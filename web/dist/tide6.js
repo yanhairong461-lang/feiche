@@ -28,14 +28,18 @@ export function shore(rocks){
  t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true
  return t
 }
-export function tide(mat,amount,depth,low){
+export function tide(mat,amount,depth,low,mirror,localSea,fx){
  const prev=mat.onBeforeCompile
  mat.customProgramCacheKey=()=>low?'bay-m':'bay-h'
  mat.onBeforeCompile=(s,r)=>{
    prev.call(mat,s,r)
    s.uniforms.bayMix=amount;s.uniforms.seabed=depth
-   // Use the same camera-independent island cube probe as the car renderer.
-   s.fragmentShader='uniform float bayMix;uniform sampler2D seabed;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.uniforms.localSea=localSea
+   if(mirror){
+     Object.assign(s.uniforms,mirror.uniforms)
+     s.fragmentShader='uniform sampler2D echo;uniform mat4 mirrorVP;\n'+s.fragmentShader
+   }
+   s.fragmentShader='uniform samplerCube localSea;uniform float bayMix;uniform sampler2D seabed;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
     if(bayMix>0. && point.y<-.12){
       vec2 q=point.xz;
       vec3 eyeDir=normalize(cameraPosition-point);
@@ -48,20 +52,29 @@ export function tide(mat,amount,depth,low){
       vec2 coast=texture2D(seabed,(q+vec2(154.25,54.25))/256.).rg*25.5-4.;
       float shoal=coast.x+.68*(a1-.5)+.31*(detail-.5);
       float depthMix=smoothstep(2.,19.,shoal);
-      vec3 water=mix(vec3(.02,.67,.607),vec3(.005,.37,.67),depthMix);
-      water=mix(water,vec3(.011,.145,.52),smoothstep(62.,159.,distance(point,cameraPosition))*.85);
-      float bottom=1.-smoothstep(.1,4.2,shoal);
-      vec3 sand=vec3(.68,.76,.44)*(.86+.28*detail);
+      vec3 water=mix(vec3(.025,.73,.598),vec3(.004,.315,.584),depthMix);
+      water=mix(water,vec3(.008,.112,.382),smoothstep(62.,159.,distance(point,cameraPosition))*.85);
+      float bottom=1.-smoothstep(-.46,5.8,shoal);
+      vec3 sand=vec3(.62,.84,.56)*(.86+.28*detail);
       float caustic=pow(1.-abs(a1-b1),14.);
-      water=mix(water,sand,.49*bottom)+caustic*bottom*vec3(.1,.14,.08);
-      float f=.1+.31*pow(1.-clamp(dot(eyeDir,seaNormal),0.,1.),4.);
-      vec3 reflected=textureCube(lagoon,bounce).rgb;
+      water=mix(water,sand,.42*bottom)+caustic*bottom*vec3(.1,.14,.08);
+      float f=.09+.43*pow(1.-clamp(dot(eyeDir,seaNormal),0.,1.),4.);
+      vec3 reflected=textureCube(localSea,bounce).rgb;
+      ${mirror?`
+      vec4 projected=mirrorVP*vec4(point,1.);
+      vec2 coord=projected.xy/max(.01,projected.w)*.5+.5+seaNormal.xz*vec2(.16,.124);
+      vec4 shoreline=texture2D(echo,coord);
+      float edge=1.-smoothstep(.4,.5,max(abs(coord.x-.5),abs(coord.y-.5)));
+      reflected=reflected*(1.-edge*shoreline.a)+shoreline.rgb*edge;
+      `:''}
       water=mix(water,reflected,f);
       float gleam=pow(max(0.,dot(bounce,normalize(vec3(-.45,.38,.81)))),125.);
       water+=vec3(.78,.79,.61)*gleam+.42*smoothstep(.59,.88,a1*.54+b1*.25+detail*.21);
       float crest=1.-smoothstep(.1,1.56,abs(shoal-1.06-.39*sin(clock*1.9+q.y*.7)));
       float spray=(1.-smoothstep(-.22,2.29,coast.y+.86*b1))*(.81+.19*sin(coast.y*5.-clock*6.+4.*a1));
-      float lace=clamp(crest*(.63+detail*1.42)+spray*1.22,0.,1.);
+      float surge=shoal+.59*sin(q.x*.73+q.y*.46-clock*1.62)+b1-.4;
+      float wash=(1.-smoothstep(.17,.97,abs(surge-2.24)))*smoothstep(.26,.68,detail*.36+a1*.64);
+      float lace=clamp(crest*(.26+detail*.96+b1*.48)+wash*.74+spray*1.24,0.,1.);
       water=mix(water,vec3(.77,.955,1.),lace);
       outgoingLight=mix(outgoingLight,water,bayMix);
     }
@@ -78,8 +91,8 @@ export function cascade(root,clock,amount,low){
      const first=xyz.length/3
      for(let j=0;j<=n;j++)for(let i=0;i<=m;i++){
        const u=i/m,t=(j-2)/(n-2),f=Math.max(0,t),a=u*17+id*1.63+layer*.54
-       const spread=(u-.5)*w*(1+.23*f*f+.055*Math.sin(a*1.67))
-       const d=t<0?(j-2)*1.15:5.28*f+.18*Math.sin(a+f*3)+layer*(.12+f*.42)
+       const spread=(u-.5)*w*(1-.16*Math.sin(Math.PI*f)+.31*f*f+.055*Math.sin(a*1.67))
+       const d=t<0?(j-2)*1.15:(5.28+.37*Math.sin(a*2.17))*f+.18*Math.sin(a+f*3)+layer*(.12+f*.42)
        const y=h+.13-(h+.46)*f*f+.075*Math.cos(a*1.63+f)
        xyz.push(x+nx*d+nz*spread,y,z+nz*d-nx*spread)
        uv.push(u,t);meta.push(layer,id)
@@ -114,12 +127,14 @@ export function cascade(root,clock,amount,low){
      float f=st.y-tick*(.69+.06*st.z+.028*st.w);
      float ribbons=.48*sin(u*33.+st.w+3.4*f)+.28*sin(u*76.-6.*f)+.19*sin(u*174.+23.*f)+.12*sin(u*391.+34.*f);
      float blend=.51+.46*ribbons+.17*sin(u*8.+st.w+st.z);
+     float stream=sin(27.*f+4.2*sin(u*62.+st.w)+sin(28.*u-8.*f));
+     blend+=.12*stream+.17*(1.-smoothstep(.0,.12,abs(st.y)));
      float foot=smoothstep(.72,1.,st.y+ribbons*.115);
-     vec3 col=mix(vec3(.053,.369,.645),vec3(.38,.838,.98),clamp(blend+.23,0.,1.));
+     vec3 col=mix(vec3(.048,.31,.47),vec3(.42,.86,.94),clamp(blend+.23,0.,1.));
      col=mix(col,vec3(.93,.99,1.),smoothstep(.34,.91,blend+foot*.62+.12*st.z));
      col=mix(col,vec3(.44,.76,.99),smoothstep(47.,189.,dist)*.62);
-     float edge=smoothstep(.0,.113,min(st.x,1.-st.x)+.036*ribbons);
-     float density=st.z<.5?.86:.41*smoothstep(.08,.75,blend+foot);
+     float edge=smoothstep(.0,.16,min(st.x,1.-st.x)+.075*ribbons+.018*stream);
+     float density=st.z<.5?.72+.13*ribbons:.55*smoothstep(.08,.75,blend+foot);
      gl_FragColor=vec4(col,amount*edge*density);
      #include <colorspace_fragment>
    }`
@@ -134,10 +149,10 @@ export function cascade(root,clock,amount,low){
      float small=step(1.5,seed.y);
      float f=fract(seed.x+tick*(.44+.15*seed.y));
      vec3 p=position;
-     p.xz+=vec2(sin(seed.x),cos(seed.x))*f*2.7;
-     p.y+=mix(f*2.9,7.*f*(1.-f),small);
+     p.xz+=vec2(sin(seed.x),cos(seed.x))*f*3.18;
+     p.y+=mix(f*3.4,8.*f*(1.-f),small);
      vec4 mv=viewMatrix*vec4(p,1.);
-     vAlpha=sin(3.14159*f)*mix(.33,.94,small);
+     vAlpha=sin(3.14159*f)*mix(.41,.94,small);
      gl_PointSize=clamp(mix(890.+f*1670.,146.,small)/max(2.,-mv.z),1.,96.);
      gl_Position=projectionMatrix*mv;
    }`,fragmentShader:`varying float vAlpha;uniform float amount;
