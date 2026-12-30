@@ -39,7 +39,7 @@ const surf=`
 
 // Attach the same physical surface channels to existing map materials and
 // instanced modules. The normal basis is reconstructed from screen derivatives.
-function finish(mat,kind,pack,local=false){
+export function finish(mat,kind,pack,local=false,region=null){
  const prev=mat.onBeforeCompile,tag=mat.customProgramCacheKey();
  mat.customProgramCacheKey=()=>tag+'-cape-'+kind+local;
  mat.onBeforeCompile=(s,r)=>{
@@ -79,7 +79,7 @@ function finish(mat,kind,pack,local=false){
    const uv=local?'capeUV*'+[.33,.36,.16,.38,.73][kind]:
      ['point.xz*.39','vec2((point.x+point.z)*.31,point.y*.84)',
       'vec2(point.x*.09+point.z*.12,point.y*.126)','vec2((point.x+point.z)*.27,point.y*.35)','vec2(point.x+point.z,point.y)'][kind];
-   const scope=local?'1.':`capeMix*smoothstep(-4.,5.,point.x)*(1.-smoothstep(92.,100.,point.x))
+   const scope=local?'1.':region||`capeMix*smoothstep(-4.,5.,point.x)*(1.-smoothstep(92.,100.,point.x))
       *smoothstep(32.,43.,point.z)*(1.-smoothstep(77.,90.,point.z))*(1.-smoothstep(21.,25.,point.y))`;
    s.fragmentShader=s.fragmentShader.replace('#include <alphamap_fragment>',`
       #include <alphamap_fragment>

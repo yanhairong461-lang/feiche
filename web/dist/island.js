@@ -584,7 +584,8 @@ export async function createIslandRenderer(canvas){
   });
   const quality=new URLSearchParams(location.search).get('quality');
   const mobile=quality==='mobile'||(quality!=='high'&&(/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&navigator.platform==='MacIntel'));
-  const sampleCoast=new URLSearchParams(location.search).get('coast')==='v3';
+  const edition=new URLSearchParams(location.search).get('coast');
+  const sampleCoast=edition==='v3'||edition==='v6';
   const [island,gardens,rock,...racers]=await Promise.all([
     load('windmill_mountain'),load('garden'),
     new T.TextureLoader().loadAsync('./assets/limestone.png'),...roster]);
@@ -602,9 +603,9 @@ export async function createIslandRenderer(canvas){
   const integrated=debug&&/Intel|SwiftShader/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
   const balanced=integrated&&quality!=='high'&&!mobile;
   canvas.dataset.quality=mobile?'mobile':balanced?'balanced':'high';
-  const coast=sampleCoast?await import('./coast3.js').then(m=>m.coastKit(load,mobile||balanced))
+  const coast=sampleCoast?await (edition==='v6'?import('./coast6.js'):import('./coast3.js')).then(m=>m.coastKit(load,mobile||balanced))
     .catch(e=>{console.warn('coast fallback',e);return null}):null;
-  if(sampleCoast)canvas.dataset.coast=coast?'v3':'fallback';
+  if(sampleCoast)canvas.dataset.coast=coast?edition:'fallback';
   const sparks=cinders();
   const present=film(renderer,mobile||balanced);
   renderer.shadowMap.enabled=true;
