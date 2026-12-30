@@ -142,39 +142,47 @@ export function garden(scene,asset,mobile){
 
 // Grade the resolved image and soften peripheral motion during acceleration.
 // The compatibility path renders directly to the canvas.
-export function film(renderer,mobile){
+export function film(renderer,mobile,fx){
   const target=new T.WebGLRenderTarget(1,1,{samples:2});
   target.texture.colorSpace=T.SRGBColorSpace;
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1);
-  const strength={value:0};
+  const strength={value:0},bay={value:0},periphery={value:0};
   const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-    uniforms:{frame:{value:target.texture},strength},depthTest:false,depthWrite:false,
+    uniforms:{frame:{value:target.texture},strength,bay,periphery},depthTest:false,depthWrite:false,
     vertexShader:`varying vec2 st;
       void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader:`varying vec2 st;
       uniform sampler2D frame;
-      uniform float strength;
+      uniform float strength,bay,periphery;
       void main(){
         vec2 ray=st-vec2(.5,.56);
         float edge=smoothstep(.23,.63,length(ray));
         vec3 c=texture2D(frame,st).rgb;
+        // Restrict the optional short sampling kernel to nearby outer edges.
+        edge*=mix(1.,smoothstep(.265,.47,abs(ray.x))*(1.-smoothstep(.36,.53,st.y)),periphery);
         if(strength>.01 && edge>.01){
           vec2 stepUV=ray*edge*strength*.008;
           c=(c*3.+texture2D(frame,st-stepUV).rgb+texture2D(frame,st-stepUV*2.).rgb+texture2D(frame,st-stepUV*3.).rgb)/6.;
         }
+        edge=smoothstep(.23,.63,length(ray));
+        vec3 graded=c;
         float luma=dot(c,vec3(.2126,.7152,.0722));
         c=mix(vec3(luma),c,1.07);
         c=pow(max(c,vec3(0.)),vec3(1.035))*vec3(1.045,1.012,.984)+vec3(.003,.004,.009);
-        gl_FragColor=vec4(c*(1.-edge*.15),1.);
+        gl_FragColor=vec4(mix(c*(1.-edge*.15),graded*(1.-edge*.044),bay),1.);
         #include <colorspace_fragment>
       }`
   }));
   quad.frustumCulled=false;
   scene.add(quad);
-  return (world,view,driver,dt)=>{
+  return (world,view,driver,dt,fade=0)=>{
     if(mobile){renderer.render(world,view);return}
     const v=Math.abs(driver.vel||0);
     strength.value=T.MathUtils.damp(strength.value,driver.id===0 ? .42*T.MathUtils.smoothstep(v,20,80):driver.boost>0?1:.23*T.MathUtils.smoothstep(v,16,27),12,dt);
+    periphery.value=fx?fade:0
+    bay.value=fx?.colorGrading?fade:0
+    if(fx&&fade>0)strength.value=T.MathUtils.lerp(strength.value,fx.motionBlur?
+      .34*T.MathUtils.smoothstep(v,33,79)+(driver.boost>0?.085:0):0,fade)
     target.setSize(renderer.domElement.width,renderer.domElement.height);
     renderer.setRenderTarget(target);
     renderer.render(world,view);

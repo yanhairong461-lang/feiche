@@ -1,3 +1,4 @@
+import {bayGrade} from './grade61.js'
 import * as T from 'three';
 import {look61} from './look61.js';
 import {mobileShade} from './baylight.js';
@@ -624,7 +625,7 @@ export async function createIslandRenderer(canvas){
     .catch(e=>{console.warn('coast fallback',e);return null}):null;
   if(sampleCoast)canvas.dataset.coast=coast?edition:'fallback';
   const sparks=cinders();
-  const present=film(renderer,mobile||balanced);
+  const present=film(renderer,mobile||balanced,fx);
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=mobile?T.PCFSoftShadowMap:T.PCFShadowMap;
   renderer.shadowMap.autoUpdate=false;
@@ -673,6 +674,7 @@ export async function createIslandRenderer(canvas){
   const movingShade=fx?.softShadows&&cape&&!fx.lite?mobileShade(scene,sun,road.material,
     rotors.filter(o=>['petals_21','petals_22'].includes(o.name)),fx):null;
   const trimGarden=garden(scene,gardens,mobile);
+  const grade=bayGrade(scene,fx)
   // Sample the actual shoreline and sky once, excluding the reflective surface itself.
   const ocean=island.getObjectByName('Ocean_and_foam');
   ocean.visible=false;
@@ -825,7 +827,8 @@ export async function createIslandRenderer(canvas){
         scene.fog.near=34+mix*14;scene.fog.far=232+mix*32;
         if(mix>0)movingShade?.(renderer,t)
       }
-      present(scene,camera,driver,dt);
+      grade.value=mix;
+      present(scene,camera,driver,dt,mix);
       if(bench)canvas.dataset.six=drawn===63?'1':'0';
     }
   };
