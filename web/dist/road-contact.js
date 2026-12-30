@@ -104,8 +104,9 @@ const roadShade=`
   }`;
 
 // The island shadow is static. A separate low-resolution silhouette follows the moving driver.
-export function roadsterShadow(sun){
-  const target=new T.WebGLRenderTarget(192,192,{depthBuffer:false,format:T.RedFormat});
+export function roadsterShadow(sun,fx){
+  const size=fx?.softShadows&&fx.high?320:192;
+  const target=new T.WebGLRenderTarget(size,size,{depthBuffer:false,format:T.RedFormat});
   const camera=new T.OrthographicCamera(-4,4,4,-4,.1,24);
   const scene=new T.Scene();
   scene.background=new T.Color(0);
@@ -120,7 +121,8 @@ export function roadsterShadow(sun){
   return {
     install(shader){
       Object.assign(shader.uniforms,uniforms);
-      shader.fragmentShader=roadShade+shader.fragmentShader.replace('#include <opaque_fragment>',
+      const maskShader=fx?.softShadows?roadShade.replace('vec2(.22,.32)','vec2(.235,.37)').replace('.62*exp','.49*exp').replace('.91*exp','.83*exp').replace('*.005;','*.006;'):roadShade;
+      shader.fragmentShader=maskShader+shader.fragmentShader.replace('#include <opaque_fragment>',
         'outgoingLight*=roadShadow(point);\n#include <opaque_fragment>');
     },
     update(renderer,vehicle){

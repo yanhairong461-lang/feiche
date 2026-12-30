@@ -198,6 +198,7 @@ export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
      if(!root.visible)return
      filter.update(cam)
      for(let i=0;i<fans.length;i++)fans[i].rotation.x=clock.value*(.54+.06*i)+Math.sin(.5*clock.value+i)*.11+i*1.9
+     return amount
    }
   }
  }

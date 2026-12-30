@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {look61} from './look61.js';
+import {mobileShade} from './baylight.js';
 import {cinders,film,garden,lacquer,roadCoordinates} from './sunlight.js';
 import { GLTFLoader } from './vendor/three/loaders/GLTFLoader.js';
 import { TRACK, clamp } from './race.js';
@@ -12,7 +14,7 @@ import { loadChiyan, rigChiyan } from './chiyan.js';
 
 function skyDome(){
   return new T.Mesh(new T.SphereGeometry(350,32,18),new T.ShaderMaterial({
-    side:T.BackSide, depthWrite:false,
+    side:T.BackSide, depthWrite:false,uniforms:{day:{value:0}},
     vertexShader:`
       varying vec3 direction;
       void main(){
@@ -21,6 +23,7 @@ function skyDome(){
       }`,
     fragmentShader:`
       varying vec3 direction;
+      uniform float day;
       float hash(vec2 uv){return fract(52.982*fract(dot(uv,vec2(.06711,.005837))));}
       float noise(vec2 uv){
         vec2 i=floor(uv),f=fract(uv);
@@ -36,6 +39,10 @@ function skyDome(){
         float puff=noise(uv)*.59+noise(uv*2.1)*.24+noise(uv*5.2)*.12+noise(uv*12.)*.05;
         float light=smoothstep(.56,.78,puff);
         col=mix(col,mix(vec3(.65,.8,.97),vec3(1.,.985,.97),light),smoothstep(.485,.64,puff)*smoothstep(-.01,.065,d.y));
+        if(day>0.){
+          float sunDot=clamp(dot(d,normalize(vec3(-77.,113.,66.))),0.,1.);
+          col=col*vec3(.92,1.04,1.12)+vec3(1.,.82,.55)*(1.45*pow(sunDot,30.)+9.*pow(sunDot,490.));
+        }
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
       }`
@@ -43,14 +50,17 @@ function skyDome(){
 }
 
 // Prefilter the canyon, sky and warm road into one lighting probe for the paint and trim.
-function roadLight(renderer,scene,sky,mobile){
-  const target=new T.WebGLCubeRenderTarget(mobile?128:256);
+function roadLight(renderer,scene,sky,mobile,local=false){
+  const target=new T.WebGLCubeRenderTarget(mobile?128:256,local?{type:T.HalfFloatType}:{});
   const camera=new T.CubeCamera(.3,410,target);
-  camera.position.set(2,4.7,70);
+  if(local)camera.position.set(-57,7,48)
+  else camera.position.set(2,4.7,70);
+  sky.material.uniforms.day.value=+local;
   sky.position.copy(camera.position);
   camera.update(renderer,scene);
   const filter=new T.PMREMGenerator(renderer);
   const environment=filter.fromCubemap(target.texture);
+  sky.material.uniforms.day.value=0;
   filter.dispose();
   target.dispose();
   return environment.texture;
@@ -603,7 +613,8 @@ export async function createIslandRenderer(canvas){
   const integrated=debug&&/Intel|SwiftShader/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
   const balanced=integrated&&quality!=='high'&&!mobile;
   canvas.dataset.quality=mobile?'mobile':balanced?'balanced':'high';
-  const coast=sampleCoast?await (edition==='v6'?import('./coast6.js'):import('./coast3.js')).then(m=>m.coastKit(load,mobile||balanced))
+  const fx=edition==='v6'?look61(canvas.dataset.quality):null;
+  const coast=sampleCoast?await (edition==='v6'?import('./coast6.js'):import('./coast3.js')).then(m=>m.coastKit(load,mobile||balanced,fx))
     .catch(e=>{console.warn('coast fallback',e);return null}):null;
   if(sampleCoast)canvas.dataset.coast=coast?edition:'fallback';
   const sparks=cinders();
@@ -639,7 +650,8 @@ export async function createIslandRenderer(canvas){
   const effects=new URLSearchParams(location.search).get('fx')!=='off';
   const sample=roadSampler(island.getObjectByName('Road_Surface_and_Markings'));
   const tracks=effects?tyreTracks(scene,sample):null;
-  const shadow=roadsterShadow(sun);
+  const shadow=roadsterShadow(sun,fx);
+  const road=island.getObjectByName('Road_Surface_and_Markings');
   const lagoon=new T.WebGLCubeRenderTarget(mobile?128:256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   for(const node of [...island.children]){
     if(!node.isMesh)continue;
@@ -652,6 +664,8 @@ export async function createIslandRenderer(canvas){
     if(node.geometry.index.count>48000)splitScenery(scene,node);
   }
   const cape=coast?.install(scene,time,rock);
+  const movingShade=fx?.softShadows&&cape&&!fx.lite?mobileShade(scene,sun,road.material,
+    rotors.filter(o=>['petals_21','petals_22'].includes(o.name)),fx):null;
   const trimGarden=garden(scene,gardens,mobile);
   // Sample the actual shoreline and sky once, excluding the reflective surface itself.
   const ocean=island.getObjectByName('Ocean_and_foam');
@@ -661,7 +675,10 @@ export async function createIslandRenderer(canvas){
   sky.position.copy(probe.position);
   probe.update(renderer,scene);
   ocean.visible=true;
-  scene.environment=roadLight(renderer,scene,sky,mobile);
+  const general=roadLight(renderer,scene,sky,mobile);
+  const coastal=fx?.hdriLighting&&cape&&gl.getExtension('EXT_color_buffer_float')?roadLight(renderer,scene,sky,mobile,true):general;
+  if(fx)canvas.dataset.probe=coastal===general?'base':'fp16';
+  scene.environment=general;
   // Compile the main-pass variants after the environment is available.
   // The cube probes use different output formats and cannot warm these.
   if(edition==='v6'&&coast&&mobile){
@@ -786,7 +803,13 @@ export async function createIslandRenderer(canvas){
       shadow.update(renderer,cars[selected]);
       drawn=0;
       trimGarden(camera.position);
-      cape?.(camera,driver.s,home);
+      const mix=cape?.(camera,driver.s,home)||0;
+      if(fx){
+        scene.environment=mix>.1?coastal:general;
+        scene.environmentIntensity=1.-.13*mix;
+        scene.fog.near=34+mix*14;scene.fog.far=232+mix*32;
+        if(mix>0)movingShade?.(renderer,t)
+      }
       present(scene,camera,driver,dt);
       if(bench)canvas.dataset.six=drawn===63?'1':'0';
     }
