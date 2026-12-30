@@ -1,3 +1,4 @@
+import {touchSteer} from './touch-steer.js';
 import {command as neutral,readControls} from './commands.js';
 import {duration,minimum} from './nitro.js';
 import {RACERS,TRACK,RaceSimulation,clamp,timeString} from './race.js';
@@ -9,7 +10,7 @@ let canvas=$('world');
 const ui=$('raceUI'),home=$('home'),modal=$('modal');
 let renderer,selected=0,race=new RaceSimulation(0),scene='home',paused=false,handledFinish=false;
 const sound=raceAudio($('audio'));
-const keys=new Set(),pedals=new Map();
+const keys=new Set(),pedals=new Map(),touchArrows=new Map();
 let boostPulse=false,owner=null;
 let input=neutral();
 let last=performance.now(),first=last,accumulator=0,online=false,sendClock=0;
@@ -67,7 +68,7 @@ selectRacer(selected);
 openStage();
 function clearInput(){
   keys.clear();
-  pedals.clear();owner=null;
+  pedals.clear();touchArrows.clear();owner=null;
   boostPulse=false;
   input=neutral();
   if(online)rooms.send({type:'input',rescues:race.player.rescues,...input});
@@ -162,6 +163,10 @@ for(const id of ['left','right','drivePair','brake','boost']){
       roll(e);
       return;
     }
+    if(e.pointerType==='touch'&&(id==='left'||id==='right')){
+      const direction=id==='left'?1:-1;
+      touchArrows.set(e.pointerId,{at:performance.now(),reversing:direction*race.player.steer<-.12});
+    }
     pedals.set(e.pointerId,id);
     if(id==='boost')boostPulse=true;
     if(id==='brake')boostPulse=false;
@@ -170,10 +175,14 @@ for(const id of ['left','right','drivePair','brake','boost']){
     if(button===pair)return roll(e);
     if(!pedals.has(e.pointerId))return;
     const r=button.getBoundingClientRect();
-    if(e.clientX<r.left-5||e.clientX>r.right+5||e.clientY<r.top-5||e.clientY>r.bottom+5)pedals.delete(e.pointerId);
+    if(e.clientX<r.left-5||e.clientX>r.right+5||e.clientY<r.top-5||e.clientY>r.bottom+5){
+      pedals.delete(e.pointerId);
+      touchArrows.delete(e.pointerId);
+    }
   });
   for(const ev of ['pointerup','pointercancel','lostpointercapture']){
     button.addEventListener(ev,e=>{
+      touchArrows.delete(e.pointerId);
       if(owner===e.pointerId)owner=null;
       if(pedals.delete(e.pointerId)&&ev!=='pointerup')clearInput();
     });
@@ -248,8 +257,17 @@ function mini(){
 function controls(){
   const enabled=!race.player.excursion&&!unfocused&&!document.hidden&&modal.classList.contains('hidden');
   input=enabled?readControls(keys,pedals,boostPulse):neutral();
-  $('left').classList.toggle('active',input.steer>.1);
-  $('right').classList.toggle('active',input.steer<-.1);
+  // Mirror readControls' newest arrow priority. Leave keyboard, mouse
+  // and mixed keyboard/arrow commands on the original path.
+  if(input.steer&&touchArrows.size&&!keys.has('a')&&!keys.has('d')&&!keys.has('arrowleft')&&!keys.has('arrowright')){
+    let press;
+    for(const [pointer,id] of pedals){
+      if(id==='left'||id==='right')press=touchArrows.get(pointer);
+    }
+    if(press)input.steer=touchSteer(input.steer,performance.now()-press.at,race.player.vel,input.drift,press.reversing);
+  }
+  $('left').classList.toggle('active',input.steer>0);
+  $('right').classList.toggle('active',input.steer<0);
   for(const id of ['drift','boost','brake','throttle'])$(id).classList.toggle('active',Boolean(input[id]));
 }
 function updateHUD(){const p=race.player;$('rank').textContent=race.rank();$('lap').textContent=race.lap()+'/3';$('timer').textContent=timeString(race.elapsed);$('speed').textContent=String(Math.round(Math.abs(p.vel)*3.6));
