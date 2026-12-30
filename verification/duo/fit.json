@@ -1,0 +1,422 @@
+{
+  "shidun": [
+    {
+      "pilot_seat": [
+        0,
+        0.03085
+      ],
+      "pilot_coachwork": [
+        0,
+        0.00369
+      ],
+      "pilot_steering": [
+        0,
+        0.13375
+      ],
+      "helmet_seat": [
+        0,
+        0.04214
+      ],
+      "helmet_coachwork": [
+        0,
+        0.16044
+      ],
+      "helmet_steering": [
+        0,
+        0.08072
+      ],
+      "arm_l_seat": [
+        0,
+        0.16869
+      ],
+      "arm_l_coachwork": [
+        0,
+        0.03934
+      ],
+      "arm_l_steering": [
+        99,
+        0.00178
+      ],
+      "arm_r_seat": [
+        0,
+        0.17036
+      ],
+      "arm_r_coachwork": [
+        0,
+        0.04013
+      ],
+      "arm_r_steering": [
+        97,
+        0.00178
+      ],
+      "wheel_front_l_seat": [
+        0,
+        0.77675
+      ],
+      "wheel_front_l_coachwork": [
+        0,
+        0.00394
+      ],
+      "wheel_front_l_steering": [
+        0,
+        0.77075
+      ],
+      "wheel_back_l_seat": [
+        0,
+        0.25451
+      ],
+      "wheel_back_l_coachwork": [
+        0,
+        0.02076
+      ],
+      "wheel_back_l_steering": [
+        0,
+        1.22908
+      ],
+      "wheel_front_r_seat": [
+        0,
+        0.72595
+      ],
+      "wheel_front_r_coachwork": [
+        0,
+        0.01458
+      ],
+      "wheel_front_r_steering": [
+        0,
+        0.72624
+      ],
+      "wheel_back_r_seat": [
+        0,
+        0.29044
+      ],
+      "wheel_back_r_coachwork": [
+        0,
+        0.01149
+      ],
+      "wheel_back_r_steering": [
+        0,
+        1.29087
+      ]
+    },
+    {
+      "pilot_seat": [
+        0,
+        0.03116
+      ],
+      "pilot_coachwork": [
+        0,
+        0.0077
+      ],
+      "pilot_steering": [
+        0,
+        0.13375
+      ],
+      "helmet_seat": [
+        0,
+        0.15665
+      ],
+      "helmet_coachwork": [
+        0,
+        0.2014
+      ],
+      "helmet_steering": [
+        0,
+        0.12961
+      ],
+      "arm_l_seat": [
+        0,
+        0.16695
+      ],
+      "arm_l_coachwork": [
+        0,
+        0.04945
+      ],
+      "arm_l_steering": [
+        76,
+        0.00012
+      ],
+      "arm_r_seat": [
+        0,
+        0.17337
+      ],
+      "arm_r_coachwork": [
+        0,
+        0.05143
+      ],
+      "arm_r_steering": [
+        78,
+        0.00012
+      ],
+      "wheel_front_l_seat": [
+        0,
+        0.77859
+      ],
+      "wheel_front_l_coachwork": [
+        0,
+        0.00363
+      ],
+      "wheel_front_l_steering": [
+        0,
+        0.77101
+      ],
+      "wheel_back_l_seat": [
+        0,
+        0.25218
+      ],
+      "wheel_back_l_coachwork": [
+        0,
+        0.02742
+      ],
+      "wheel_back_l_steering": [
+        0,
+        1.22908
+      ],
+      "wheel_front_r_seat": [
+        0,
+        0.73052
+      ],
+      "wheel_front_r_coachwork": [
+        0,
+        0.01458
+      ],
+      "wheel_front_r_steering": [
+        0,
+        0.73101
+      ],
+      "wheel_back_r_seat": [
+        0,
+        0.29707
+      ],
+      "wheel_back_r_coachwork": [
+        0,
+        0.02029
+      ],
+      "wheel_back_r_steering": [
+        0,
+        1.2939
+      ]
+    }
+  ],
+  "paopao": [
+    {
+      "pilot_seat": [
+        0,
+        0.0655
+      ],
+      "pilot_coachwork": [
+        0,
+        0.00365
+      ],
+      "pilot_steering": [
+        0,
+        0.19951
+      ],
+      "helmet_seat": [
+        0,
+        0.03492
+      ],
+      "helmet_coachwork": [
+        0,
+        0.02406
+      ],
+      "helmet_steering": [
+        0,
+        0.18448
+      ],
+      "arm_l_seat": [
+        0,
+        0.3751
+      ],
+      "arm_l_coachwork": [
+        0,
+        0.11758
+      ],
+      "arm_l_steering": [
+        128,
+        0.00028
+      ],
+      "arm_r_seat": [
+        0,
+        0.38631
+      ],
+      "arm_r_coachwork": [
+        0,
+        0.11989
+      ],
+      "arm_r_steering": [
+        130,
+        0.00028
+      ],
+      "tail_seat": [
+        0,
+        0.11682
+      ],
+      "tail_coachwork": [
+        0,
+        0.032
+      ],
+      "tail_steering": [
+        0,
+        0.48458
+      ],
+      "wheel_front_l_seat": [
+        0,
+        0.76344
+      ],
+      "wheel_front_l_coachwork": [
+        0,
+        0.00777
+      ],
+      "wheel_front_l_steering": [
+        0,
+        0.51445
+      ],
+      "wheel_back_l_seat": [
+        0,
+        0.20089
+      ],
+      "wheel_back_l_coachwork": [
+        0,
+        0.01407
+      ],
+      "wheel_back_l_steering": [
+        0,
+        0.95832
+      ],
+      "wheel_front_r_seat": [
+        0,
+        0.76797
+      ],
+      "wheel_front_r_coachwork": [
+        0,
+        0.01114
+      ],
+      "wheel_front_r_steering": [
+        0,
+        0.52102
+      ],
+      "wheel_back_r_seat": [
+        0,
+        0.2006
+      ],
+      "wheel_back_r_coachwork": [
+        0,
+        0.00826
+      ],
+      "wheel_back_r_steering": [
+        0,
+        0.95642
+      ]
+    },
+    {
+      "pilot_seat": [
+        0,
+        0.06767
+      ],
+      "pilot_coachwork": [
+        0,
+        0.00119
+      ],
+      "pilot_steering": [
+        0,
+        0.20128
+      ],
+      "helmet_seat": [
+        0,
+        0.03665
+      ],
+      "helmet_coachwork": [
+        0,
+        0.00928
+      ],
+      "helmet_steering": [
+        0,
+        0.18462
+      ],
+      "arm_l_seat": [
+        0,
+        0.39501
+      ],
+      "arm_l_coachwork": [
+        0,
+        0.11502
+      ],
+      "arm_l_steering": [
+        104,
+        0.00055
+      ],
+      "arm_r_seat": [
+        0,
+        0.40306
+      ],
+      "arm_r_coachwork": [
+        0,
+        0.12174
+      ],
+      "arm_r_steering": [
+        106,
+        0.00055
+      ],
+      "tail_seat": [
+        0,
+        0.12731
+      ],
+      "tail_coachwork": [
+        0,
+        0.03532
+      ],
+      "tail_steering": [
+        0,
+        0.48458
+      ],
+      "wheel_front_l_seat": [
+        0,
+        0.78605
+      ],
+      "wheel_front_l_coachwork": [
+        0,
+        0.00877
+      ],
+      "wheel_front_l_steering": [
+        0,
+        0.5122
+      ],
+      "wheel_back_l_seat": [
+        0,
+        0.20668
+      ],
+      "wheel_back_l_coachwork": [
+        0,
+        0.01505
+      ],
+      "wheel_back_l_steering": [
+        0,
+        0.96592
+      ],
+      "wheel_front_r_seat": [
+        0,
+        0.78807
+      ],
+      "wheel_front_r_coachwork": [
+        0,
+        0.00716
+      ],
+      "wheel_front_r_steering": [
+        0,
+        0.52678
+      ],
+      "wheel_back_r_seat": [
+        0,
+        0.19778
+      ],
+      "wheel_back_r_coachwork": [
+        0,
+        0.01243
+      ],
+      "wheel_back_r_steering": [
+        0,
+        0.95235
+      ]
+    }
+  ]
+}

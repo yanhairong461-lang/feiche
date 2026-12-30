@@ -1,0 +1,74 @@
+[
+  {
+    "id": 4,
+    "other": 5,
+    "sign": -1,
+    "spacing": 2.255,
+    "hits": 0,
+    "dv": 0,
+    "dvOther": 0
+  },
+  {
+    "id": 4,
+    "other": 5,
+    "sign": -1,
+    "spacing": 2.215,
+    "hits": 1,
+    "dv": 1.8739495798319332,
+    "dvOther": 2.586050420168067
+  },
+  {
+    "id": 4,
+    "other": 5,
+    "sign": 1,
+    "spacing": 2.255,
+    "hits": 0,
+    "dv": 0,
+    "dvOther": 0
+  },
+  {
+    "id": 4,
+    "other": 5,
+    "sign": 1,
+    "spacing": 2.215,
+    "hits": 1,
+    "dv": 1.8739495798319332,
+    "dvOther": 2.586050420168067
+  },
+  {
+    "id": 5,
+    "other": 4,
+    "sign": -1,
+    "spacing": 2.255,
+    "hits": 0,
+    "dv": 0,
+    "dvOther": 0
+  },
+  {
+    "id": 5,
+    "other": 4,
+    "sign": -1,
+    "spacing": 2.215,
+    "hits": 1,
+    "dv": 2.586050420168067,
+    "dvOther": 1.873949579831933
+  },
+  {
+    "id": 5,
+    "other": 4,
+    "sign": 1,
+    "spacing": 2.255,
+    "hits": 0,
+    "dv": 0,
+    "dvOther": 0
+  },
+  {
+    "id": 5,
+    "other": 4,
+    "sign": 1,
+    "spacing": 2.215,
+    "hits": 1,
+    "dv": 2.586050420168067,
+    "dvOther": 1.873949579831933
+  }
+]

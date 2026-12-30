@@ -141,7 +141,7 @@ export function createLobby(canvas,pilot){
  const store=id=>{
    if(!cache.has(id)){
      const p=buildPair(id,pilot,low).catch(error=>{
-       if(!pilot||id>=4)throw error;
+       if(!pilot)throw error;
        console.warn('站姿回退 V2.1',error);return buildPair(id,false,low);
      }).then(pair=>{
        if(!live){release(pair.root);return}

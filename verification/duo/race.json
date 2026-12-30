@@ -1,0 +1,206 @@
+{
+  "errors": [],
+  "runs": [
+    {
+      "key": "shidun",
+      "stage": {
+        "engine": "three.js r175",
+        "quality": "mobile",
+        "angle": "0.0000",
+        "draws": "36",
+        "tris": "107607",
+        "textures": "29",
+        "driver": "4",
+        "source": "pilot",
+        "fps": 106.13,
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "buffer": [
+          589,
+          1278
+        ],
+        "ms": 1705.3999999761581,
+        "frames": 181,
+        "p95ms": 12.299999999999272
+      },
+      "angle": 0.4395,
+      "at": [
+        4,
+        10.079170939170652,
+        -7.491700940601459
+      ],
+      "grid": {
+        "fleet": "pilot",
+        "mika": "pilot",
+        "shanshan": "pilot",
+        "gulu": "pilot",
+        "shidun": "pilot",
+        "paopao": "pilot",
+        "engine": "three.js r175",
+        "quality": "mobile",
+        "lineup": "111111",
+        "car": "pilot",
+        "huobao": "pilot",
+        "readyMs": "2015",
+        "renderer": "p1",
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "buffer": [
+          584,
+          1266
+        ],
+        "ms": 4108.10000001192,
+        "frames": 218,
+        "fps": 53.07,
+        "p95ms": 30.200000000000728
+      },
+      "laps": [
+        {
+          "seconds": 34.23,
+          "hits": 10,
+          "rail": 4,
+          "repeat": 0,
+          "rescues": 0
+        },
+        {
+          "seconds": 35.92,
+          "hits": 2,
+          "rail": 2,
+          "repeat": 0,
+          "rescues": 2
+        },
+        {
+          "seconds": 28.48,
+          "hits": 4,
+          "rail": 4,
+          "repeat": 0,
+          "rescues": 0
+        }
+      ]
+    },
+    {
+      "key": "paopao",
+      "stage": {
+        "engine": "three.js r175",
+        "quality": "mobile",
+        "angle": "0.0000",
+        "draws": "48",
+        "tris": "107631",
+        "textures": "13",
+        "driver": "5",
+        "source": "pilot",
+        "fps": 109.15,
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "buffer": [
+          589,
+          1278
+        ],
+        "ms": 1703.999999976158,
+        "frames": 186,
+        "p95ms": 12.200000000000045
+      },
+      "angle": 0.4395,
+      "at": [
+        5,
+        10.14895528729408,
+        -9.39394118391398
+      ],
+      "grid": {
+        "fleet": "pilot",
+        "mika": "pilot",
+        "shanshan": "pilot",
+        "gulu": "pilot",
+        "shidun": "pilot",
+        "paopao": "pilot",
+        "engine": "three.js r175",
+        "quality": "mobile",
+        "lineup": "111111",
+        "car": "pilot",
+        "huobao": "pilot",
+        "readyMs": "905",
+        "renderer": "p1",
+        "gpu": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "buffer": [
+          584,
+          1266
+        ],
+        "ms": 4106.199999988079,
+        "frames": 229,
+        "fps": 55.77,
+        "p95ms": 24.300000000000182
+      },
+      "laps": [
+        {
+          "seconds": 33.48,
+          "hits": 10,
+          "rail": 4,
+          "repeat": 0,
+          "rescues": 1
+        },
+        {
+          "seconds": 32.18,
+          "hits": 2,
+          "rail": 2,
+          "repeat": 0,
+          "rescues": 1
+        },
+        {
+          "seconds": 27.73,
+          "hits": 4,
+          "rail": 3,
+          "repeat": 0,
+          "rescues": 0
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "card": [
+        288,
+        "./assets/lobby/pilot.webp"
+      ],
+      "driver": "火宝",
+      "src": "pilot"
+    },
+    {
+      "card": [
+        288,
+        "./assets/lobby/mika_pilot.webp"
+      ],
+      "driver": "米卡",
+      "src": "pilot"
+    },
+    {
+      "card": [
+        288,
+        "./assets/lobby/shanshan_pilot.webp"
+      ],
+      "driver": "闪闪",
+      "src": "pilot"
+    },
+    {
+      "card": [
+        288,
+        "./assets/lobby/gulu_pilot.webp"
+      ],
+      "driver": "咕噜",
+      "src": "pilot"
+    },
+    {
+      "card": [
+        288,
+        "./assets/lobby/shidun_pilot.webp"
+      ],
+      "driver": "石墩",
+      "src": "pilot"
+    },
+    {
+      "card": [
+        288,
+        "./assets/lobby/paopao_pilot.webp"
+      ],
+      "driver": "泡泡",
+      "src": "pilot"
+    }
+  ],
+  "pass": true
+}

@@ -1,0 +1,18 @@
+{
+  "errors": [],
+  "runs": [],
+  "fallback": {
+    "fleet": "pilot",
+    "mika": "pilot",
+    "shanshan": "pilot",
+    "gulu": "pilot",
+    "engine": "three.js r175",
+    "quality": "mobile",
+    "lineup": "111111",
+    "car": "pilot",
+    "huobao": "pilot",
+    "readyMs": "4338",
+    "renderer": "p1"
+  },
+  "pass": true
+}

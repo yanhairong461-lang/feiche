@@ -1,0 +1,54 @@
+[
+  {
+    "id": 4,
+    "low": false,
+    "pilot": true,
+    "x0": 0.0047,
+    "x1": 0.9947,
+    "y0": 0.3384,
+    "y1": 0.6323,
+    "ground": 0,
+    "tyres": 0,
+    "left": 0.0047,
+    "clearance": 0.0075
+  },
+  {
+    "id": 5,
+    "low": false,
+    "pilot": true,
+    "x0": 0.0357,
+    "x1": 0.956,
+    "y0": 0.3125,
+    "y1": 0.6211,
+    "ground": 0,
+    "tyres": 0,
+    "left": 0.0357,
+    "clearance": 0
+  },
+  {
+    "id": 4,
+    "low": true,
+    "pilot": true,
+    "x0": 0.0047,
+    "x1": 0.9948,
+    "y0": 0.3384,
+    "y1": 0.6323,
+    "ground": 0,
+    "tyres": 0,
+    "left": 0.0047,
+    "clearance": 0.0098
+  },
+  {
+    "id": 5,
+    "low": true,
+    "pilot": true,
+    "x0": 0.0357,
+    "x1": 0.9565,
+    "y0": 0.3125,
+    "y1": 0.6207,
+    "ground": 0,
+    "tyres": 0,
+    "left": 0.0357,
+    "clearance": 0
+  }
+]

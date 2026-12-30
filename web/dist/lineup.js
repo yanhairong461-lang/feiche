@@ -31,7 +31,7 @@ async function pair(load,name,lod,pilot){
 }
 
 export async function loadPair(load,id,experiment=false){
-  const pilot=experiment&&(id===0||id===1||id===2||id===3);
+  const pilot=experiment&&id>=0&&id<names.length;
   const model=await pair(load,names[id],0,pilot);
   if(pilot&&id===0){
     const head=model.getObjectByName('helmet');
@@ -44,12 +44,13 @@ export async function loadPair(load,id,experiment=false){
     }
     model.userData.mika=true;
   }
-  if(pilot&&(id===2||id===3)){
+  if(pilot&&id>=2){
     for(const part of ['helmet','pilot','arm_l','arm_r','seat','steering','brake_lights','running_lights',
       'wheel_front_l','wheel_front_r','wheel_back_l','wheel_back_r']){
       if(!model.getObjectByName(part)?.isMesh)throw Error('Missing '+names[id]+' component '+part);
     }
     if(id===3&&(!model.getObjectByName('feel_l')||!model.getObjectByName('feel_r')))throw Error('Missing feelers');
+    if(id===5&&!model.getObjectByName('tail')?.isMesh)throw Error('Missing rearfix tail');
     model.userData[names[id]]=true;
   }
   const nodes=[];
@@ -117,6 +118,12 @@ export function seatDriver(model,id){
     if(model.userData.gulu){
       head.position.x=headRest.x+lean*.35;
       head.rotation.set(.018*wave+(boost ? .038:0),head.rotation.y*.69,-lean*.67,'YXZ');
+    }
+    if(model.userData.shidun||model.userData.paopao){
+      const rock=model.userData.shidun;
+      head.position.x=headRest.x+lean*(rock ? .18 : .32);
+      head.rotation.set(.012*wave+(boost ? .025 : 0),head.rotation.y*(rock ? .36 : .5),-lean*.48,'YXZ');
+      if(tail)tail.rotation.y=.039*wave+.17*lean;
     }
     body.rotation.z=-lean*.45;
     body.scale.y=1+.009*wave;

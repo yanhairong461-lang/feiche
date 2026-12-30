@@ -1,0 +1,72 @@
+{
+  "shidun_kart0.glb": {
+    "tris": 14552,
+    "bytes": 504008,
+    "errors": 0,
+    "warnings": 0,
+    "info": 3
+  },
+  "shidun_kart1.glb": {
+    "tris": 7375,
+    "bytes": 323416,
+    "errors": 0,
+    "warnings": 0,
+    "info": 3
+  },
+  "shidun_driver0.glb": {
+    "tris": 9966,
+    "bytes": 495336,
+    "errors": 0,
+    "warnings": 0,
+    "info": 1
+  },
+  "shidun_driver1.glb": {
+    "tris": 6184,
+    "bytes": 357860,
+    "errors": 0,
+    "warnings": 0,
+    "info": 1
+  },
+  "../lobby/shidun.glb": {
+    "tris": 25998,
+    "bytes": 1046812,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  },
+  "paopao_kart0.glb": {
+    "tris": 14550,
+    "bytes": 496572,
+    "errors": 0,
+    "warnings": 0,
+    "info": 3
+  },
+  "paopao_kart1.glb": {
+    "tris": 7376,
+    "bytes": 316140,
+    "errors": 0,
+    "warnings": 0,
+    "info": 3
+  },
+  "paopao_driver0.glb": {
+    "tris": 9746,
+    "bytes": 318024,
+    "errors": 0,
+    "warnings": 0,
+    "info": 1
+  },
+  "paopao_driver1.glb": {
+    "tris": 4563,
+    "bytes": 191000,
+    "errors": 0,
+    "warnings": 0,
+    "info": 1
+  },
+  "../lobby/paopao.glb": {
+    "tris": 26000,
+    "bytes": 724312,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "shidun_raw": {
+    "size": 22423604,
+    "sha256": "5823877d45df561e68d28ee417ff99462e20fba9c2b0e3f64ef70fb13b055723",
+    "images": 3
+  },
+  "shidun_green_pickup_raw": {
+    "size": 19570492,
+    "sha256": "9735539608280f51b36296f09c18c3a20015855c3d04108fc13df2b129914a03",
+    "images": 3
+  },
+  "paopao_rearfix_raw": {
+    "size": 17785892,
+    "sha256": "6c35bbb5a8b9f565de69f5bd7b9f504fc10638305ddd2647384a66c66e771994",
+    "images": 3
+  },
+  "paopao_blue_racer_raw": {
+    "size": 19029172,
+    "sha256": "2201e72a30947f969b16ca984829853ebdede2fb19abdd57e962903cfd8c4286",
+    "images": 3
+  }
+}

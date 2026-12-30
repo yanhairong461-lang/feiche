@@ -1,0 +1,24 @@
+{
+  "shidun": {
+    "bones": 14,
+    "textures": 6,
+    "meshes": 14,
+    "steering": [
+      -0.0,
+      -0.22311,
+      -0.0,
+      0.22311
+    ]
+  },
+  "paopao": {
+    "bones": 15,
+    "textures": 6,
+    "meshes": 15,
+    "steering": [
+      -0.0,
+      -0.22311,
+      -0.0,
+      0.22311
+    ]
+  }
+}

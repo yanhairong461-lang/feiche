@@ -215,14 +215,58 @@ function standIn(model,id){
   };
 }
 
+// Source standing meshes. Weight movement above the planted ankles.
+function finalPair(driver,id){
+  const rock=id===4,mesh=driver.getObjectByName(names[id]+'_standing');
+  // Rest the heavy forearms inward and forward; level the two scanned soles.
+  const pos=mesh.geometry.attributes.position,soles=[Infinity,Infinity];
+  for(let i=0;i<pos.count;i++){
+    const side=Number(pos.getX(i)>0);
+    soles[side]=Math.min(soles[side],pos.getY(i));
+  }
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    const arm=rock?s(abs(x),.25,.302)*s(y,.115,.167)*(1-s(y,.36,.572)):0;
+    pos.setXYZ(i,x-Math.sign(x)*.125*arm,y-soles[Number(x>0)]*(1-s(y,.04,.16)),z+.154*arm);
+  }
+  mesh.geometry.computeBoundingBox();
+  mesh.geometry.computeBoundingSphere();
+  mesh.material.normalScale.setScalar(rock ? .64 : .35);
+  mesh.material.envMapIntensity=rock ? .58 : .85;
+  const pose=morph(mesh,[
+    (x,y,z)=>{
+      const w=s(y,.14,.57);
+      return [x*.015*w,w*(rock ? .012 : .018),w*z*.024];
+    },
+    (x,y,z)=>{
+      const w=s(y,.4,.65);
+      return [.095*z*w,0,-.095*x*w];
+    },
+    (x,y,z)=>{
+      if(rock){
+        const arm=s(abs(x),.29,.48)*(1-s(y,.38,.59));
+        const leaf=s(y,.76,.924);
+        return [.012*leaf,.015*arm,.025*arm-.018*leaf];
+      }
+      const fin=s(y,.10,.18)*(1-s(z,-.11,.02))*(1-s(y,.46,.55));
+      return [.032*fin,.023*fin,-.038*fin];
+    }
+  ]);
+  return t=>{
+    pose[0]=.5+.46*sin(t*(rock?1.86:3.17));
+    pose[1]=sin(1.22*t)*.59+pulse(t,8.7,1.34,.65)*.35;
+    pose[2]=sin((rock?2.83:4.35)*t)+.14*sin(t*5.1);
+  };
+}
+
 export async function buildPair(id,pilot,low=false){
   const loader=new GLTFLoader();
   const load=path=>loader.loadAsync('./assets/'+path+'.glb').then(g=>g.scene);
-  const raw=pilot&&id<4;
+  const raw=pilot;
   const file=(raw?'pilot/':'v21/')+names[id];
   const [kart,driver]=await Promise.all([load(file+'_kart'+Number(low)),
     load(raw?'lobby/'+names[id]:file+'_driver'+Number(low))]);
-  const animate=raw&&id===3?lunar(driver):raw&&id===2?storm(driver):raw?original(driver,id):standIn(driver,id);
+  const animate=raw&&id>=4?finalPair(driver,id):raw&&id===3?lunar(driver):raw&&id===2?storm(driver):raw?original(driver,id):standIn(driver,id);
   const root=new T.Group();
   root.add(driver,kart);
   for(const o of [kart,driver])o.traverse(m=>{
@@ -232,13 +276,14 @@ export async function buildPair(id,pilot,low=false){
   });
   animate(0);
   const box=new T.Box3().setFromObject(driver,true);
-  const scale=[2.31,2.10,1.99,2,2.18,2.02][id]/(box.max.y-box.min.y);
+  const scale=(raw&&id===4?1.87:[2.31,2.10,1.99,2,2.18,2.02][id])/(box.max.y-box.min.y);
   driver.scale.setScalar(scale);
-  driver.position.set(raw&&id===3?-1.076:id===0?-1.044:-1.035,-box.min.y*scale,.48);
-  driver.rotation.y=raw&&id===3?.12:raw&&id===0?.31:.47;
+  driver.position.set(raw&&id>=4?(id===4?-.99:-.92):raw&&id===3?-1.076:id===0?-1.044:-1.035,-box.min.y*scale,.48);
+  driver.rotation.y=raw&&id>=4?(id===4 ? .13 : .26):raw&&id===3?.12:raw&&id===0?.31:.47;
   kart.scale.setScalar(raw&&id===3?.806:[.791,.78,.748,.735,.726,.76][id]);
   kart.rotation.y=-.53;
   kart.position.set(raw&&id===3?.919:id===0?.922:.855,0,.02);
+  if(raw&&id===4){kart.position.x=.90;kart.position.z=-.52;driver.position.z=.64}
   kart.position.y=-new T.Box3().setFromObject(kart,true).min.y;
   const body=kart.getObjectByName('coachwork'),base=body.position.y;
   const lights=kart.getObjectByName('running_lights');
