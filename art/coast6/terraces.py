@@ -137,3 +137,6 @@ for lod in ('full','lite'):
     bpy.ops.export_scene.gltf(filepath=str(file),use_selection=True,export_apply=True,export_animations=False,export_vertex_color='ACTIVE')
     pack_colors(file)
     print('PASS',lod,file.stat().st_size)
+
+import runpy
+runpy.run_path(str(here/'pack.py'),run_name='__main__')

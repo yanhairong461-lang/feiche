@@ -1,21 +1,24 @@
 // Race-only west bay, 705–805 m. No camera or simulation writes.
 import * as T from 'three'
+import {cascade,shore,tide} from './tide6.js'
+import {materialPass,pennants,sectorFilter} from './verge6.js'
 import {TRACK} from './course.js'
 import {finish} from './coast3.js'
 const region='capeMix*smoothstep(-85.,-73.,point.x)*(1.-smoothstep(-34.,-21.,point.x))*smoothstep(-37.,-22.,point.z)*(1.-smoothstep(66.,74.,point.z))'
 const rand=i=>T.MathUtils.euclideanModulo(Math.sin(i*71.7+12.31)*5311,1)
 export async function coastKit(load,low){
  const tex=new T.TextureLoader()
- const [buildings,scan,kit,albedo,relief]=await Promise.all([load('coast6/'+(low?'lite':'full')),load('coast6/'+(low?'low':'near')),load('coast3/'+(low?'low':'near')),
+ const [buildings,scan,albedo,relief]=await Promise.all([load('coast6/'+(low?'lite':'full')),load('coast6/'+(low?'low':'near')),
    tex.loadAsync('./assets/coast3/color_ao.webp'),tex.loadAsync('./assets/coast3/normal_rough.webp')])
  albedo.colorSpace=T.SRGBColorSpace
  albedo.anisotropy=relief.anisotropy=low?2:4
  const weight={value:1},uniforms={capeColor:{value:albedo},capeDetail:{value:relief},capeMix:weight}
- const library=n=>(buildings.getObjectByName(n)||scan.getObjectByName(n)||kit.getObjectByName(n)).geometry
- const original=new T.Group()
+ const library=n=>(buildings.getObjectByName(n)||scan.getObjectByName(n)).geometry
+ const original=new T.Group(),depth={value:null}
  let oldRotor
  return {
   adapt(node){
+   if(node.name==='Ocean_and_foam')tide(node.material,weight,depth,low)
    const kind={Road_Surface_and_Markings:0,Timber_Rails_and_Bunting:1}[node.name]
    if(kind!==undefined)finish(node.material,kind,uniforms,false,region)
    // The isolated old offshore stack has no driveable parts. Open the
@@ -40,9 +43,13 @@ export async function coastKit(load,low){
    if(node.name==='petals_28'){oldRotor=node;node.visible=false}
    if(node.name==='petals_21'||node.name==='petals_22'){
      node.geometry=library('marigold')
+     // Rotate on the existing axle saddle to face the seaward wind.
+     node.position.add(new T.Vector3(1.638,0,0).applyQuaternion(node.quaternion))
+     node.rotation.set(0,node.name==='petals_21'?-1.34:-1.04,0)
+     node.position.add(new T.Vector3(-1.638,0,0).applyQuaternion(node.quaternion))
    }
   },
-  install(scene,clock){
+  install(scene,clock,limestone){
    const root=new T.Group(),stamp=new T.Object3D(),batches=new Map(),fans=[]
    root.name='west_bay'
    const stone=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.83,envMapIntensity:.17})
@@ -50,19 +57,21 @@ export async function coastKit(load,low){
    const trim=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.57,envMapIntensity:.24})
    const cove=scan.getObjectByName('cove').material
    cove.metalness=0;cove.envMapIntensity=.23
-   cove.normalScale.setScalar(.57);cove.aoMap=cove.roughnessMap;cove.aoMapIntensity=.64
+   cove.normalScale.setScalar(.82);cove.aoMap=cove.roughnessMap;cove.aoMapIntensity=.64
    cove.onBeforeCompile=s=>{
      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
        float l=dot(diffuseColor.rgb,vec3(.24,.68,.08));
-       vec3 warm=mix(vec3(.158,.129,.194),vec3(.67,.483,.36),smoothstep(.035,.52,l));
+       vec3 warm=mix(vec3(.278,.226,.307),vec3(.81,.64,.52),smoothstep(.018,.27,l));
        diffuseColor.rgb=warm*(.81+.45*sqrt(max(0.,l)));
        #include <color_fragment>
      `)
    }
+   const filter=sectorFilter()
+   for(const [mat,role] of [[cove,'rock'],[stone,'rock'],[leaf,'leaf'],[trim,'trim']])materialPass(mat,weight,role,limestone)
+   pennants(root,leaf)
    const props={cove,skyway:trim,arcspan:trim,belvedere:trim,reef:stone,pavilion:trim,lantern:trim,lash:trim}
    function put(n,x,y,z,w,h=w,d=w,a=0,shade=0xffffff){
-     const tile=z>80?'bay':Math.floor(z/44)
-     const k=n+':'+tile
+     const k=n
      if(!batches.has(k))batches.set(k,{n,items:[]})
      stamp.position.set(x,y,z);stamp.scale.set(w,h,d);stamp.rotation.y=a;stamp.updateMatrix()
      batches.get(k).items.push([stamp.matrix.clone(),new T.Color(shade)])
@@ -77,28 +86,49 @@ export async function coastKit(load,low){
    }
    put('arcspan',0,0,0,1)
    put('skyway',0,0,0,1)
-   put('belvedere',-16,21.82,147,.67)
+   put('belvedere',-23,15.78,149,.64)
    put('belvedere',-21,15.81,144,.63)
    put('belvedere',-104,10.81,124,.66)
    put('belvedere',18,12.82,126,.64)
    const rocks=[
     [-16,147,16,8,9],[-18,147,11,16,16],[-19,145,6,21,16],
     [23,123,13,10,10],[24,123,7,16,15],[-108,128,11,13,15],[-121,132,7,13,12],
-    [-48,118,10,10,10],[-74,138,5,12,10],[-5,116,5,6,6],
-    [-94,104,5,6,6],[-37,94,2,4,4],[-61,82,1.4,3.2,2.7],
+    [-48,118,10,10,10],[-39,138,7.4,5.4,7.3],[-74,138,5,12,10],[-5,116,5,6,6],
+    [-94,104,5,5.7,6],[-37,94,2,4,4],[-61,82,1.4,3.2,2.7],
     [-73,87,2.1,3.8,4],[-71,84,1.1,1.5,1.4],[-27,79,1.3,4,2.4],
     [-9,86,3.1,4.7,4.2],[-29,45,1.2,2.7,3],[-21,49,4.1,4.6,4.8]
    ]
+   depth.value=shore(rocks)
+   cascade(root,clock,weight,low)
+   // Low spray rocks and sparse flowering ledges break up long cliff faces.
+   for(const [x,z,r,h] of [[-82,86,3,2.3],[-84,83,1.42,1.13],[-79,85,1.26,.89],[-63,89,1.65,1.19],[-89,89,1.54,.78],[-25,91,1.6,1.47],[-20,86,2.6,1.17]]){
+     put('cove',x,-.29,z,r*.1,h*.12,r*.12,-.6)
+     put('reef',x,-.43,z,r*.81,h+.32,r*.85,x)
+   }
+   for(const [x,z,h,r] of [[-94,104,5,5],[-48,118,10,9],[-21,49,4,3.6],[-35.17,45.86,4.89,3.97],[-31.74,55.71,2.84,3.94]]){
+      for(let j=0;j<5;j++){
+        const a=(j-2)*.55,k=.66+.59*rand(j+x)
+        put('hibiscus_'+(j%3),x+r*.83*Math.sin(a),h-.14,z-r*.84*Math.cos(a),k,k,k,j)
+      }
+   }
+   put('cove',-13,-.73,34,1.16,.99,1.19,.77)
+   put('rim',-13,8.23,34,10.96,1,10.72)
+   put('cove',-13,7.53,34,.78,.806,.788,.57)
+   put('rim',-13,14.96,34,7.15,1,7)
+   for(let j=0;j<13;j++){
+     const a=.33+j*.127
+     put('vine',-13-10.84*Math.sin(a),8.21,34-10.94*Math.cos(a),1.1,1.28+rand(j),1.31,a)
+   }
    for(const [x,z,h,w,d] of rocks){
      const base=h>14?9:h>9&&z===147?4:0
-     put('reef',x,base-1.1,z,w*.92,h+1.1-base,d*.91,x*.39,0xfdeefa)
+     put('reef',x,base-1.1,z,w*.92,h+1.1-base,d*.91,x*.39,0xffeed9)
      if(h>2.5){
        put('cove',x,base-.74,z,w*.102,(h-base+.9)/9.48,d*.101,(rand(x)-.5)*.49)
        put('rim',x,h-.05,z,w,.92,d,x*.15)
        for(let j=0;j<(low?3:7);j++){
          const a=-1.12+j*2.24/(low?2:6)
-         const k=.62+.57*rand(j+x)
-         put('vine',x+w*.96*Math.sin(a),h-.13,z-d*.98*Math.cos(a),k,1.8*k,k,a-1.57)
+         const k=.96+.57*rand(j+x)
+         put('vine',x+w*.996*Math.sin(a),h-.05,z-d*1.01*Math.cos(a),k,1.29*k,k,a-1.57)
        }
      }
      for(let i=0;i<(h>6?(low?4:8):2);i++){
@@ -112,15 +142,21 @@ export async function coastKit(load,low){
      put('pavilion',x,y,z,size)
    }
    mill(-52,9.88,116,.79,-1.38)
-   mill(-94,4.81,104,.79,-1.93)
+   mill(-97,4.84,104,.7,-1.69)
    mill(33,6.85,117,.71,-1.09)
    for(const [x,y,z] of [[-23,3.92,50],[-47,9.8,114],[-37,1.86,94],[-91,4.84,103],[-7,4.85,114]]){
      put('sabre_palm',x,y,z,.68,.76,.65,x)
    }
+   for(const [x,z,h,r] of [[24,123,7,14],[-108,128,11,14],[-48,118,10,10],[-18,147,11,17]]){
+     for(let j=0;j<6;j++){
+       const a=(j-2.5)*.42,s=.62+rand(x+j)*.84
+       put('canopy',x+r*.84*Math.sin(a),h-.11,z-r*.84*Math.cos(a),1.77*s,1.56*s,1.24*s,a,0xdfffa5)
+     }
+   }
    for(let i=0;i<24;i++){
      const s=707+i*4.25,side=(i%4<2?1:-1)
      const p=TRACK.at(s,side*(6.83+.17*rand(i)))
-     const k=.73+.56*rand(i+4)
+     const k=1.07+.59*rand(i+4)
      put('hibiscus_'+(i%3),p.x,p.y+.076,p.z,k,k,k,2.4*i)
      for(let j=-1;j<=1;j++){
        const q=TRACK.at(s+j*.86,side*7.18)
@@ -139,7 +175,7 @@ export async function coastKit(load,low){
      const obj=new T.InstancedMesh(library(n),props[n]||leaf,items.length)
      items.forEach(([m,c],i)=>{obj.setMatrixAt(i,m);obj.setColorAt(i,c)})
      obj.computeBoundingSphere();obj.receiveShadow=true;obj.castShadow=n!=='lash'
-     obj.name='bay_'+n;root.add(obj)
+     obj.name='bay_'+n;root.add(obj);filter.register(obj,items)
    }
    scene.add(root,original)
    original.visible=false
@@ -148,6 +184,7 @@ export async function coastKit(load,low){
      root.visible=amount>0;weight.value=amount
      original.visible=oldRotor.visible=amount<.25
      if(!root.visible)return
+     filter.update(cam)
      for(let i=0;i<fans.length;i++)fans[i].rotation.x=clock.value*(.54+.06*i)+Math.sin(.5*clock.value+i)*.11+i*1.9
    }
   }

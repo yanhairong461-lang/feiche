@@ -651,7 +651,7 @@ export async function createIslandRenderer(canvas){
     node.castShadow=!moving && !['Ocean_and_foam','Road_Surface_and_Markings','twin_falls'].includes(node.name);
     if(node.geometry.index.count>48000)splitScenery(scene,node);
   }
-  const cape=coast?.install(scene,time);
+  const cape=coast?.install(scene,time,rock);
   const trimGarden=garden(scene,gardens,mobile);
   // Sample the actual shoreline and sky once, excluding the reflective surface itself.
   const ocean=island.getObjectByName('Ocean_and_foam');
