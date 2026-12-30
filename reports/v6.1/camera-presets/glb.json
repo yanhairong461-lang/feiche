@@ -1,0 +1,279 @@
+{
+ "gulu_driver0.glb": [
+  {
+   "name": "lunar_raw",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  }
+ ],
+ "gulu_kart0.glb": [
+  {
+   "name": "lunar_ufo.001",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "lunar_ufo",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "lunar_ufo.002",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "charcoal_leather",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0
+  },
+  {
+   "name": "wheel_leather",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0
+  },
+  {
+   "name": "lunar_rubber",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0
+  }
+ ],
+ "huobao_driver0.glb": [
+  {
+   "name": "pilot_hide",
+   "N": true,
+   "AO": true,
+   "RM": true,
+   "mr": null
+  }
+ ],
+ "huobao_kart0.glb": [
+  {
+   "name": "pilot_stop",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0
+  },
+  {
+   "name": "pilot_coach",
+   "N": true,
+   "AO": true,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "pilot_beam",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0
+  }
+ ],
+ "mika_driver0.glb": [
+  {
+   "name": "mika_driver",
+   "N": true,
+   "AO": true,
+   "RM": true,
+   "mr": null
+  }
+ ],
+ "mika_kart0.glb": [
+  {
+   "name": "tail_signal",
+   "N": true,
+   "AO": true,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "mika_kart",
+   "N": true,
+   "AO": true,
+   "RM": true,
+   "mr": null
+  }
+ ],
+ "paopao_driver0.glb": [
+  {
+   "name": "paopao_rearfix_raw",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  }
+ ],
+ "paopao_kart0.glb": [
+  {
+   "name": "paopao_blue_racer_raw.002",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "paopao_blue_racer_raw",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "wheel_leather",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0
+  },
+  {
+   "name": "paopao_blue_racer_raw.001",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  }
+ ],
+ "shanshan_driver0.glb": [
+  {
+   "name": "storm_raw",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  }
+ ],
+ "shanshan_kart0.glb": [
+  {
+   "name": "storm_yellow.001",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "storm_yellow",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "storm_yellow.002",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "wheel_leather",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0
+  }
+ ],
+ "shidun_driver0.glb": [
+  {
+   "name": "shidun_raw",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  }
+ ],
+ "shidun_kart0.glb": [
+  {
+   "name": "shidun_green_pickup_raw.002",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "shidun_green_pickup_raw",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  },
+  {
+   "name": "wheel_leather",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0
+  },
+  {
+   "name": "shidun_green_pickup_raw.001",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": null
+  }
+ ],
+ "full.glb": [
+  {
+   "name": "satin",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0
+  },
+  {
+   "name": "tiles",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0.11999999731779099
+  }
+ ],
+ "lite.glb": [
+  {
+   "name": "satin",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0
+  },
+  {
+   "name": "tiles",
+   "N": false,
+   "AO": false,
+   "RM": false,
+   "mr": 0.11999999731779099
+  }
+ ],
+ "low.glb": [
+  {
+   "name": "coastal_cliff_01",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": 0
+  }
+ ],
+ "near.glb": [
+  {
+   "name": "coastal_cliff_01",
+   "N": true,
+   "AO": false,
+   "RM": true,
+   "mr": 0
+  }
+ ]
+}

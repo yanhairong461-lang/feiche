@@ -1,0 +1,14 @@
+{
+  "base": "7a678ef",
+  "branch": "art/v6.1-realtime-rendering",
+  "stages": [
+    {
+      "id": "CP00",
+      "parent": "7a678ef",
+      "saved": "保存 V6 原追尾五机位、连续录屏和渲染审计",
+      "verification": "两档各五处，入口六车，三圈通过，移动档西湾 77.70 FPS。录屏 17.2 秒，真机未测。"
+    }
+  ],
+  "last": "CP00",
+  "next": "CP01 近岸分层和植被轮廓"
+}
