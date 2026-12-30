@@ -1,0 +1,13 @@
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+V6 input 461824 <Vector (91.9799, 10.9667, 10.3255)>
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:11.407  cycles           | Using OPTIX layout.
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+V6 baked AO 16339 0.0 0.8500623 1.0
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:11.704  cycles           | Using OPTIX layout.
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+V6 baked DIFFUSE 16339 0.0 0.32868794 1.0348587
+PASS cove near 5300 262608
+PASS cove low 2400 175324
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)

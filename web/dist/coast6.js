@@ -6,12 +6,14 @@ const region='capeMix*smoothstep(-85.,-73.,point.x)*(1.-smoothstep(-34.,-21.,poi
 const rand=i=>T.MathUtils.euclideanModulo(Math.sin(i*71.7+12.31)*5311,1)
 export async function coastKit(load,low){
  const tex=new T.TextureLoader()
- const [kit,albedo,relief]=await Promise.all([load('coast3/'+(low?'low':'near')),
+ const [buildings,scan,kit,albedo,relief]=await Promise.all([load('coast6/'+(low?'lite':'full')),load('coast6/'+(low?'low':'near')),load('coast3/'+(low?'low':'near')),
    tex.loadAsync('./assets/coast3/color_ao.webp'),tex.loadAsync('./assets/coast3/normal_rough.webp')])
  albedo.colorSpace=T.SRGBColorSpace
  albedo.anisotropy=relief.anisotropy=low?2:4
  const weight={value:1},uniforms={capeColor:{value:albedo},capeDetail:{value:relief},capeMix:weight}
- const library=n=>kit.getObjectByName(n).geometry
+ const library=n=>(buildings.getObjectByName(n)||scan.getObjectByName(n)||kit.getObjectByName(n)).geometry
+ const original=new T.Group()
+ let oldRotor
  return {
   adapt(node){
    const kind={Road_Surface_and_Markings:0,Timber_Rails_and_Bunting:1}[node.name]
@@ -25,9 +27,20 @@ export async function coastKit(load,low){
        if(a.getX(j)<-39&&a.getZ(j)>83)continue
        kept.push(j,indices[i+1],indices[i+2])
      }
-     if(kept.length!==indices.length)g.setIndex(kept)
+     if(kept.length!==indices.length){
+       const rem=[]
+       for(let i=0;i<indices.length;i+=3)if(a.getX(indices[i])< -39&&a.getZ(indices[i])>83)rem.push(indices[i],indices[i+1],indices[i+2])
+       const rest=new T.BufferGeometry()
+       for(const [k,v] of Object.entries(g.attributes))rest.setAttribute(k,v)
+       rest.setIndex(rem)
+       const old=new T.Mesh(rest,node.material);old.receiveShadow=true
+       original.add(old);g.setIndex(kept)
+     }
    }
-   if(node.name==='petals_28')node.visible=false
+   if(node.name==='petals_28'){oldRotor=node;node.visible=false}
+   if(node.name==='petals_21'||node.name==='petals_22'){
+     node.geometry=library('marigold')
+   }
   },
   install(scene,clock){
    const root=new T.Group(),stamp=new T.Object3D(),batches=new Map(),fans=[]
@@ -35,7 +48,18 @@ export async function coastKit(load,low){
    const stone=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.83,envMapIntensity:.17})
    const leaf=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
    const trim=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.57,envMapIntensity:.24})
-   const props={reef:stone,pavilion:trim,lantern:trim,lash:trim}
+   const cove=scan.getObjectByName('cove').material
+   cove.metalness=0;cove.envMapIntensity=.23
+   cove.normalScale.setScalar(.57);cove.aoMap=cove.roughnessMap;cove.aoMapIntensity=.64
+   cove.onBeforeCompile=s=>{
+     s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
+       float l=dot(diffuseColor.rgb,vec3(.24,.68,.08));
+       vec3 warm=mix(vec3(.158,.129,.194),vec3(.67,.483,.36),smoothstep(.035,.52,l));
+       diffuseColor.rgb=warm*(.81+.45*sqrt(max(0.,l)));
+       #include <color_fragment>
+     `)
+   }
+   const props={cove,skyway:trim,arcspan:trim,belvedere:trim,reef:stone,pavilion:trim,lantern:trim,lash:trim}
    function put(n,x,y,z,w,h=w,d=w,a=0,shade=0xffffff){
      const tile=z>80?'bay':Math.floor(z/44)
      const k=n+':'+tile
@@ -45,12 +69,18 @@ export async function coastKit(load,low){
    }
    function mill(x,y,z,k,angle=-Math.PI/2){
      put('lantern',x,y,z,k,k,k,angle)
-     const rotor=new T.Mesh(library('pinwheel'),trim)
+     const rotor=new T.Mesh(library('marigold'),trim)
      const mount=new T.Group()
      mount.position.set(x,y+5.86*k,z);mount.rotation.y=angle
      rotor.scale.setScalar(k);rotor.position.x=-1.55*k
      mount.add(rotor);root.add(mount);fans.push(rotor)
    }
+   put('arcspan',0,0,0,1)
+   put('skyway',0,0,0,1)
+   put('belvedere',-16,21.82,147,.67)
+   put('belvedere',-21,15.81,144,.63)
+   put('belvedere',-104,10.81,124,.66)
+   put('belvedere',18,12.82,126,.64)
    const rocks=[
     [-16,147,16,8,9],[-18,147,11,16,16],[-19,145,6,21,16],
     [23,123,13,10,10],[24,123,7,16,15],[-108,128,11,13,15],[-121,132,7,13,12],
@@ -60,8 +90,18 @@ export async function coastKit(load,low){
     [-9,86,3.1,4.7,4.2],[-29,45,1.2,2.7,3],[-21,49,4.1,4.6,4.8]
    ]
    for(const [x,z,h,w,d] of rocks){
-     put('reef',x,-1.1,z,w,h+1.1,d,x*.39,0xfdeefa)
-     for(let i=0;i<(h>6?9:2);i++){
+     const base=h>14?9:h>9&&z===147?4:0
+     put('reef',x,base-1.1,z,w*.92,h+1.1-base,d*.91,x*.39,0xfdeefa)
+     if(h>2.5){
+       put('cove',x,base-.74,z,w*.102,(h-base+.9)/9.48,d*.101,(rand(x)-.5)*.49)
+       put('rim',x,h-.05,z,w,.92,d,x*.15)
+       for(let j=0;j<(low?3:7);j++){
+         const a=-1.12+j*2.24/(low?2:6)
+         const k=.62+.57*rand(j+x)
+         put('vine',x+w*.96*Math.sin(a),h-.13,z-d*.98*Math.cos(a),k,1.8*k,k,a-1.57)
+       }
+     }
+     for(let i=0;i<(h>6?(low?4:8):2);i++){
        const a=i*2.4+x,r=rand(i-x)*.26+.46
        put('canopy',x+Math.cos(a)*w*r,h-.33,z+Math.sin(a)*d*r,.78+Math.min(w*.12,2)*rand(i+z),.9+Math.min(2,h*.12)*rand(i*3),1.4,a)
      }
@@ -101,10 +141,12 @@ export async function coastKit(load,low){
      obj.computeBoundingSphere();obj.receiveShadow=true;obj.castShadow=n!=='lash'
      obj.name='bay_'+n;root.add(obj)
    }
-   scene.add(root)
+   scene.add(root,original)
+   original.visible=false
    return (cam,s,home)=>{
      const amount=home?0:T.MathUtils.smoothstep(s,651,702)*(1-T.MathUtils.smoothstep(s,807,845))
      root.visible=amount>0;weight.value=amount
+     original.visible=oldRotor.visible=amount<.25
      if(!root.visible)return
      for(let i=0;i<fans.length;i++)fans[i].rotation.x=clock.value*(.54+.06*i)+Math.sin(.5*clock.value+i)*.11+i*1.9
    }

@@ -1,0 +1,24 @@
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:03.797  cycles           | Using OPTIX layout.
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+V6 ambient skyway 9708 0.48385242
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:04.062  cycles           | Using OPTIX layout.
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+V6 ambient arcspan 3074 0.5002267
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:04.328  cycles           | Using OPTIX layout.
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+V6 ambient marigold 1608 0.7193144
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:04.594  cycles           | Using OPTIX layout.
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+V6 ambient belvedere 2432 0.5803437
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:04.844  cycles           | Using OPTIX layout.
+                            | Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+V6 ambient rim 240 0.96014994
+PASS full 700072
+PASS lite 432728
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
