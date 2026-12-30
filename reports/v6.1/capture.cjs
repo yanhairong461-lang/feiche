@@ -8,6 +8,17 @@ const url=process.env.DUO_URL+'?fleet=pilot&bench=1&quality='+quality+'&coast='+
  try{
  const p=await b.newPage({viewport:{width:396,height:704},deviceScaleFactor:2,hasTouch:true,isMobile:true})
  await p.addInitScript(()=>{let seed=613;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)})
+ if(process.env.TRACE)await p.addInitScript(()=>{
+   window.compiles=[]
+   for(const name of ['compileShader','linkProgram']){
+     const proto=WebGL2RenderingContext.prototype,fn=proto[name]
+     proto[name]=function(...args){
+       const now=performance.now(),result=fn.apply(this,args)
+       if(this.canvas.id==='world')compiles.push([name,window.state?.s??-1,performance.now()-now])
+       return result
+     }
+   }
+ })
  // Test clock only. Use simulation seconds for water, foliage and propeller phase.
  await p.route('**/island.js',async route=>{
    const res=await route.fetch()
@@ -36,7 +47,7 @@ const url=process.env.DUO_URL+'?fleet=pilot&bench=1&quality='+quality+'&coast='+
           })
           window.mats=m
         }
-        window.lastDraw={...info.render,textures:info.memory.textures,cam:[...c.position,...c.quaternion,c.fov].map(v=>+v.toFixed(4))}
+        window.lastDraw={...info.render,textures:info.memory.textures,programs:info.programs.length,cam:[...c.position,...c.quaternion,c.fov].map(v=>+v.toFixed(4))}
       }
     }
     window.entered=performance.now()
@@ -81,10 +92,15 @@ const url=process.env.DUO_URL+'?fleet=pilot&bench=1&quality='+quality+'&coast='+
      const el=document.querySelector('#world'),t=[],start=performance.now();let last=0
      await new Promise(ok=>requestAnimationFrame(function tick(now){if(last)t.push(now-last);last=now;if(now-start<span)requestAnimationFrame(tick);else ok()}))
      return {...state,...window.lastDraw,buffer:[el.width,el.height],six:el.dataset.six,t}
-   },test?150:950)
+   },process.env.TRACE?1300:test?150:950)
    stats.points.push(sample)
    console.log(s,sample.calls,sample.triangles,sample.six,sample.cam?.at(-1))
    await p.screenshot({path:file(name+'/'+quality+'/'+s+'.jpg'),quality:95})
+ }
+ if(process.env.TRACE){
+   stats.events=await p.evaluate(()=>compiles)
+   stats.extra=process.env.EXTRA||''
+   fs.writeFileSync(file('camera-presets/'+name+'-'+quality+'.json'),JSON.stringify(stats))
  }
  if(!test){
    stats.materials=await p.evaluate(()=>window.mats)

@@ -1,0 +1,24 @@
+{
+  "samples": [
+    {
+      "live": 49,
+      "bytes": 72230204,
+      "peak": 72230204,
+      "unknown": 0,
+      "geometries": 527,
+      "textures": 48,
+      "programs": 63
+    },
+    {
+      "live": 49,
+      "bytes": 72230204,
+      "peak": 72230204,
+      "unknown": 0,
+      "geometries": 527,
+      "textures": 48,
+      "programs": 63
+    }
+  ],
+  "audio": [],
+  "errors": []
+}
