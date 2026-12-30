@@ -2,17 +2,19 @@
 import * as T from 'three'
 import {cascade,shore,tide} from './tide6.js'
 import {materialPass,pennants,sectorFilter} from './verge6.js'
+import {shelves,promontory} from './bay61.js'
 import {TRACK} from './course.js'
 import {finish} from './coast3.js'
 const region='capeMix*smoothstep(-85.,-73.,point.x)*(1.-smoothstep(-34.,-21.,point.x))*smoothstep(-37.,-22.,point.z)*(1.-smoothstep(66.,74.,point.z))'
 const rand=i=>T.MathUtils.euclideanModulo(Math.sin(i*71.7+12.31)*5311,1)
 export async function coastKit(load,low){
  const tex=new T.TextureLoader()
- const [buildings,scan,albedo,relief]=await Promise.all([load('coast6/'+(low?'lite':'full')),load('coast6/'+(low?'low':'near')),
+ const [ledge,buildings,scan,albedo,relief]=await Promise.all([promontory(load,low),load('coast6/'+(low?'lite':'full')),load('coast6/'+(low?'low':'near')),
    tex.loadAsync('./assets/coast3/color_ao.webp'),tex.loadAsync('./assets/coast3/normal_rough.webp')])
  albedo.colorSpace=T.SRGBColorSpace
  albedo.anisotropy=relief.anisotropy=low?2:4
  const weight={value:1},uniforms={capeColor:{value:albedo},capeDetail:{value:relief},capeMix:weight}
+ buildings.add(ledge)
  const library=n=>(buildings.getObjectByName(n)||scan.getObjectByName(n)).geometry
  const original=new T.Group(),depth={value:null}
  let oldRotor
@@ -69,7 +71,8 @@ export async function coastKit(load,low){
    const filter=sectorFilter()
    for(const [mat,role] of [[cove,'rock'],[stone,'rock'],[leaf,'leaf'],[trim,'trim']])materialPass(mat,weight,role,limestone)
    pennants(root,leaf)
-   const props={cove,skyway:trim,arcspan:trim,belvedere:trim,reef:stone,pavilion:trim,lantern:trim,lash:trim}
+   materialPass(ledge.material,weight,"rock",limestone)
+   const props={ledge:ledge.material,cove,skyway:trim,arcspan:trim,belvedere:trim,reef:stone,pavilion:trim,lantern:trim,lash:trim}
    function put(n,x,y,z,w,h=w,d=w,a=0,shade=0xffffff){
      const k=n
      if(!batches.has(k))batches.set(k,{n,items:[]})
@@ -98,7 +101,9 @@ export async function coastKit(load,low){
     [-73,87,2.1,3.8,4],[-71,84,1.1,1.5,1.4],[-27,79,1.3,4,2.4],
     [-9,86,3.1,4.7,4.2],[-29,45,1.2,2.7,3],[-21,49,4.1,4.6,4.8]
    ]
-   depth.value=shore(rocks)
+   const bath=rocks.slice()
+   shelves(put,bath,rand)
+   depth.value=shore(bath)
    cascade(root,clock,weight,low)
    // Low spray rocks and sparse flowering ledges break up long cliff faces.
    for(const [x,z,r,h] of [[-82,86,3,2.3],[-84,83,1.42,1.13],[-79,85,1.26,.89],[-63,89,1.65,1.19],[-89,89,1.54,.78],[-25,91,1.6,1.47],[-20,86,2.6,1.17]]){
@@ -154,9 +159,10 @@ export async function coastKit(load,low){
      }
    }
    for(let i=0;i<24;i++){
-     const s=707+i*4.25,side=(i%4<2?1:-1)
-     const p=TRACK.at(s,side*(6.83+.17*rand(i)))
-     const k=1.07+.59*rand(i+4)
+     const s=707+i*4.25+1.13*(rand(i)-.5),side=(i%4<2?1:-1)
+     const p=TRACK.at(s,side*(7.13+.17*rand(i)))
+     if(i%3===1){const q=TRACK.at(s+1.17,side*7.55);put("hibiscus_"+((i+1)%3),q.x,q.y+.15,q.z,1.15,1.6,1.18,i*.23)}
+     const k=1.14+.87*rand(i+4)
      put('hibiscus_'+(i%3),p.x,p.y+.076,p.z,k,k,k,2.4*i)
      for(let j=-1;j<=1;j++){
        const q=TRACK.at(s+j*.86,side*7.18)

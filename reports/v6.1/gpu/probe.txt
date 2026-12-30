@@ -1,0 +1,9 @@
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:07.406  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:07.531  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+V61 device CUDA NVIDIA GeForce RTX 3060 Laptop GPU False
+V61 device CPU 11th Gen Intel Core i7-11800H @ 2.30GHz False
+V61 device OPTIX NVIDIA GeForce RTX 3060 Laptop GPU True
+PASS probe 5.3.1 GPU
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)

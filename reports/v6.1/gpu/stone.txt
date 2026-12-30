@@ -1,0 +1,21 @@
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:08.375  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:08.469  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+V61 baked NORMAL 0.021963285 1.0000099 0.6528824 0.24482653
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:08.766  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:08.859  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+V61 baked AO 0.0 1.0 0.8648463 0.18111439
+ISLAND RENDER OPTIX NVIDIA GeForce RTX 3060 Laptop GPU
+00:09.172  cycles           | Testing for pre-compiled kernel C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_sm_86.cubin.zst.
+00:09.250  cycles           | OptiX: Loading module from C:\Program Files\Blender Foundation\Blender 5.3\5.3\scripts\addons_core\cycles\lib/kernel_optix.ptx.zst
+| Path tracing on: NVIDIA GeForce RTX 3060 Laptop GPU (OptiX) [CUDA_NVIDIA GeForce RTX 3060 Laptop GPU_0000:01:00_OptiX]
+V61 baked DIFFUSE 0.0 0.6296312 0.029239958 0.056718625
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+PASS ledge 1182
+PASS shelf 458
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 02:50:58)
