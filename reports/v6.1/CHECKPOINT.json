@@ -43,8 +43,14 @@
       "parent": "0b31df9",
       "saved": "线性高光压缩和可选近景边缘采样",
       "verification": "760 m 手机标准档比较关闭、Three Neutral 与自定义软肩。Neutral 压暗树叶，选软肩。没有逐物体运动向量，边缘采样默认关闭。"
+    },
+    {
+      "id": "CP07",
+      "parent": "88a0d0a",
+      "saved": "手机性能档及阴影、水面、远景预算",
+      "verification": "Intel UHD 竖屏性能档五点 104.57 FPS，P95 12.3 ms。两套 LOD 净空通过。不是手机实测。"
     }
   ],
-  "last": "CP06",
-  "next": "CP07 三档运行和资源预算"
+  "last": "CP07",
+  "next": "CP08 固定机位、连续录屏和回归交付"
 }

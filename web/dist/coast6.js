@@ -138,13 +138,13 @@ export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
      if(h>2.5){
        put('cove',x,base-.74,z,w*.102,(h-base+.9)/9.48,d*.101,(rand(x)-.5)*.49)
        put('rim',x,h-.05,z,w,.92,d,x*.15)
-       for(let j=0;j<(low?3:7);j++){
-         const a=-1.12+j*2.24/(low?2:6)
+       for(let j=0;j<(fx.lite?2:low?3:7);j++){
+         const a=-1.12+j*2.24/(fx.lite?1:low?2:6)
          const k=.96+.57*rand(j+x)
          put('vine',x+w*.996*Math.sin(a),h-.05,z-d*1.01*Math.cos(a),k,1.29*k,k,a-1.57)
        }
      }
-     for(let i=0;i<(h>6?(low?4:8):2);i++){
+     for(let i=0;i<(h>6?(fx.lite?3:low?4:8):2);i++){
        const a=i*2.4+x,r=rand(i-x)*.26+.46
        put('canopy',x+Math.cos(a)*w*r,h-.33,z+Math.sin(a)*d*r,.78+Math.min(w*.12,2)*rand(i+z),.9+Math.min(2,h*.12)*rand(i*3),1.4,a)
      }

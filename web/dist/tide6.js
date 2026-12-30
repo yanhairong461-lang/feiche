@@ -44,7 +44,7 @@ export function tide(mat,amount,depth,low,mirror,localSea,fx){
       vec2 q=point.xz;
       vec3 eyeDir=normalize(cameraPosition-point);
       float a1=noise2(q*vec2(.39,1.16)+vec2(.62,-.37)*clock);
-      float b1=noise2(q*vec2(1.25,.74)+vec2(-.37,.58)*clock);
+      float b1=${fx.lite?'(.5+.5*sin(q.x*1.3-q.y*1.74+.74*clock+a1*4.))':'noise2(q*vec2(1.25,.74)+vec2(-.37,.58)*clock)'};
       float swell=sin(q.x*.39+q.y*.23+clock*1.52)*.5+.5;
       float detail=${low?'a1*b1':'noise2(q*vec2(2.4,3.2)+clock*1.2)'};
       vec3 seaNormal=normalize(vec3(.25*(a1-.5)+.093*(swell-.5),1.,.23*(b1-.5)+.086*(detail-.5)));
@@ -86,7 +86,7 @@ export function tide(mat,amount,depth,low,mirror,localSea,fx){
 export function cascade(root,clock,amount,low,fx){
  const xyz=[],uv=[],meta=[],index=[],dust=[],seeds=[]
  for(const [id,[x,z,nx,nz,h,w]] of falls.entries()){
-   const m=low?12:20,n=low?14:22
+   const m=fx.lite?8:low?12:20,n=fx.lite?10:low?14:22
    for(let layer=0;layer<(low?2:3);layer++){
      const first=xyz.length/3
      for(let j=0;j<=n;j++)for(let i=0;i<=m;i++){

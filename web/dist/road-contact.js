@@ -105,7 +105,7 @@ const roadShade=`
 
 // The island shadow is static. A separate low-resolution silhouette follows the moving driver.
 export function roadsterShadow(sun,fx){
-  const size=fx?.softShadows&&fx.high?320:192;
+  const size=fx?.lite?128:fx?.softShadows&&fx.high?320:192;
   const target=new T.WebGLRenderTarget(size,size,{depthBuffer:false,format:T.RedFormat});
   const camera=new T.OrthographicCamera(-4,4,4,-4,.1,24);
   const scene=new T.Scene();

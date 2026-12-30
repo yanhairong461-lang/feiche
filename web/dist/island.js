@@ -600,7 +600,8 @@ export async function createIslandRenderer(canvas){
     });
   });
   const quality=new URLSearchParams(location.search).get('quality');
-  const mobile=quality==='mobile'||(quality!=='high'&&(/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&navigator.platform==='MacIntel'));
+  const lite=quality==='performance'&&new URLSearchParams(location.search).get('coast')==='v6';
+  const mobile=lite||quality==='mobile'||(quality!=='high'&&(/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&navigator.platform==='MacIntel'));
   const edition=new URLSearchParams(location.search).get('coast');
   const sampleCoast=edition==='v3'||edition==='v6';
   const [island,gardens,rock,...racers]=await Promise.all([
@@ -619,7 +620,7 @@ export async function createIslandRenderer(canvas){
   const debug=gl.getExtension('WEBGL_debug_renderer_info');
   const integrated=debug&&/Intel|SwiftShader/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
   const balanced=integrated&&quality!=='high'&&!mobile;
-  canvas.dataset.quality=mobile?'mobile':balanced?'balanced':'high';
+  canvas.dataset.quality=lite?'performance':mobile?'mobile':balanced?'balanced':'high';
   const fx=edition==='v6'?look61(canvas.dataset.quality):null;
   const coast=sampleCoast?await (edition==='v6'?import('./coast6.js'):import('./coast3.js')).then(m=>m.coastKit(load,mobile||balanced,fx))
     .catch(e=>{console.warn('coast fallback',e);return null}):null;
@@ -638,7 +639,7 @@ export async function createIslandRenderer(canvas){
   const sun=new T.DirectionalLight(0xffe2ba,3.12);
   sun.position.set(-77,113,66);
   sun.castShadow=true;
-  sun.shadow.mapSize.setScalar(mobile?1536:2048);
+  sun.shadow.mapSize.setScalar(lite?1024:mobile?1536:2048);
   sun.shadow.radius=2.25;
   Object.assign(sun.shadow.camera,{left:-157,right:157,top:157,bottom:-157,near:1,far:377});
   sun.shadow.camera.updateProjectionMatrix();
@@ -682,7 +683,8 @@ export async function createIslandRenderer(canvas){
   probe.position.set(61,1.55,74);
   sky.position.copy(probe.position);
   probe.update(renderer,scene);
-  if(coast?.localSea){
+  if(coast?.localSea&&lite)coast.localSea.value=lagoon.texture
+  else if(coast?.localSea){
     const local=new T.WebGLCubeRenderTarget(fx.high?128:64,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
     const eye=new T.CubeCamera(.4,330,local)
     eye.position.set(-57,1.5,68);sky.position.copy(eye.position)
@@ -729,7 +731,7 @@ export async function createIslandRenderer(canvas){
   return {
     render(race,selected,home,t,dt){
       const width=canvas.clientWidth,height=canvas.clientHeight;
-      const scale=Math.min(devicePixelRatio||1,mobile?1.5:balanced?1.8:2,Math.sqrt((mobile?740000:2100000)/(width*height)));
+      const scale=Math.min(devicePixelRatio||1,lite?1.15:mobile?1.5:balanced?1.8:2,Math.sqrt((lite?430000:mobile?740000:2100000)/(width*height)));
       if(canvas.width!==Math.floor(width*scale)||canvas.height!==Math.floor(height*scale)){
         renderer.setSize(width*scale,height*scale,false);
       }
