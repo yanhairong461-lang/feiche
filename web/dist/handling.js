@@ -44,8 +44,15 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
   const speed=Math.abs(c.vel),v3=!!cfg.power;
   const stick=limit(Number(cmd.steer)||0,1);
   c.contact=Math.max(0,c.contact-dt);
+  // Unpowered drift gives front tyres more bite on turn-in and reversal.
+  // The extra force follows slip and pressure, never a path or target heading.
+  const loose=assist&&!c.throttle&&!c.boost;
+  const blend=ease(Math.min(1,Math.max(0,(speed-7)/12)));
+  c.freeSlide=follow(c.freeSlide||0,loose?blend:0,18,dt);
+  const weight=assist?c.freeSlide:0;
+  const counter=Math.min(1,Math.max(0,-stick*c.slip*4));
   const rate=stick?cfg.turnRate*(1+(assist?.rise??0))/(1+(v3 ? .00028 : .00075)*speed*speed):cfg.returnRate;
-  c.steer=follow(c.steer,stick,rate*data.handling,dt);
+  c.steer=follow(c.steer,stick,rate*data.handling*(1+weight*(0.075+0.1*counter)),dt);
   const roadRack=v3?cfg.steerGain*.238/(1+.00083*speed*speed):cfg.rack/(1+.0016*speed*speed);
   const slideRack=v3?cfg.steerGain*cfg.rack/(1+.00030*speed*speed):cfg.rack/(1+.00046*speed*speed);
   const bendInput=c.steer*(.76+.24*Math.abs(c.steer));
@@ -55,7 +62,8 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
   c.driftAge=pressed?c.driftAge+dt:0;
   c.steeredSlide=pressed&&(c.steeredSlide||Math.abs(stick)>.12);
   const lastPressure=c.slide;
-  c.slide=Math.max(0,Math.min(1,c.slide+dt*(pressed?1/.31:-1/.46)));
+  if(pressed)c.releaseRate=1/.46+c.freeSlide*0.62;
+  c.slide=Math.max(0,Math.min(1,c.slide+dt*(pressed?1/.31:-(c.releaseRate||1/.46))));
   const sliding=ease(c.slide)*ease(Math.max(0,Math.min(1,(speed-7)/9)));
   const load=limit((c.vel-c.previousSpeed)/dt/16,1);
   // Downforce scales with dynamic pressure. Use it only for tyre loads,
@@ -87,7 +95,9 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
   // Unload the extra cornering force during countersteer, before the slip flips.
   const inside=Math.max(0,Math.min(1,1+Math.min(0,c.steer*c.slip)*6));
   const force=sliding*c.steer*c.steer*inside;
-  const capacity=1+force*(assist?.corner??0);
+  const shoulderLoad=ease(Math.max(0,Math.min(1,(Math.abs(c.slip)-.32)/.13)));
+  const capacity=1+force*(assist?.corner??0)+weight*force*(.055+.045*shoulderLoad+.04*ease(Math.max(0,Math.min(1,(30-speed)/7))));
+  const reserve=weight*sliding;
   const rack=(1+Math.sqrt(sliding)*(assist?.rack??0))*mix(roadRack*c.steer,slideRack*bendInput,ease(c.slide))*data.handling;
   for(let k=0;k<n;k++){
     c.frontAngle=follow(c.frontAngle,rack,24,h);
@@ -106,14 +116,15 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
       c.fyR*=sideLoad*cfg.rearLoad*(1+sliding*.31*dynamic);
     }
     // More load at both contact patches bends the velocity path, not just the mesh.
-    c.fyF*=capacity;
+    c.fyF*=capacity*(1+reserve*0.022*(1-Math.abs(c.steer)));
     c.fyR*=capacity;
+    c.fyR*=1+reserve*0.016;
     // Left/right rolling speed difference at the two sides of the axle.
     const scrub=halfTrack*c.yawRate;
     const longitudinalDrag=halfTrack*limit(4.85*scrub,6*g);
     const torque=axle*(c.fyF*Math.cos(c.frontAngle)-c.fyR)-longitudinalDrag;
     const yawResistance=v3?Math.sqrt(sideLoad):1;
-    const damper=assist?resistSpin(beta,c.yawRate,sliding*assist.damping):0;
+    const damper=assist?resistSpin(beta,c.yawRate,sliding*assist.damping*(1+reserve*0.46)):0;
     c.yawRate+=h*(torque-longitudinalDrag*(yawResistance-1)-damper)*(v3?cfg.yawGain:1)/.62;
     const normal=c.fyF*Math.cos(beta+c.frontAngle)+c.fyR*Math.cos(beta);
     const ds=c.vel*Math.cos(course)/Math.hypot(1-point.curve*c.lat,point.grade);
@@ -135,8 +146,8 @@ export function corner(c,cmd,data,point,dt,cfg=handling(c.id),assist=null){
   // full scrub returns. These terms only dissipate kinetic energy.
   const free=c.player&&!c.throttle&&!c.brake&&!c.boost;
   const severity=ease(Math.min(1,Math.max(0,(Math.abs(c.slip)-.44)/.29)));
-  const entry=free?mix(.042,.165,severity):.165;
-  const scrubScale=free?mix(.46,1,severity):1;
+  const entry=free?mix(.042-.006*weight,.165,severity):.165;
+  const scrubScale=free?mix(.46-.09*weight,1,severity):1;
   const loss=v3?cfg.driftDrag*(Math.min(speed,42)*entry*transfer/dt+
     (c.traction*1.65+Math.sin(c.slip)**2*2.2+sliding*.44)*scrubScale):
     cfg.loss*c.traction+Math.sin(c.slip)**2*4+sliding*(.16+fast*2.3);

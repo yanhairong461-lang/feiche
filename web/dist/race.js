@@ -144,24 +144,44 @@ export function resolveCars(cars,track){
 }
 
 function rail(c,sim){
-  const edge=clearance(c);
-  if(Math.abs(c.lat)<=edge)return;
-  const sign=Math.sign(c.lat),outward=sign*c.latVel,mass=RACERS[c.id].mass;
-  contact(c);
-  impact(c,outward,sign*(6.1-edge),Math.sin(c.yaw)*sign);
-  // A severe normal impact breaks away the timber panel. Ordinary side rubs stay inside.
-  if(outward*Math.sqrt(mass)>9.4&&c.vel>19){
+  const edge=clearance(c),side=Math.sign(c.lat),gap=edge-Math.abs(c.lat);
+  // A new impact needs actual separation. Centimetres of hull rocking
+  // between substeps remain one contact, including scrape audio.
+  if(gap>.10||side!==c.railSide)c.railSide=0;
+  if(gap>=0)return;
+  const continuing=c.railSide===side;
+  const outward=side*c.latVel,mass=RACERS[c.id].mass;
+  const breach=outward*Math.sqrt(mass)>9.4&&c.vel>19;
+  // A rotating corner may still overlap on exit. Resolve geometry, but
+  // don't restart the same hit's lockout while the centre is separating.
+  if(!continuing||outward>0)contact(c);
+  if(!continuing||breach)impact(c,outward,side*(6.1-edge),Math.sin(c.yaw)*side);
+  else if(outward>0){c.scrapeTime=0;c.scrapeSpeed=Math.abs(c.vel)}
+  if(breach){
+    c.railSide=0;
     c.excursion=.001;c.breach=c.s;c.drop=0;c.down=0;
     c.vel*=.58;c.latVel*=.53;c.boost=0;c.drift=false;c.throttle=0;c.motorDrive=0;
     return;
   }
-  c.lat=sign*edge;
+  c.lat=side*edge;
   if(outward<=0)return;
+  c.railSide=side;
   const vz=Math.sqrt(Math.max(0,c.vel*c.vel-outward*outward));
-  c.latVel=-sign*outward*.22;
-  c.vel=Math.sign(c.vel)*Math.hypot(c.latVel,Math.max(0,vz-outward*.21/mass));
-  c.yawRate-=Math.sin(2*c.yaw)*.36*outward/mass;
-  c.course=Math.atan2(c.latVel*Math.sign(c.vel),Math.max(0,vz-outward*.21/mass)*Math.sign(Math.cos(c.course)));
+  // Unilateral normal impulse. No restitution for resting contacts and no
+  // impulse on separation. Tangential friction cannot reverse wheel travel.
+  const hard=clamp((outward-6)/3,0,1);
+  const bounce=continuing?0:(.08+.08*hard)*clamp((outward-1.8)/5,0,1);
+  const normal=(1+bounce)*outward;
+  const friction=continuing ? .14 : .125+.050*clamp(outward/6,0,1);
+  const tangent=Math.max(0,vz-normal*friction/mass);
+  const rolling=Math.sign(c.vel)||1;
+  c.latVel=-side*bounce*outward;
+  c.vel=rolling*Math.hypot(c.latVel,tangent);
+  // Resting pressure is distributed across the sidewall. Oppose spin at
+  // the contact patch through its moment arm only while the rail is loaded.
+  const arm=Math.sin(2*c.yaw);
+  c.yawRate-=arm*(continuing ? .235 : .205+.095*hard)*normal/mass;
+  if(c.vel)c.course=Math.atan2(c.latVel*rolling,tangent*Math.sign(Math.cos(c.course)));
   if(sim.elapsed-c.lastBump>.78&&outward>1){
     c.lastBump=sim.elapsed;
     if(c.id===sim.selected)sim.event('擦碰护栏');

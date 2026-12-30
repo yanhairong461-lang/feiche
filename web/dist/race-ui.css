@@ -74,12 +74,13 @@
 #raceUI #gasHint{color:inherit;opacity:.9;font-size:11px;display:block;line-height:1.1;white-space:nowrap}
 
 
-/* The lower right corner stays under the thumb while the finger rolls up to boost. */
+/* Only a direct press can trigger brake or nitro. */
 #raceUI .bottom{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 #raceUI .controls{grid-template-columns:minmax(0,1fr) 19% 26%;gap:8px;grid-template-rows:clamp(44px,6.6dvh,56px) clamp(74px,11dvh,96px)}
-#raceUI .controls #drift{grid-area:2/3;border-radius:32px;background:linear-gradient(150deg,#2889dc,#124784);border:2px solid #a7eaff;font-size:18px}
+#drivePair{grid-area:2/2/3/4;display:grid;grid-template-columns:19fr 26fr;pointer-events:auto;touch-action:none;height:100%}
+#raceUI .controls #drift{border-radius:32px;background:linear-gradient(150deg,#2889dc,#124784);border:2px solid #a7eaff;font-size:18px}
 #raceUI .controls #drift.active{background:#ffc739;color:#091f31}
-#raceUI .controls #throttle{grid-area:2/2;font-size:16px}
+#raceUI .controls #throttle{font-size:16px;border-radius:20px 8px 8px 20px}
 #raceUI .controls #boost{grid-area:1/3;flex-direction:row;gap:5px}
 #raceUI .controls #brake{grid-area:1/2}
 #raceUI .bottom .speedrow{bottom:calc(clamp(74px,11dvh,96px) + max(24px,env(safe-area-inset-bottom) + 14px));width:44%}
@@ -100,5 +101,7 @@
 #raceUI .arrows button.active{color:white;background:#007ed5;border-color:white;box-shadow:inset 0 0 0 2px #85eaff}
 #raceUI .controls #brake{font-size:13px;justify-self:center;width:90%;border-radius:17px}
 #raceUI .controls #brake small{font-size:10px}
-#raceUI .controls #drift{font-size:20px;border-radius:26px}
+#raceUI .controls #drift{font-size:20px;border-radius:8px 26px 26px 8px}
 #raceUI .controls #throttle,#raceUI .controls #boost{padding:0}
+
+#raceUI #drivePair button{grid-area:auto;min-width:0}
