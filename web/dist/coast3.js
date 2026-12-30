@@ -85,8 +85,10 @@ export function finish(mat,kind,pack,local=false,region=null){
       #include <alphamap_fragment>
       float zone=${scope};
       vec2 tiled=${uv};
+      vec3 nr=vec3(.5);
+      ${region?'if(capeMix>0.){':''}
       vec4 pigment=sampleTile(capeColor,tiled,${kind}.);
-      vec3 nr=sampleTile(capeDetail,tiled,${kind}.).rgb;
+      nr=sampleTile(capeDetail,tiled,${kind}.).rgb;
       float macroTone=sin(tiled.x*2.02+tiled.y*.62)*sin(tiled.y*2.1-tiled.x*.23);
       ${kind===0?'macroTone*=.39;':''}
       diffuseColor.rgb*=mix(vec3(1.),pigment.rgb*(1.42+.075*macroTone)*pigment.a,zone*${region&&kind===0?'.36':'1.'});
@@ -97,6 +99,7 @@ export function finish(mat,kind,pack,local=false,region=null){
         diffuseColor.rgb*=1.-zone*(.14*shoulder+.054*seam*closeRoad);
         if(band<4.78)diffuseColor.rgb*=mix(vec3(1.),vec3(1.16,1.07,1.035),zone);
       `:''}
+      ${region?'}':''}
    `).replace('#include <roughnessmap_fragment>',`
       #include <roughnessmap_fragment>
       roughnessFactor=mix(roughnessFactor,nr.b,zone);

@@ -1,0 +1,35 @@
+PASS: six cars, countdown, steering, drift, boost lock, 3 laps, rank and finish. { trackLength: '858.15', rank: 1, finish: '126.55' }
+PASS pedals, idle, shift, grip, pitch, rollback, brakes, impact
+PASS side clearance, rebound, grazing, pass, reverse and rail
+PASS V3 distance, speed, radius, earned boost, isolated lab {
+PASS lab bend 1 {
+PASS lab bend 2 {
+PASS lab bend 3 {
+PASS V5 unified assist, physical radius, grip recovery, earned/edge boost, four bends, misses and authoritative standard
+PASS physical slip, countersteer, S bend, drift-only charge, full-tank edge, anti-farming, AI releases 6
+PASS natural acceleration, turn-in and braking {
+PASS controlled switchback master -21.374388874301705 23.378359418358247 0.8622698330629239
+PASS controlled switchback standard -20.549654786439465 22.545386289776864 0.5255228442643751
+PASS breach, rescue without skip, glancing rail and mass-dependent off-centre contact {
+PASS driver 0 peak 20.12 deg; closest rail 1.62 m
+PASS driver 1 peak 18.50 deg; closest rail 1.30 m
+PASS driver 2 peak 21.50 deg; closest rail 1.68 m
+PASS driver 3 peak 24.99 deg; closest rail 2.60 m
+PASS driver 4 peak 21.28 deg; closest rail 1.33 m
+PASS driver 5 peak 19.05 deg; closest rail 1.52 m
+PASS neutral curvature invariance, reverse travel, spin, neutral rack and progressive grip
+PASS arcade: 6 profiles, player priority, no hands-off lap, severe error and authority parity
+PASS: closed mountain circuit, seven named world groups, six genuine mesh models. {
+PASS huobao_p1 14124 triangles 4 wheels
+PASS fleet/mika 13710 triangles 3 wheels
+PASS fleet/shanshan 14220 triangles 4 wheels
+PASS fleet/gulu 14567 triangles 4 wheels
+PASS fleet/shidun 14575 triangles 4 wheels
+PASS fleet/paopao 13126 triangles 4 wheels
+PASS 1253109 tyre contacts, max error (m) 1.4210854715202004e-14
+PASS V2.1 GLB contracts, atlas, dimensions and LOD budgets
+PASS chiyan LOD 0 14000 triangles 425764 bytes
+PASS chiyan LOD 1 8278 triangles 263792 bytes
+PASS chiyan pivots, material slots and shared atlas
+PASS: shared mountain profile, deck isolation, gates, pads, barriers, lap seam. { finished: 21, near: 33267, worst: 0.000009987741734107658 }
+PASS: real WebSocket two clients, unique racers, shared authority, two humans and four AI, synchronized movement.

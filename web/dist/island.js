@@ -662,6 +662,11 @@ export async function createIslandRenderer(canvas){
   probe.update(renderer,scene);
   ocean.visible=true;
   scene.environment=roadLight(renderer,scene,sky,mobile);
+  // Compile the main-pass variants after the environment is available.
+  // The cube probes use different output formats and cannot warm these.
+  if(edition==='v6'&&coast&&mobile){
+    await renderer.compileAsync(scene.getObjectByName('west_bay'),camera,scene);
+  }
   const soft=radialTexture();
   waterfallSpray(scene,time,mobile);
   const cars=racers.map((racer,id)=>makeCar(scene,racer,soft,id));

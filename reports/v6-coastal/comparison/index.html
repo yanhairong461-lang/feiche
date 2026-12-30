@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极速岛屿 · 西湾 100 米</title>
+<style>
+*{box-sizing:border-box}body{background:#081e2a;color:#fff;margin:0 auto;padding:20px;max-width:1440px;font-family:"Microsoft YaHei",sans-serif}
+header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{font-size:22px;margin:0 auto 0 0;color:#ffd770}
+a{color:#b2d7dc;text-decoration:none;padding:6px 12px;border-radius:16px;font-weight:bold}
+[aria-current]{background:#ffcf58;color:#182739}main{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+figure{margin:0}img{display:block;width:100%;aspect-ratio:9/16;object-fit:contain;background:#112f40;border-radius:6px}
+figcaption{padding:7px 0;color:#c6e2e7}figure:last-child figcaption{color:#67edce}
+p{margin:12px 0 0;font-size:15px;color:#badddf;line-height:1.65}small{color:#8ab4b8}
+@media(max-width:720px){main{grid-template-columns:1fr 1fr}figure:first-child{grid-column:span 2}figure:first-child img{height:35vh}body{padding:10px}figcaption{font-size:12px}a{padding:4px}}
+</style>
+<header><h1>极速岛屿　/　西湾 705–805 m</h1><nav></nav></header>
+<main>
+<figure><figcaption>原始比赛海报 · 美术目标</figcaption><img src="../../../reference/v21/00_race_art_target.png"></figure>
+<figure><figcaption>908cee5　原版实机</figcaption><img id="prev"></figure>
+<figure><figcaption>V6.0　临海样板实机</figcaption><img id="next"></figure>
+</main>
+<p></p><small>Chrome · Intel UHD · 手机画质档 · 同一火宝追尾相机 · 原始截图保留 HUD，点图可打开原文件</small>
+<script>
+const notes={
+718:'入口　海平线出现两层岛体和远处瀑布。近处风车仍偏大，部分远景被花瓣挡住。',
+740:'外弯　暖色岩层下方出现水帘，路侧加入花木和彩旗。此处护栏与弯道仍然挡住大部分浅滩。',
+760:'风车　曲面花瓣、花丛与旗绳围住弯外，右侧可见双瀑。近塔花瓣超出画幅。',
+779:'反弯　旧岩岛让出海面，出现石拱桥、花塔和落水区。崖顶草皮和远处树丛的轮廓仍有重复。',
+804:'出弯　浅水、桥墩、瀑布和右侧绕山道路同时出现，宫殿上半部受竖屏裁切。'
+}
+function change(){
+ const s=notes[location.hash.slice(1)]?location.hash.slice(1):'718'
+ document.querySelector('nav').innerHTML=Object.keys(notes).map(k=>'<a href="#'+k+'" '+(k===s?'aria-current="page"':'')+'>'+k+' m</a>').join('')
+ document.getElementById('prev').src='../before/'+s+'.jpg'
+ document.getElementById('next').src='../after/'+s+'.jpg'
+ document.querySelector('p').textContent=s+' m　'+notes[s]
+}
+for(const img of document.images)img.onclick=()=>window.open(img.src)
+onhashchange=change;change()
+</script></html>

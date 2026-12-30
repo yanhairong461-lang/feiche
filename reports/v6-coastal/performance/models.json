@@ -1,0 +1,76 @@
+{
+  "lite": {
+    "bytes": 834944,
+    "triangles": 21568,
+    "vertices": 23167,
+    "meshes": 15,
+    "materials": 2,
+    "issues": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    }
+  },
+  "full": {
+    "bytes": 1343184,
+    "triangles": 41156,
+    "vertices": 36255,
+    "meshes": 15,
+    "materials": 2,
+    "issues": {
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [],
+      "truncated": false
+    }
+  },
+  "near": {
+    "bytes": 262608,
+    "triangles": 5300,
+    "vertices": 3561,
+    "meshes": 1,
+    "materials": 1,
+    "issues": {
+      "numErrors": 0,
+      "numWarnings": 1,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+          "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+          "severity": 1,
+          "pointer": "/meshes/0/primitives/0/material"
+        }
+      ],
+      "truncated": false
+    }
+  },
+  "low": {
+    "bytes": 175324,
+    "triangles": 2400,
+    "vertices": 1814,
+    "meshes": 1,
+    "materials": 1,
+    "issues": {
+      "numErrors": 0,
+      "numWarnings": 1,
+      "numInfos": 0,
+      "numHints": 0,
+      "messages": [
+        {
+          "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+          "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+          "severity": 1,
+          "pointer": "/meshes/0/primitives/0/material"
+        }
+      ],
+      "truncated": false
+    }
+  }
+}

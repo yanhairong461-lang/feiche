@@ -52,9 +52,9 @@ export async function coastKit(load,low){
   install(scene,clock,limestone){
    const root=new T.Group(),stamp=new T.Object3D(),batches=new Map(),fans=[]
    root.name='west_bay'
-   const stone=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.83,envMapIntensity:.17})
+   const stone=low?new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}):new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.83,envMapIntensity:.17})
    const leaf=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
-   const trim=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.57,envMapIntensity:.24})
+   const trim=low?new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}):new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.57,envMapIntensity:.24})
    const cove=scan.getObjectByName('cove').material
    cove.metalness=0;cove.envMapIntensity=.23
    cove.normalScale.setScalar(.82);cove.aoMap=cove.roughnessMap;cove.aoMapIntensity=.64
@@ -174,7 +174,10 @@ export async function coastKit(load,low){
    for(const {n,items} of batches.values()){
      const obj=new T.InstancedMesh(library(n),props[n]||leaf,items.length)
      items.forEach(([m,c],i)=>{obj.setMatrixAt(i,m);obj.setColorAt(i,c)})
-     obj.computeBoundingSphere();obj.receiveShadow=true;obj.castShadow=n!=='lash'
+     obj.computeBoundingSphere()
+     // Distant trim already carries baked inter-surface occlusion.
+     obj.receiveShadow=!low||!['skyway','belvedere','pavilion','arcspan','vine','reef','rim'].includes(n)
+     obj.castShadow=n!=='lash'
      obj.name='bay_'+n;root.add(obj);filter.register(obj,items)
    }
    scene.add(root,original)
