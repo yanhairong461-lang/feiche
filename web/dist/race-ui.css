@@ -105,3 +105,6 @@
 #raceUI .controls #throttle,#raceUI .controls #boost{padding:0}
 
 #raceUI #drivePair button{grid-area:auto;min-width:0}
+
+#coursePreview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:linear-gradient(#77ccff,#2d8db2);pointer-events:none;opacity:0;transition:opacity .24s ease-out}
+#coursePreview.show{opacity:1;transition:none}

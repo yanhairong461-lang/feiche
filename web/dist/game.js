@@ -66,6 +66,17 @@ RACERS.forEach((driver,index)=>{
 try{let saved=Number(localStorage.getItem('turbo-selected'));if(Number.isInteger(saved)&&saved>=0&&saved<6)selected=saved;}catch{}
 selectRacer(selected);
 openStage();
+const preview=new Image();
+preview.alt='';preview.id='coursePreview';preview.decoding='async';
+canvas.after(preview);
+function previewMap(){
+  if(!preview.src)preview.src='./assets/'+TRACK.id+'.webp?v=62';
+  return preview.decode().catch(()=>{});
+}
+let visit=0;
+const paint=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1100}):setTimeout(fn,250);
+idle(previewMap);
 function clearInput(){
   keys.clear();
   pedals.clear();touchArrows.clear();owner=null;
@@ -79,6 +90,8 @@ function screen(name){
     if(name==='lobby')openStage();
     else closeStage();
   }else if(name==='lobby'&&!showroom)openStage();
+  visit++;
+  preview.classList.remove('show');
   home.dataset.page=name;
   $('pageTitle').textContent={course:'选择赛道',lobby:''}[name];
 }
@@ -96,14 +109,30 @@ async function prepare(){
 $('previous').onclick=()=>screen('lobby');
 $('enter').onclick=async()=>{
   screen('course');
+  const ticket=visit;
+  const current=()=>ticket===visit&&home.dataset.page==='course'&&scene==='home';
+  preview.classList.add('show');
+  previewMap().then(()=>{if(current()&&preview.naturalWidth)performance.mark('previewDecoded')});
   $('start').disabled=true;
+  $('start').firstChild.nodeValue='赛道准备中… ';
   $('distance').textContent=Math.round(TRACK.length)+' m   /   3 圈';
   $('route').getContext('2d').drawImage(mapLayer,0,0);
-  if(await prepare())$('start').disabled=false;
+  await paint();
+  if(!current())return;
+  performance.mark('coursePaint');
+  if(await prepare()&&current()){
+    await paint();
+    if(!current())return;
+    preview.classList.remove('show');
+    format(practice);
+    $('start').disabled=false;
+    performance.mark('courseReady');
+  }
 };
 function format(solo){
   practice=solo;
   for(const b of $('formats').children)b.setAttribute('aria-pressed',String((b.dataset.kind==='solo')===solo));
+  if($('start').disabled&&preview.classList.contains('show'))return;
   $('start').firstChild.nodeValue=solo?'开始练习 ':'开始比赛 ';
 }
 for(const b of $('formats').children)b.onclick=()=>format(b.dataset.kind==='solo');
