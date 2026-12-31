@@ -24,59 +24,85 @@ export function shore(rocks){
  for(const [x,z,,w,d] of rocks)oval(x,z,w,d,0)
  for(const [x,z,nx,nz,h,w] of falls)oval(x+nx*5.3,z+nz*5.3,w*.62,1.1,1)
  for(const [x,z,w,d] of [[-82,86,3,3],[-84,83,2,2],[-79,85,1,1],[-63,89,2,2],[-25,91,2,2],[-20,86,3,3],[-85,43,12,12],[-13,34,11,11],[-35,46,4.6,4.6],[-32,56,4.6,4.6]])oval(x,z,w,d,0)
+ sculpt(buf,n)
  const t=new T.DataTexture(buf,n,n)
  t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true
  return t
 }
-export function tide(mat,amount,depth,low,mirror,localSea,fx){
+// R signed bed depth, G distance to impact basin, B stone fraction, A lee shadow.
+// Each cell spans 0.5 m. The same bathymetry drives refraction and the surf.
+function sculpt(buf,n){
+ const sat=x=>Math.min(1,Math.max(0,x))
+ for(let k=0;k<buf.length;k+=4){
+   const x=(k/4%n)*.5-154,z=Math.floor(k/4/n)*.5-54
+   const edge=buf[k]*.1-4,impact=buf[k+1]*.1-4
+   const rip=.35*Math.sin(.64*x+.33*z)+.37*Math.sin(.89*z-.4*x)
+   const bar=Math.sin(.29*x+.12*z)+.44*Math.sin(.49*z-.31*x)+rip
+   const shelf=edge+bar*.73
+   const relief=sat(.46+.27*bar+.4*rip+.22*Math.sin(x*1.64-z*1.7))
+   const reef=sat((relief-.6)*3.7)*sat((9-shelf)*.2)
+   let depth=.39+.24*Math.max(0,shelf)+.045*Math.max(0,shelf-3)**2
+   depth+=.22*bar-.62*reef
+   // Steeper bed beneath falling water, with small lee-side sandbanks.
+   depth=Math.max(.12,depth,1.82-.66*impact)
+   const shade=sat((1.65-shelf)*.29)
+   buf[k]=Math.round(sat((depth+1)/14)*255)
+   buf[k+2]=Math.round(255*reef)
+   buf[k+3]=Math.round(255*shade)
+ }
+}
+export function tide(mat,amount,depth,low,mirror,localSea,fx,atlas){
  const prev=mat.onBeforeCompile
- mat.customProgramCacheKey=()=>low?'bay-m':'bay-h'
+ mat.customProgramCacheKey=()=>fx.lite?'swell-lite':low?'swell-m':'swell-h'
  mat.onBeforeCompile=(s,r)=>{
    prev.call(mat,s,r)
-   s.uniforms.bayMix=amount;s.uniforms.seabed=depth
-   s.uniforms.localSea=localSea
+   Object.assign(s.uniforms,{bayMix:amount,seabed:depth,localSea,waves63:{value:atlas}})
    if(mirror){
      Object.assign(s.uniforms,mirror.uniforms)
      s.fragmentShader='uniform sampler2D echo;uniform mat4 mirrorVP;\n'+s.fragmentShader
    }
-   s.fragmentShader='uniform samplerCube localSea;uniform float bayMix;uniform sampler2D seabed;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   // Skip the legacy ocean noise under full west-bay coverage.
+   s.fragmentShader=s.fragmentShader.replace('if(point.y < -.12){','if(bayMix<1. && point.y < -.12){')
+   s.fragmentShader=`
+    uniform samplerCube localSea;
+    uniform float bayMix;
+    uniform sampler2D seabed,waves63;
+    vec4 bed63(vec2 q){return texture2D(seabed,(q+vec2(154.25,54.25))/256.);}
+   `+s.fragmentShader.replace('#include <opaque_fragment>',`
     if(bayMix>0. && point.y<-.12){
       vec2 q=point.xz;
-      vec3 eyeDir=normalize(cameraPosition-point);
-      float a1=noise2(q*vec2(.39,1.16)+vec2(.62,-.37)*clock);
-      float b1=${fx.lite?'(.5+.5*sin(q.x*1.3-q.y*1.74+.74*clock+a1*4.))':'noise2(q*vec2(1.25,.74)+vec2(-.37,.58)*clock)'};
-      float swell=sin(q.x*.39+q.y*.23+clock*1.52)*.5+.5;
-      float detail=${low?'a1*b1':'noise2(q*vec2(2.4,3.2)+clock*1.2)'};
-      vec3 seaNormal=normalize(vec3(.25*(a1-.5)+.093*(swell-.5),1.,.23*(b1-.5)+.086*(detail-.5)));
-      vec3 bounce=reflect(-eyeDir,seaNormal);
-      vec2 coast=texture2D(seabed,(q+vec2(154.25,54.25))/256.).rg*25.5-4.;
-      float shoal=coast.x+.68*(a1-.5)+.31*(detail-.5);
-      float depthMix=smoothstep(2.,19.,shoal);
-      vec3 water=mix(vec3(.025,.73,.598),vec3(.004,.315,.584),depthMix);
-      water=mix(water,vec3(.008,.112,.382),smoothstep(62.,159.,distance(point,cameraPosition))*.85);
-      float bottom=1.-smoothstep(-.46,5.8,shoal);
-      vec3 sand=vec3(.62,.84,.56)*(.86+.28*detail);
-      float caustic=pow(1.-abs(a1-b1),14.);
-      water=mix(water,sand,.42*bottom)+caustic*bottom*vec3(.1,.14,.08);
-      float f=.09+.43*pow(1.-clamp(dot(eyeDir,seaNormal),0.,1.),4.);
-      vec3 reflected=textureCube(localSea,bounce).rgb;
-      ${mirror?`
-      vec4 projected=mirrorVP*vec4(point,1.);
-      vec2 coord=projected.xy/max(.01,projected.w)*.5+.5+seaNormal.xz*vec2(.16,.124);
-      vec4 shoreline=texture2D(echo,coord);
-      float edge=1.-smoothstep(.4,.5,max(abs(coord.x-.5),abs(coord.y-.5)));
-      reflected=reflected*(1.-edge*shoreline.a)+shoreline.rgb*edge;
-      `:''}
-      water=mix(water,reflected,f);
-      float gleam=pow(max(0.,dot(bounce,normalize(vec3(-.45,.38,.81)))),125.);
-      water+=vec3(.78,.79,.61)*gleam+.42*smoothstep(.59,.88,a1*.54+b1*.25+detail*.21);
-      float crest=1.-smoothstep(.1,1.56,abs(shoal-1.06-.39*sin(clock*1.9+q.y*.7)));
-      float spray=(1.-smoothstep(-.22,2.29,coast.y+.86*b1))*(.81+.19*sin(coast.y*5.-clock*6.+4.*a1));
-      float surge=shoal+.59*sin(q.x*.73+q.y*.46-clock*1.62)+b1-.4;
-      float wash=(1.-smoothstep(.17,.97,abs(surge-2.24)))*smoothstep(.26,.68,detail*.36+a1*.64);
-      float lace=clamp(crest*(.26+detail*.96+b1*.48)+wash*.74+spray*1.24,0.,1.);
-      water=mix(water,vec3(.77,.955,1.),lace);
-      outgoingLight=mix(outgoingLight,water,bayMix);
+      vec3 V63=normalize(cameraPosition-point);
+      float range63=length(cameraPosition-point);
+      float near63=1.-smoothstep(38.,138.,range63);
+      vec4 ground=bed63(q);
+      float metres=ground.r*14.-1.;
+      float pool=ground.g*25.5-4.;
+      vec4 wind=texture2D(waves63,q*vec2(.028,.046)+clock*vec2(-.031,.012));
+      vec4 chop=texture2D(waves63,mat2(.072,-.029,.04,.053)*q+clock*vec2(.014,.043)+.024*wind.rg);
+      vec2 fine=${fx.lite?'vec2(.5)':'texture2D(waves63,mat2(.181,.083,-.069,.165)*q+vec2(.054,-.049)*clock).rg'};
+      vec2 phase=mat2(.49,-.67,.34,.82)*q+vec2(-1.63,1.28)*clock;
+      vec2 surge=sin(phase+wind.ba*.42);
+      vec2 grad=.046*surge+.27*(wind.rg-.5)+.18*(chop.gr-.5)+.14*near63*(fine-.5);
+      vec3 norm=normalize(vec3(grad.x,1.,grad.y));
+      vec3 bounce=reflect(-V63,norm);
+      vec3 sun63=normalize(vec3(-77.,113.,66.));
+      float mu=clamp(dot(V63,norm),0.,1.);
+      float fresnel63=.035+.49*pow(1.-mu,5.);
+      vec3 reflected63=textureCube(localSea,vec3(bounce.x,max(.045,bounce.y),bounce.z)).rgb;
+      // REFLECTION
+      float waveHeight=.109*surge.x+.068*surge.y+.12*(chop.b-.5);
+      float column=max(0.,metres+waveHeight);
+      vec3 sea=mix(vec3(.006,.535,.544),vec3(.002,.174,.438),1.-exp(-column*.22));
+      vec3 thru=exp(-vec3(1.93,.76,.56)*column);
+      vec3 sand63=vec3(.96,.755,.425);
+      // FLOOR
+      sea=mix(sea,sand63,thru);
+      sea*=1.-.33*ground.a;
+      sea=mix(sea,reflected63,fresnel63);
+      float hot=max(dot(sun63,bounce),0.);
+      sea+=vec3(1.,.91,.68)*(.79*pow(hot,130.)+.12*pow(hot,19.))*(1.-ground.a);
+      // SURF
+      outgoingLight=mix(outgoingLight,sea,bayMix);
     }
     #include <opaque_fragment>
    `)

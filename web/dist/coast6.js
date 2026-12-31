@@ -12,8 +12,10 @@ const region='capeMix*smoothstep(-85.,-73.,point.x)*(1.-smoothstep(-34.,-21.,poi
 const rand=i=>T.MathUtils.euclideanModulo(Math.sin(i*71.7+12.31)*5311,1)
 export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
  const tex=new T.TextureLoader()
- const [ledge,buildings,scan,albedo,relief]=await Promise.all([promontory(load,low,fx),load('coast6/'+(low?'lite':'full')),load('coast6/'+(low?'low':'near')),
-   tex.loadAsync(asset('./assets/coast3/color_ao.webp')),tex.loadAsync(asset('./assets/coast3/normal_rough.webp'))])
+ const [ledge,buildings,scan,albedo,relief,atlas]=await Promise.all([promontory(load,low,fx),load('coast6/'+(low?'lite':'full')),load('coast6/'+(low?'low':'near')),
+   tex.loadAsync(asset('./assets/coast3/color_ao.webp')),tex.loadAsync(asset('./assets/coast3/normal_rough.webp')),
+   new T.ImageBitmapLoader().setOptions({premultiplyAlpha:'none',colorSpaceConversion:'none'}).loadAsync(asset('./assets/swell63.png')).then(bitmap=>new T.Texture(bitmap))])
+ atlas.wrapS=atlas.wrapT=T.RepeatWrapping;atlas.needsUpdate=true
  albedo.colorSpace=T.SRGBColorSpace
  albedo.anisotropy=relief.anisotropy=low?2:4
  const weight={value:1},uniforms={capeColor:{value:albedo},capeDetail:{value:relief},capeMix:weight}
@@ -25,7 +27,7 @@ export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
  return {
   localSea,
   adapt(node){
-   if(node.name==='Ocean_and_foam')tide(node.material,weight,depth,low,mirror,localSea,fx)
+   if(node.name==='Ocean_and_foam')tide(node.material,weight,depth,low,mirror,localSea,fx,atlas)
    const kind={Road_Surface_and_Markings:0,Timber_Rails_and_Bunting:1}[node.name]
    if(kind!==undefined)finish(node.material,kind,uniforms,false,region,fx)
    // The isolated old offshore stack has no driveable parts. Open the
