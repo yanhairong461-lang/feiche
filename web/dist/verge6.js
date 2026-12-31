@@ -60,7 +60,7 @@ export function materialPass(mat,fade,role,relief,fx,detail,clock){
       `:''}
    `)
    const rock=role==='rock'
-   s.fragmentShader='varying vec3 bayPoint;uniform float westFade;uniform sampler2D strataMap,detailSheet;\n'+s.fragmentShader.replace('#include <alphamap_fragment>',`
+   s.fragmentShader='uniform float breeze;varying vec3 bayPoint;uniform float westFade;uniform sampler2D strataMap,detailSheet;\n'+s.fragmentShader.replace('#include <alphamap_fragment>',`
      #include <alphamap_fragment>
      if(westFade<1. && westFade<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
      ${rock?`
@@ -76,12 +76,13 @@ export function materialPass(mat,fade,role,relief,fx,detail,clock){
      float layers=smoothstep(.025,.13,fract(strata))*(1.-smoothstep(.8,1.,fract(strata)));
      vec3 pale=mix(vec3(.72,.68,.88),vec3(1.28,1.09,.86),g.r);
      if(diffuseColor.g<diffuseColor.r*1.27)diffuseColor.rgb*=pale*(.67+.18*layers+.43*g.g);
-     float dry=smoothstep(.06,.84,bayPoint.y+.35*(g.r-.5));
+     float wash63=sin(dot(bayPoint.xz,vec2(.49,.34))-breeze*1.63+g.g*.48);
+       float dry=smoothstep(-.11,.63,bayPoint.y+.28*(g.r-.5)-.12*wash63);
      diffuseColor.rgb*=mix(vec3(.43,.55,.64),vec3(1.),dry);
      `:''}
    `).replace('#include <metalnessmap_fragment>',`
      #include <metalnessmap_fragment>
-     ${rock&&fx.roughnessMaps?'roughnessFactor=mix(.29,clamp(roughnessFactor,.6,.96),dry);':''}
+     ${rock&&fx.roughnessMaps?'roughnessFactor=mix(.215,clamp(roughnessFactor,.6,.96),dry);':''}
      ${role==='trim'?`
         vec2 plaster=vec2(bayPoint.x+bayPoint.z,bayPoint.y)*.43;
         vec3 stucco=textureGrad(detailSheet,(vec2(0.,1.)+.015+.97*fract(plaster))/vec2(3.,2.),dFdx(plaster)/vec2(3.,2.),dFdy(plaster)/vec2(3.,2.)).rgb;
@@ -98,7 +99,13 @@ export function materialPass(mat,fade,role,relief,fx,detail,clock){
        float sheen=pow(max(0.,dot(normalize(bayPoint-cameraPosition),sunlight)),4.);
        outgoingLight+=diffuseColor.rgb*vec3(.99,.93,.54)*(.13+.51*transmitted+.25*sheen);
      `:role==='leaf'?'outgoingLight+=diffuseColor.rgb*vec3(.21,.28,.105);':''}
-     ${rock?'outgoingLight+=diffuseColor.rgb*vec3(.23,.194,.143);':''}
+     ${rock?`
+       outgoingLight+=diffuseColor.rgb*vec3(.23,.194,.143);
+       vec3 wetN=inverseTransformDirection(normal,viewMatrix);
+       float gleam63=pow(1.-clamp(dot(wetN,normalize(cameraPosition-bayPoint)),0.,1.),3.);
+       outgoingLight+=vec3(.13,.235,.27)*(1.-dry)*(.18+gleam63);
+       outgoingLight=mix(outgoingLight,vec3(.72,.89,.92),.72*smoothstep(.46,.77,g.r+.15*wash63)*(1.-smoothstep(-.17,.085,bayPoint.y-.107*wash63)));
+     `:''}
      #include <opaque_fragment>
    `)
  }

@@ -60,8 +60,39 @@ function sculpt(buf,n){
    buf[k+3]=Math.round(255*shade)
  }
 }
-// Exposed part of the same heightfield. Submerged continuations are traced
-// analytically in the sea material to avoid a second transparent scene pass.
+export function breakers(root,clock,amount,fx){
+ if(!fx.particles)return
+ const coast=[[-82,83,3],[-64,52,2],[-73,72,3],[-68,76,1.2],[-37,80,2],[-27,77,2],[-21,44,4],[-47,108,5],[-97,102,6]]
+ const seeds=[]
+ for(const [x,z,w] of coast)for(let i=0;i<(fx.lite?6:fx.high?22:12);i++){
+   const d=Math.sin(i*4.18+x)
+   seeds.push(x+w*d,-.18,z-.57+.56*Math.cos(i*3.1+z))
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(seeds,3))
+ const m=new T.ShaderMaterial({
+   uniforms:{clock,amount},transparent:true,depthWrite:false,
+   vertexShader:`uniform float clock;varying float alpha;
+   void main(){
+     float id=dot(position.xz,vec2(.37,1.83));
+     float f=fract(1.44*clock+id*7.24);
+     float wave=smoothstep(-.18,.98,sin(clock*1.63-id));
+     vec3 p=position+vec3(.79*cos(id)*f,3.3*f*(1.-f)*wave,-1.15*f);
+     vec4 eye=viewMatrix*vec4(p,1.);
+     gl_Position=projectionMatrix*eye;
+     alpha=wave*sin(3.14159*f)*(1.-smoothstep(49.,102.,-eye.z));
+     gl_PointSize=clamp(88./max(1.,-eye.z),1.,6.);
+   }`,
+   fragmentShader:`uniform float amount;varying float alpha;
+   void main(){
+     vec2 q=gl_PointCoord-.5;
+     gl_FragColor=vec4(.88,1.,1.,amount*alpha*(1.-smoothstep(.03,.25,dot(q,q))));
+     #include <colorspace_fragment>
+   }`
+ })
+ const spray=new T.Points(g,m);spray.renderOrder=3;root.add(spray)
+}
+// Only emergent sand needs triangles. Submerged relief is traced in the sea material.
 export function sandbanks(root,map,clock,amount,atlas){
  const vertices=[],indices=[],pixels=map.image.data
  for(const [x,z,w,d] of banks){
@@ -90,6 +121,8 @@ export function sandbanks(root,map,clock,amount,atlas){
        float wet=1.-smoothstep(-.14,.18,P.y-.1*swash+.043*grain.b);
        float key=clamp(dot(normalize(N),normalize(vec3(-77.,113.,66.))),.0,1.);
        vec3 beach=mix(vec3(.99,.781,.437),vec3(.60,.396,.205),wet)*(.59+.49*key+.12*grain.g);
+       float wash=1.-smoothstep(.012,.078,abs(P.y+.18-.085*swash-.05*grain.r));
+       beach=mix(beach,vec3(.91,1.,1.),wash*smoothstep(.19,.59,grain.b));
        gl_FragColor=vec4(beach,1.);
        #include <colorspace_fragment>
      }`
@@ -134,12 +167,12 @@ export function tide(mat,amount,depth,low,mirror,localSea,fx,atlas){
       vec3 bounce=reflect(-V63,norm);
       vec3 sun63=normalize(vec3(-77.,113.,66.));
       float mu=clamp(dot(V63,norm),0.,1.);
-      float fresnel63=.035+.49*pow(1.-mu,5.);
+      float fresnel63=.04+.36*pow(1.-mu,5.);
       vec3 reflected63=textureCube(localSea,vec3(bounce.x,max(.045,bounce.y),bounce.z)).rgb;
       // REFLECTION
       float waveHeight=.109*surge.x+.068*surge.y+.12*(chop.b-.5);
       float column=max(0.,metres+waveHeight);
-      vec3 sea=mix(vec3(.006,.535,.544),vec3(.002,.174,.438),1.-exp(-column*.22));
+      vec3 sea=mix(vec3(.006,.644,.658),vec3(.002,.226,.539),1.-exp(-column*.22));
       vec3 thru=exp(-vec3(1.93,.76,.56)*column);
       vec3 sand63=vec3(.96,.755,.425);
       // Refract into the *bottom* field, not a screen-space copy of the road.
@@ -173,11 +206,23 @@ export function tide(mat,amount,depth,low,mirror,localSea,fx,atlas){
         sand63+=vec3(.58,.89,.68)*lit63*(.65*min(focusA,focusB)+.52*(focusA+focusB));
       `}
       sea=mix(sea,sand63,thru);
-      sea*=1.-.33*ground.a;
+      sea*=1.-.26*ground.a;
       sea=mix(sea,reflected63,fresnel63);
       float hot=max(dot(sun63,bounce),0.);
       sea+=vec3(1.,.91,.68)*(.79*pow(hot,130.)+.12*pow(hot,19.))*(1.-ground.a);
-      // SURF
+      // Move the breaker with wave height. The lace breaks into low-density
+      // bubbles as the wash falls back from wet sand or a rock face.
+      float breaker=metres+waveHeight*1.45+.21*(chop.b-.5);
+      float inland=1.-smoothstep(.025,.37,abs(breaker-.135));
+      float lip=1.-smoothstep(.025,.185,abs(breaker-.54-.13*surge.y));
+      float bubble=smoothstep(.32,.77,chop.b*.57+.43*wind.b+.41*chop.a);
+      float broken=smoothstep(.18,.79,wind.b*.54+chop.b*.46+.34*fine.r);
+      float whitewater=max(inland*(.2+.76*broken),lip*bubble);
+      whitewater=max(whitewater,ground.a*smoothstep(.29,.68,chop.b+surge.y*.18)*.92);
+      float crest63=smoothstep(.652,.85,.52*wind.b+.24*chop.g+.24*chop.b);
+      whitewater=max(whitewater,crest63*(.3+.55*near63));
+      // IMPACT
+      sea=mix(sea,vec3(.865,.983,1.),min(.97,whitewater));
       outgoingLight=mix(outgoingLight,sea,bayMix);
     }
     #include <opaque_fragment>
