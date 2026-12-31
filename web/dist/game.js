@@ -1,3 +1,4 @@
+import {loadingScreen} from './loading-screen.js';
 import {asset,release} from './assets62.js';
 import {touchSteer} from './touch-steer.js';
 import {command as neutral,readControls} from './commands.js';
@@ -11,12 +12,13 @@ const $=id=>document.getElementById(id);
 let canvas=$('world');
 const ui=$('raceUI'),home=$('home'),modal=$('modal');
 let renderer,selected=0,race=new RaceSimulation(0),scene='home',paused=false,handledFinish=false;
+const poster=loadingScreen();
 const sound=raceAudio($('audio'));
 const keys=new Set(),pedals=new Map(),touchArrows=new Map();
 let boostPulse=false,owner=null;
 let input=neutral();
 let last=performance.now(),first=last,accumulator=0,online=false,sendClock=0;
-function safe(fn){try{fn();}catch(e){console.error(e);$('error').textContent='游戏暂时无法加载：'+e.message;$('error').classList.remove('hidden');$('loading').classList.add('hidden');}}
+function safe(fn){try{fn();}catch(e){console.error(e);$('error').textContent='游戏暂时无法加载：'+e.message;$('error').classList.remove('hidden');poster.close();}}
 let showroom,opening=0;
 function closeStage(){
   opening++;
@@ -30,7 +32,7 @@ async function openStage(){
   try{
     const {createLobby}=await import('./lobby.js');
     if(id!==opening)return;
-    showroom=createLobby($('stage'),pilotFleet);
+    showroom=createLobby($('stage'),pilotFleet,sound);
     showroom.select(selected);
   }catch(error){
     console.warn('3D 展示不可用',error);
@@ -61,7 +63,6 @@ RACERS.forEach((driver,index)=>{
   button.onclick=()=>{
     selectRacer(index);
     try{localStorage.setItem('turbo-selected',String(index))}catch{}
-    sound.preview(index);
   };
   $('gridCars').append(button);
 });
@@ -95,6 +96,7 @@ function clearInput(){
 }
 let practice=false;
 function screen(name){
+  poster.close();
   if(name!==home.dataset.page){
     if(name==='lobby')openStage();
     else closeStage();
@@ -104,7 +106,7 @@ function screen(name){
   home.dataset.page=name;
   $('pageTitle').textContent={course:'选择赛道',lobby:''}[name];
 }
-let ready,loopStarted=false;
+let ready,loopStarted=false,loadReason='',hasGrid=false;
 async function prepare(){
   const task=ready??=startRenderer();
   try{
@@ -113,7 +115,8 @@ async function prepare(){
   }catch(error){
     console.warn('赛道加载失败',error);
     if(task===ready){
-      ready=null;
+      loadReason=/地图|glb|fetch|404|503/i.test(error.message)?'地图资源加载失败':/车/.test(error.message)?'车辆资源加载失败':'场景初始化失败';
+      ready=null;hasGrid=false;
       if(canvas.getContext('webgl2'))canvas.getContext('webgl2').getExtension('WEBGL_lose_context')?.loseContext();
       const next=canvas.cloneNode(false);
       for(const k of Object.keys(next.dataset))delete next.dataset[k];
@@ -129,21 +132,20 @@ $('enter').onclick=async()=>{
   const current=()=>ticket===visit&&home.dataset.page==='course'&&scene==='home';
   preview.classList.add('show');
   previewMap().then(()=>{if(current()&&preview.naturalWidth)performance.mark('previewDecoded')});
-  $('start').disabled=true;
-  $('start').firstChild.nodeValue='赛道准备中… ';
+  $('start').disabled=false;format(practice);
   $('distance').textContent=Math.round(TRACK.length)+' m   /   3 圈';
   $('route').getContext('2d').drawImage(mapLayer,0,0);
   await paint();
-  if(!current())return;
+  if(!current()||poster.state)return;
   performance.mark('coursePaint');
-  if(await prepare()&&current()){
+  if(await prepare()&&current()&&!poster.state){
     await paint();
-    if(!current())return;
+    if(!current()||poster.state)return;
     preview.classList.remove('show');
     format(practice);
     $('start').disabled=false;
     performance.mark('courseReady');
-  }else if(current()){
+  }else if(current()&&!poster.state){
     $('start').firstChild.nodeValue='加载失败 · 点此重试 ';
     $('start').disabled=false;
   }
@@ -168,7 +170,20 @@ function begin(){
   }
 $('rank').nextElementSibling.textContent=practice?'/1':'/6';
 updateHUD();scene='race';paused=false;handledFinish=false;clearInput();accumulator=0;renderer.eye=null;renderer.target=null;home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');try{localStorage.setItem('turbo-selected',String(selected));}catch{};}
-$('start').addEventListener('click',()=>renderer?begin():$('enter').click());
+async function startSolo(){
+  if(scene!=='home'||home.dataset.page!=='course')return;
+  const ticket=++visit;
+  if(!hasGrid)poster.show('loading',()=>screen('lobby'),'正在加载风车海岛');
+  if(!await prepare()){
+    if(ticket===visit)poster.fail(startSolo,loadReason);
+    return;
+  }
+  if(ticket!==visit)return;
+  preview.classList.remove('show');
+  format(practice);
+  begin();
+}
+$('start').addEventListener('click',startSolo);
 function back(){resetRoom();format(false);screen('lobby');rooms.close();online=false;$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');if(renderer)renderer.eye=null;}
 $('back').onclick=back;$('restart').onclick=()=>{if(!online)begin();else if(rooms.host===rooms.peer&&roomView?.phase==='finished')rooms.send({type:'selectCourse',course:TRACK.id})};
 $('pause').onclick=()=>{if(scene==='race'&&race.phase!=='finished'){if(online){$('modalTitle').textContent='联机比赛继续进行';$('modalText').textContent='联机无法暂停全场。可以返回车库退出房间，或关闭提示继续驾驶。';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');clearInput();return;}paused=true;clearInput();$('modalTitle').textContent='比赛暂停';$('modalText').textContent='准备好继续了吗？';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');}};
@@ -363,7 +378,11 @@ function frame(now){let dt=Math.min(.25,(now-last)/1000||.016);last=now;const t=
   if(race.phase==='finished')finish();
  }
  sound(race,scene==='race'&&!paused&&!handledFinish&&modal.classList.contains('hidden'));
- if(renderer&&(scene!=='home'||home.dataset.page!=='lobby'))renderer.render(race,selected,scene==='home',t,dt);requestAnimationFrame(frame);
+ if(renderer&&hasGrid&&(scene!=='home'||home.dataset.page!=='lobby')){
+   renderer.render(race,selected,scene==='home',t,dt);
+   if(scene==='race'&&poster.state)poster.close();
+ }
+ requestAnimationFrame(frame);
 }
 const roomModal=$('roomModal');
 const roomStatus=$('roomStatus');
@@ -379,10 +398,21 @@ function roomButtons(joined){
   $('roomCode').readOnly=joined;
   if(!joined){$('launchRoom').classList.add('hidden');$('roomPeople').replaceChildren()}
 }
+function leaveLoading(){
+  if(online)back();
+  else $('leaveRoom').click();
+}
+function retryRoom(){
+  if(!roomView||!rooms.session){leaveLoading();return}
+  roomJob='';roomPrepare(roomView);
+}
 async function roomPrepare(d){
-  const ticket=rooms.peer+'-'+d.code+'-'+d.revision;
-  if(roomJob===ticket)return;
-  roomJob=ticket;
+  const key=rooms.peer+'-'+d.code+'-'+d.revision;
+  if(roomJob?.key===key)return;
+  // A reconnection may reuse the same peer, room and revision. Invalidate
+  // the previous completion even then, using the job's object identity.
+  const ticket=roomJob={key};
+  if(!hasGrid||poster.state)poster.show('loading',leaveLoading,'正在加载风车海岛',d.code);
   const valid=d.release===release&&d.course===TRACK.id;
   let ok=valid&&await prepare();
   if(ok){
@@ -394,7 +424,11 @@ async function roomPrepare(d){
   }
   if(roomJob!==ticket||rooms.revision!==d.revision)return;
   rooms.send({type:ok?'ready':'failed',course:d.course});
-  if(!ok)roomStatus.textContent='赛道或车辆加载异常，请刷新后重新加入。';
+  if(!ok){
+    roomStatus.textContent=loadReason||'赛道或车辆加载异常';
+    if(!poster.state)poster.show('waiting',leaveLoading,roomStatus.textContent);
+    poster.fail(retryRoom,roomStatus.textContent);
+  }
 }
 function showRoom(d){
  roomView=d;rooms.host=d.host;roomButtons(true);
@@ -414,6 +448,16 @@ function showRoom(d){
  $('launchRoom').classList.toggle('hidden',d.host!==rooms.peer||d.active);
  $('launchRoom').disabled=d.players.length<2||d.players.some(p=>p.status!=='ready');
  if(mine.status==='loading')roomPrepare(d);
+ else if(mine.status==='error'){
+   if(!poster.state)poster.show('waiting',leaveLoading,'加载异常');
+   poster.fail(retryRoom,loadReason||'赛道或车辆加载异常');
+ }else if(mine.status==='ready'&&!d.active){
+   const waiting=d.players.find(p=>p.status!=='ready');
+   if(waiting){
+     const status=waiting.status==='loading'?'等待其他车手':waiting.name+' · '+labels[waiting.status];
+     poster.show('waiting',leaveLoading,status,d.code);
+   }else poster.close();
+ }
  if(!d.active){
    roomModal.classList.remove('hidden');
    if(online){
@@ -447,6 +491,7 @@ function accept(d){
  else if(race.player.finished!==null&&!handledFinish)finish();
 }
 function resetRoom(){
+ poster.close();
  netState.hidden=true;playback.reset();
  roomJob='';roomView=null;roomButtons(false);
 }
@@ -454,12 +499,13 @@ const rooms=new Rooms(d=>{
  if(d.type==='room')showRoom(d);
  else if(d.type==='reconnecting'){
    roomJob='';clearInput();
+   if(!online)poster.show('waiting',leaveLoading,'网络异常 · 正在重连');
    netState.hidden=false;netState.textContent='网络异常 · 正在重连';
    roomStatus.textContent=netState.textContent;
  }
  else if(d.type==='start')launch(d);
  else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.revision===rooms.revision)accept(d);
- else if(d.type==='error'){roomStatus.textContent=d.message;if(!rooms.peer){rooms.close();roomButtons(false)}}
+ else if(d.type==='error'){poster.close();roomStatus.textContent=d.message;if(!rooms.peer){rooms.close();roomButtons(false)}}
  else if(d.type==='expired'||d.type==='disconnected'){
    if(online)back();
    rooms.close();resetRoom();roomModal.classList.remove('hidden');
@@ -467,6 +513,7 @@ const rooms=new Rooms(d=>{
  }
 });
 $('online').onclick=()=>{
+ closeStage();
  roomModal.classList.remove('hidden');resetRoom();
  roomStatus.textContent='创建房间或输入朋友的房间码。';
 };
@@ -484,6 +531,9 @@ async function startRenderer(){
       const {createIslandRenderer} = await import('./island.js');
       renderer = await createIslandRenderer(canvas);
       await renderer.preheat(new RaceSimulation(selected));
+      const ds=canvas.dataset;
+      if(pilotFleet&&!['huobao','mika','shanshan','gulu','shidun','paopao'].every(k=>ds[k]==='pilot'))throw Error('车辆资源未完整加载');
+      if(new URLSearchParams(location.search).get('coast')==='v6'&&ds.coast!=='v6')throw Error('地图海岸未完整加载');
       if(home.dataset.page==='course')renderer.render(race,selected,true,0,0);
       canvas.dataset.renderer='p1';
     } catch(error) {
@@ -501,10 +551,9 @@ async function startRenderer(){
     if(home.dataset.page==='course')renderer.render(race,selected,true,0,0);
     canvas.dataset.renderer='classic';
   }
-  $('loading').classList.add('hidden');
+  hasGrid=true;loadReason='';
   if(!loopStarted){loopStarted=true;requestAnimationFrame(frame)}
 }
-$('loading').classList.add('hidden');
 if(rooms.restore()){
   roomModal.classList.remove('hidden');
   roomButtons(true);

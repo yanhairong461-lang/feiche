@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {buildPair} from './lobby-cast.js';
+import {buildPair} from './arrival.js';
 import {fronds} from './lobby-fronds.js';
 import {coast} from './lobby-coast.js';
 const {clamp,damp}=T.MathUtils;
@@ -30,57 +30,14 @@ function soft(){
   return new T.CanvasTexture(el);
 }
 function details(pair){
-  const {root,id,driver,kart}=pair,fade=soft();
-  function patch(x,z,w,h,o){
-    const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:0x160921,transparent:true,opacity:o,map:fade,depthWrite:false}));
-    m.rotation.x=-Math.PI/2;m.position.set(x,.007,z);root.add(m);
+  const {root,wheels}=pair,fade=soft();
+  const mat=new T.MeshBasicMaterial({map:fade,color:0x1a0920,transparent:true,opacity:.82,depthWrite:false});
+  function patch(x,z,w,h){
+    const m=new T.Mesh(new T.PlaneGeometry(w,h),mat);
+    m.rotation.x=-Math.PI/2;m.position.set(x,.006,z);root.add(m);
   }
-  patch(driver.position.x,driver.position.z,1.7,1.09,.68);
-  for(const sign of [-1,1]){
-    const foot=new T.Vector3(sign*(pair.raw?.36:.222),0,pair.raw?.16:.02).applyQuaternion(driver.quaternion).add(driver.position);
-    patch(foot.x,foot.z,pair.raw?.66:.42,.55,.63);
-  }
-  patch(kart.position.x,kart.position.z,2.64,3,.69);
-  kart.updateMatrixWorld(true);
-  kart.traverse(m=>{
-    if(m.name.startsWith('wheel_')){
-      const p=m.getWorldPosition(new T.Vector3());patch(p.x,p.z,.68,.79,.83);
-    }
-  });
-  const sparks=[];
-  if([0,1,2,5].includes(id)){
-    const count=id===0?2:12;
-    const mat=new T.SpriteMaterial({map:fade,transparent:true,depthWrite:false,blending:T.AdditiveBlending,color:[0xffc438,0x00ffed,0xffd02e,0,0,0x5edcff][id]});
-    for(let i=0;i<count;i++){
-      const m=new T.Sprite(mat);sparks.push(m);
-      if(id===0){kart.add(m);m.position.set((i?1:-1)*.652,.755,1.514);m.scale.setScalar(.448)}
-      else root.add(m);
-    }
-  }
-  const arc=id===2&&new T.Line(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(new Float32Array(27),3)),new T.LineBasicMaterial({color:0xffef61}));
-  if(id===2){root.add(arc);arc.frustumCulled=false}
-  return t=>{
-    const f=t%5;
-    if(id===2){
-      arc.visible=f>1.2&&f<1.56;
-      const p=arc.geometry.attributes.position;
-      for(let i=0;i<9;i++)p.setXYZ(i,-1.32-i*.058,1.48+.19*Math.sin(i*.51)+.055*Math.sin(71*t+i*13),.77);
-      p.needsUpdate=true;
-    }
-    if(id===0)return;
-    sparks.forEach((m,i)=>{
-      const u=(t*.85+i*.139)%1;
-      if(id===1){
-        m.position.set(-1.01,.73+.5*u,.85);
-        m.scale.setScalar(.07*Math.sin(u*Math.PI));
-      }else{
-        const engine=id===2&&f>2.3&&f<3.3;
-        const x=engine?1.61:id===5&&i%2?1.43:-1.12;
-        m.position.set(x+.43*Math.sin(i*9+u),engine?.4+u*.44:.14+u*(id===2?1.63:.72),.45+.37*Math.cos(i*8));
-        m.scale.setScalar(Math.sin(u*Math.PI)*(id===5?.164:engine?.083:f>1.1&&f<1.7?.045:0));
-      }
-    });
-  };
+  patch(0,0,3.28,4.15);
+  for(const w of wheels)patch(w.position.x,w.position.z,.78,.89);
 }
 function release(root){
  const disposed=new Set();
@@ -92,7 +49,7 @@ function release(root){
    o.material.dispose();
  });
 }
-export function createLobby(canvas,pilot){
+export function createLobby(canvas,pilot,sound){
  const opts=new URLSearchParams(location.search),q=opts.get('quality');
  const mobile=q==='mobile'||(q!=='high'&&(/Android|iPhone|iPad/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&navigator.platform==='MacIntel'));
  const low=q==='low'||(mobile&&(navigator.hardwareConcurrency||6)<=4);
@@ -120,7 +77,7 @@ export function createLobby(canvas,pilot){
  const animate=coast(world,cam,low,far),border=fronds(cam);
  const loaded=new Set(),cache=new Map(),status=document.getElementById('arrival'),events=new AbortController();
  const listen=(el,k,f)=>el.addEventListener(k,f,{signal:events.signal});
- let live=true,active,requested,frame,time=0,last=0,angle=0,target=0,velocity=0,drag;
+ let generation=0,transition,live=true,active,requested,frame,time=0,last=0,angle=0,target=0,velocity=0,drag;
  let count=0,span=0,width=0,height=0,tick=0,changed=0,warm=0;
  const max=Math.min(devicePixelRatio,low?1.12:balanced?1.55:2);
  let density=max;
@@ -142,43 +99,50 @@ export function createLobby(canvas,pilot){
    if(!cache.has(id)){
      const p=buildPair(id,pilot,low).catch(error=>{
        if(!pilot)throw error;
-       console.warn('站姿回退 V2.1',error);return buildPair(id,false,low);
+       console.warn('座舱回退 V2.1',error);return buildPair(id,false,low);
      }).then(pair=>{
        if(!live){release(pair.root);return}
-       pair.effects=details(pair);loaded.add(pair);return pair;
-     }).catch(error=>{cache.delete(id);console.warn('人车加载失败',error)});
+       details(pair);loaded.add(pair);return pair;
+     }).catch(error=>{if(cache.get(id)===p)cache.delete(id);console.warn('人车加载失败',error)});
      cache.set(id,p);
    }
    return cache.get(id);
  };
  async function select(id){
+   if(active?.id===id&&id===requested){target=velocity=0;return}
+   const token=++generation;
    requested=id;clearTimeout(warm);
+   sound.stopPreview();transition?.cancel();
    const pair=await store(id);
-   if(!live||id!==requested)return;
+   if(!live||id!==requested||token!==generation)return;
    if(!pair){
      status.textContent='展示未加载 · 轻点头像重试';status.hidden=false;
      return;
    }
-   if(active===pair){status.hidden=true;target=velocity=0;return}
-   if(active){
+   // A rapid A → B → A can finish before B loads. Keep A in place,
+   // resume its animation and still trim obsolete speculative loads.
+   if(active && active!==pair){
      const snap=document.createElement('canvas');
      snap.width=canvas.width;snap.height=canvas.height;
      view.render(world,cam);
      snap.getContext('2d').drawImage(canvas,0,0);
      snap.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
      canvas.after(snap);
-     const transition=snap.animate([{opacity:1},{opacity:0}],{duration:235,easing:'ease-out'});
+     transition=snap.animate([{opacity:1},{opacity:0}],{duration:235,easing:'ease-out'});
      transition.oncancel=transition.onfinish=()=>snap.remove();
      world.remove(active.root);
    }
-   active=pair;changed=time;world.add(pair.root);target=velocity=0;
+   if(active!==pair){
+     active=pair;changed=time;pair.update(0);world.add(pair.root);
+   }
+   target=velocity=0;
    canvas.dataset.driver=id;canvas.dataset.source=pair.raw?'pilot':'v21';
    status.hidden=true;view.shadowMap.needsUpdate=true;
    warm=setTimeout(()=>{
-     if(!live||document.hidden)return;
+     if(!live||token!==generation||document.hidden)return;
      const neighbors=[(id+1)%6,(id+5)%6];
      for(const n of neighbors)store(n);
-     if(mobile||low)for(const [i,p] of cache){
+     for(const [i,p] of cache){
        if(i!==id&&!neighbors.includes(i)){cache.delete(i);p.then(a=>{if(a&&a!==active&&loaded.delete(a))release(a.root)})}
      }
    },340);
@@ -205,14 +169,20 @@ export function createLobby(canvas,pilot){
    }
    if(!drag){target=clampAngle(target+velocity*dt);velocity*=Math.exp(-9*dt)}
    angle=damp(angle,target,12,dt);
-   const distance=7.98+.47*Math.exp(-5*(time-changed))+1.62*Math.abs(angle);
+   const state=active?.id===requested?active.update(time-changed):active?.state;
+   if(state&&active.id===requested)sound.preview(state);
+   const x=active?.root.position.x||0,z=active?.root.position.z||0;
+   const distance=6.82+1.13*Math.abs(angle)-.39*z;
    const narrow=Math.max(1,.5625/cam.aspect);
    cam.fov=2*Math.atan(.4663*narrow)*180/Math.PI;
-   cam.position.set(Math.sin(angle)*distance,2.48,Math.cos(angle)*distance);
-   cam.lookAt(0,.61,0);cam.updateProjectionMatrix();
-   if(active){
-     const t=time-changed;
-     active.update(t);active.effects(t);
+   cam.position.set(.78*x+Math.sin(angle)*distance,2.53-.05*z,z+Math.cos(angle)*distance);
+   cam.lookAt(x,.56,z);cam.updateProjectionMatrix();
+   if(state){
+     canvas.dataset.motion=state.progress===1?'idle':'arrival';
+     if(tick%4===0){
+       canvas.dataset.travel=state.travel.toFixed(3);canvas.dataset.steer=state.frontAngle.toFixed(3);
+       canvas.dataset.rpm=state.rpm;canvas.dataset.cached=loaded.size;
+     }
    }
    animate(time,angle);border(time,angle);
    let calls=0,tris=0;
@@ -236,7 +206,7 @@ export function createLobby(canvas,pilot){
  });
  frame=requestAnimationFrame(loop);
  return {select,dispose(){
-   live=false;events.abort();cancelAnimationFrame(frame);clearTimeout(warm);
+   live=false;transition?.cancel();events.abort();cancelAnimationFrame(frame);clearTimeout(warm);
    canvas.parentElement?.querySelectorAll('canvas:not(#stage)').forEach(s=>s.remove());
    if(active)world.remove(active.root);
    // Dispose textures while the renderer still owns its resource registry.

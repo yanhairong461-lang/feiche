@@ -67,7 +67,7 @@ function motor(ctx,out,spec,record){
   exhaust.connect(chest);
   flutter.connect(exhaust.detune);
   exhaust.start();
-  return (car,own,distance,pan,doppler,now)=>{
+  const render=(car,own,distance,pan,doppler,now)=>{
     const rpm=car.rpm;
     const hz=spec.order*rpm/60*doppler;
     const drive=!spec.electric&&car.shift>0 ? .35 : 1;
@@ -93,6 +93,8 @@ function motor(ctx,out,spec,record){
     set(harmonics.gain,.045+(.27-.16*spec.air)*power+(car.boost>0 ? .12 : 0),now);
     set(intake.frequency,Math.min(6400,300+hz*2+power*spec.cutoff)/(1+distance*.038),now);
   };
+  render.silence=now=>set(level.gain,0,now,.009);
+  return render;
 }
 
 // Offline uses exact impulses. Network snapshots have only the authoritative
@@ -187,7 +189,18 @@ export function createMixer(ctx,destination=ctx.destination){
   turbine.type='triangle';
   turbine.connect(thrust);
   turbine.start();
-  let previous,active=false,lastUpdate=-1;
+  let previous,active=false,lastUpdate=-1,entry=null;
+  // Share the six decoded recording sets and limiter. Display audio never
+  // drives race events or creates a new source for each avatar selection.
+  function endEntry(){
+    if(entry===null)return;
+    const now=ctx.currentTime;
+    motors[entry].silence(now);
+    set(tire.gain,0,now,.012);
+    set(rubber.gain,0,now,.012);
+    set(main.gain,0,now,.014);
+    entry=null;
+  }
   return {
     ready:Promise.all(pending).then(()=>missing),
     volume(all,engine,fx){
@@ -196,11 +209,31 @@ export function createMixer(ctx,destination=ctx.destination){
       set(engineBus.gain,engine,ctx.currentTime);
       set(effects.gain,fx,ctx.currentTime);
     },
+    endEntry,
+    arrival(car){
+      const now=ctx.currentTime,v=engines[car.id];
+      if(entry!==car.id){
+        endEntry();
+        motors.forEach(m=>m.silence(now));
+        for(const bus of [air,rubber,jet,induction,tire,scrape,thrust])set(bus.gain,0,now,.008);
+        previous=null;active=false;entry=car.id;
+      }
+      const drive=clamp(car.vel/2.5,0,1);
+      const idle=v.electric?.095:.24;
+      set(main.gain,master*(idle+drive*(.92-idle))/(1+.093*car.distance),now,.052);
+      motors[car.id](car,true,car.distance,car.pan,1+.009*car.vel,now);
+      const scrub=clamp((car.slip*2.53+Math.abs(car.frontAngle)*.24)*drive,0,.64);
+      set(tire.gain,scrub*.21,now,.046);
+      if(tread)set(tread.playbackRate,v.tire*(.79+.33*drive),now,.06);
+      set(squeal.frequency,v.tire*(670+480*drive),now);
+      set(rubber.gain,scrub*.18,now,.035);
+    },
     quiet(){
       if(active)set(main.gain,0,ctx.currentTime,.012);
       active=false;
     },
     update(race){
+      endEntry();
       const p=race.player,now=ctx.currentTime;
       if(active&&now-lastUpdate<.012)return;
       lastUpdate=now;
@@ -374,32 +407,14 @@ export function raceAudio(button){
     else mixer.quiet();
   };
 
-  let active;
+  let focused=true;
+  window.addEventListener('blur',()=>{focused=false;play.stopPreview()});
+  window.addEventListener('focus',()=>{focused=true;if(context)unlock()});
   play.preload=()=>mixer?.ready||Promise.resolve([]);
-  play.stopPreview=()=>{
-    if(!active)return;
-    const t=context.currentTime;
-    active.bus.gain.cancelAndHoldAtTime?.(t);
-    active.bus.gain.setTargetAtTime(0,t,.009);
-    active.osc.stop(t+.045);active=null;
-  };
-  play.preview=id=>{
-    unlock();
-    if(!context||muted||document.hidden)return;
-    play.stopPreview();
-    const v=engines[id],t=context.currentTime,base=[53,124,76,89,37,99][id];
-    const osc=context.createOscillator(),bus=context.createGain();
-    const harmonics=Float32Array.from([0,...v.partials]);
-    osc.setPeriodicWave(context.createPeriodicWave(new Float32Array(harmonics.length),harmonics));
-    osc.frequency.setValueAtTime(base,t);
-    osc.frequency.exponentialRampToValueAtTime(base*(1.64+v.order*.42),t+.18);
-    osc.frequency.exponentialRampToValueAtTime(base*.87,t+.68);
-    bus.gain.setValueAtTime(0,t);bus.gain.linearRampToValueAtTime(Math.max(.0001,.113*levels()[0]*levels()[1]),t+.053);
-    bus.gain.exponentialRampToValueAtTime(.0001,t+.81);
-    osc.connect(bus).connect(context.destination);
-    active={osc,bus};
-    osc.onended=()=>{if(active?.osc===osc)active=null;osc.disconnect();bus.disconnect()};
-    osc.start(t);osc.stop(t+.84);
+  play.stopPreview=()=>mixer?.endEntry();
+  play.preview=state=>{
+    if(!focused||muted||document.hidden||context?.state!=='running')return;
+    mixer.arrival(state);
   };
   return play;
 }

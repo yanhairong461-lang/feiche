@@ -1,0 +1,57 @@
+{
+  "errors": [],
+  "cold": {
+    "enter": 6689,
+    "start": 6503,
+    "lineup": "111111"
+  },
+  "warm": {
+    "enter": 138,
+    "start": 15,
+    "lineup": "111111"
+  },
+  "canceled": true,
+  "reduced": true,
+  "retry": true,
+  "leave": true,
+  "connectionRestored": true,
+  "ends": [
+    {
+      "go": {
+        "time": 1798701817008,
+        "start": 1798701816979
+      },
+      "sent": [
+        "create",
+        "ping",
+        "ping",
+        "ready",
+        "ping",
+        "ping",
+        "start",
+        "ping",
+        "ping"
+      ]
+    },
+    {
+      "go": {
+        "time": 1798701817005,
+        "start": 1798701816979
+      },
+      "sent": [
+        "join",
+        "ping",
+        "leave",
+        "join",
+        "ping",
+        "resume",
+        "ping",
+        "ping",
+        "ready",
+        "ping",
+        "ping"
+      ]
+    }
+  ],
+  "gap": 3
+}
