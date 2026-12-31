@@ -4,7 +4,7 @@ const server=spawn(process.execPath,['server.mjs'],{cwd:new URL('../',import.met
 let a,b;
 function waitFor(ws,predicate,ms=10000){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{ws.removeEventListener('message',on);reject(Error('timeout waiting for message'));},ms);function on(e){const d=JSON.parse(e.data);if(predicate(d)){clearTimeout(timer);ws.removeEventListener('message',on);resolve(d);}}ws.addEventListener('message',on);});}
 function open(url,origin){return new Promise((resolve,reject)=>{let ws=new WebSocket(url,{headers:{origin}});ws.addEventListener('open',()=>resolve(ws),{once:true});ws.addEventListener('error',()=>reject(Error('WebSocket connection failed')),{once:true});});}
-function send(ws,body){ws.send(JSON.stringify({release,revision:1,...body}));}
+let sequence=0;function send(ws,body){ws.send(JSON.stringify({release,revision:1,seq:++sequence,...body}));}
 try{
  const origin=await new Promise((resolve,reject)=>{let t=setTimeout(()=>reject(Error('server timeout')),5000);server.stdout.on('data',b=>{let m=b.toString().match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(t);resolve(m[0]);}});});
  const url=origin.replace('http','ws')+'/race-socket';a=await open(url,origin);let room=waitFor(a,d=>d.type==='room');send(a,{type:'create',racer:0});let r=await room;assert.equal(r.players.length,1);b=await open(url,origin);room=waitFor(a,d=>d.type==='room'&&d.players.length===2);send(b,{type:'join',code:r.code,racer:0});r=await room;assert.equal(new Set(r.players.map(p=>p.racer)).size,2);

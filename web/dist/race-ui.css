@@ -108,3 +108,9 @@
 
 #coursePreview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:linear-gradient(#77ccff,#2d8db2);pointer-events:none;opacity:0;transition:opacity .24s ease-out}
 #coursePreview.show{opacity:1;transition:none}
+
+#netState{position:absolute;z-index:55;pointer-events:none;top:calc(env(safe-area-inset-top) + 93px);left:50%;transform:translateX(-50%);padding:6px 12px;background:#051f3adc;color:#ffe69b;border-radius:10px;white-space:nowrap;font-size:13px}
+#roomPeople .result{font-size:14px;padding-block:4px}
+
+#roomModal button[hidden]{display:none}
+#roomModal .dialog{max-height:90dvh;overflow-y:auto;touch-action:pan-y}

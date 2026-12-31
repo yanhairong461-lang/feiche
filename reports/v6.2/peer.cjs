@@ -15,6 +15,9 @@ class Peer{
    this.events.push(d);if(this.events.length>60)this.events.shift()
    this.handle?.(d)
   }
+  clearInterval(this.beat)
+  this.beat=setInterval(()=>this.send({type:'ping',time:Date.now()}),1500)
+  this.beat.unref()
   await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=no})
   this.send(body)
  }
@@ -28,6 +31,6 @@ class Peer{
   throw Error('timeout '+fn+' '+this.events.slice(-2).map(m=>m.type+' '+(m.message||m.phase)))
  }
  ready(){this.send({type:'ready',course:this.room.course})}
- close(){this.send({type:'leave'});this.ws.close()}
+ close(){clearInterval(this.beat);this.send({type:'leave'});this.ws.close()}
 }
 module.exports=Peer

@@ -5,6 +5,7 @@ import {duration,minimum} from './nitro.js';
 import {RACERS,TRACK,RaceSimulation,clamp,timeString} from './race.js';
 import {Renderer} from './render.js';
 import {raceAudio} from './engine-audio.js';
+import {Playback} from './sync62.js';
 import {Rooms} from './rooms.js';
 const $=id=>document.getElementById(id);
 let canvas=$('world');
@@ -169,11 +170,11 @@ function begin(){
 $('rank').nextElementSibling.textContent=practice?'/1':'/6';
 updateHUD();scene='race';paused=false;handledFinish=false;clearInput();accumulator=0;renderer.eye=null;renderer.target=null;home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');try{localStorage.setItem('turbo-selected',String(selected));}catch{};}
 $('start').addEventListener('click',()=>renderer?begin():$('enter').click());
-function back(){format(false);screen('lobby');rooms.close();online=false;$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');if(renderer)renderer.eye=null;}
-$('back').onclick=back;$('restart').onclick=()=>{if(!online)begin();else if(rooms.host===rooms.peer&&race.phase==='finished')rooms.send({type:'selectCourse',course:TRACK.id})};
+function back(){resetRoom();format(false);screen('lobby');rooms.close();online=false;$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');if(renderer)renderer.eye=null;}
+$('back').onclick=back;$('restart').onclick=()=>{if(!online)begin();else if(rooms.host===rooms.peer&&roomView?.phase==='finished')rooms.send({type:'selectCourse',course:TRACK.id})};
 $('pause').onclick=()=>{if(scene==='race'&&race.phase!=='finished'){if(online){$('modalTitle').textContent='联机比赛继续进行';$('modalText').textContent='联机无法暂停全场。可以返回车库退出房间，或关闭提示继续驾驶。';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');clearInput();return;}paused=true;clearInput();$('modalTitle').textContent='比赛暂停';$('modalText').textContent='准备好继续了吗？';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');}};
 $('resume').onclick=()=>{paused=false;clearInput();modal.classList.add('hidden');};
-function finish(){if(handledFinish)return;handledFinish=true;clearInput();$('modalTitle').textContent=race.rank()===1?'夺得冠军！':'比赛完成！';$('modalText').textContent='第 '+race.rank()+' 名 · '+timeString(race.finishedAt??race.elapsed);let wrap=$('results');wrap.replaceChildren();race.ranking().forEach((c,i)=>{let row=document.createElement('div');row.className='result'+(c.id===race.player.id?' me':'');let name=document.createElement('span'),status=document.createElement('span');name.textContent=`${i+1}  ${RACERS[c.id].name}${c.player?'（你）':''}`;status.textContent=c.finished!==null?timeString(c.finished):'竞速中';row.append(name,status);wrap.appendChild(row);});$('resume').classList.add('hidden');modal.classList.remove('hidden');}
+function finish(){if(handledFinish)return;handledFinish=true;clearInput();$('modalTitle').textContent=race.rank()===1?'夺得冠军！':'比赛完成！';$('modalText').textContent='第 '+race.rank()+' 名 · '+timeString(race.finishedAt??race.elapsed);let wrap=$('results');wrap.replaceChildren();race.ranking().forEach((c,i)=>{let row=document.createElement('div');row.className='result'+(c.id===race.player.id?' me':'');let name=document.createElement('span'),status=document.createElement('span');name.textContent=`${i+1}  ${RACERS[c.id].name}${c.id===race.player.id?'（你）':''}`;status.textContent=c.finished!==null?timeString(c.finished):'竞速中';row.append(name,status);wrap.appendChild(row);});$('resume').classList.add('hidden');modal.classList.remove('hidden');}
 // The pair owns a single pointer, including the seam and both rounded corners.
 // A 3 CSS pixel Schmitt threshold has no timer and never queues a pedal.
 const pair=$('drivePair');
@@ -339,6 +340,9 @@ function frame(now){let dt=Math.min(.25,(now-last)/1000||.016);last=now;const t=
  if(scene==='race'){
   controls();
   if(online){
+   const serverTime=rooms.serverTime();
+   if(race.phase==='countdown')race.countdown=Math.max(0,(rooms.startAt-serverTime)/1000);
+   playback.paint(race,serverTime,dt,input);
    sendClock+=dt;
    if(sendClock>=1/30){
     rooms.send({type:'input',rescues:race.player.rescues,...input});
@@ -365,9 +369,14 @@ function frame(now){let dt=Math.min(.25,(now-last)/1000||.016);last=now;const t=
 const roomModal=$('roomModal');
 const roomStatus=$('roomStatus');
 let roomJob='',roomView;
+const playback=new Playback();
+const netState=document.createElement('div');
+netState.id='netState';netState.hidden=true;netState.setAttribute('role','status');
+$('game').append(netState);
 const labels={loading:'正在加载',ready:'已准备',error:'网络异常',offline:'已断开'};
 function roomButtons(joined){
   $('createRoom').disabled=$('joinRoom').disabled=joined;
+  $('createRoom').hidden=$('joinRoom').hidden=joined;
   $('roomCode').readOnly=joined;
   if(!joined){$('launchRoom').classList.add('hidden');$('roomPeople').replaceChildren()}
 }
@@ -390,8 +399,12 @@ async function roomPrepare(d){
 }
 function showRoom(d){
  roomView=d;rooms.host=d.host;roomButtons(true);
+ const lost=d.players.filter(p=>p.status==='offline'||p.status==='error');
+ netState.hidden=!online||!lost.length;
+ if(lost.length)netState.textContent=lost.map(p=>p.name+' · '+labels[p.status]).join('　');
  const mine=d.players.find(p=>p.peer===rooms.peer);
  if(!mine)return;
+ if(!online&&showroom)closeStage();
  $('roomCode').value=d.code;$('roomPeople').replaceChildren();
  for(const p of d.players){
    const row=document.createElement('div');row.className='result';
@@ -401,20 +414,21 @@ function showRoom(d){
  roomStatus.textContent='房间码 '+d.code+' · 风车海岛 · '+d.players.length+'/6 真人';
  $('launchRoom').classList.toggle('hidden',d.host!==rooms.peer||d.active);
  $('launchRoom').disabled=d.players.length<2||d.players.some(p=>p.status!=='ready');
+ if(mine.status==='loading')roomPrepare(d);
  if(!d.active){
+   roomModal.classList.remove('hidden');
    if(online){
      online=false;scene='home';clearInput();format(false);handledFinish=false;
      ui.classList.add('hidden');home.classList.remove('hidden');modal.classList.add('hidden');
      roomModal.classList.remove('hidden');
    }
-   if(mine.status==='loading')roomPrepare(d);
  }else{
    $('restart').classList.toggle('hidden',d.phase!=='finished'||d.host!==rooms.peer);
  }
 }
 function launch(d){
  if(!renderer||rooms.racer===null||d.course!==TRACK.id||d.release!==release)return;
- closeStage();format(false);$('rank').nextElementSibling.textContent='/6';
+ playback.reset();netState.hidden=true;closeStage();format(false);$('rank').nextElementSibling.textContent='/6';
  online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);
  race.cars=d.grid;race.player=race.cars.find(c=>c.id===selected);
  updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();
@@ -423,6 +437,7 @@ function launch(d){
  modal.classList.add('hidden');$('restart').classList.add('hidden');
 }
 function accept(d){
+ playback.push(d);
  const before=race.player.rescues;
  race.elapsed=d.elapsed;race.countdown=d.countdown;race.phase=d.phase;
  race.lastEvent=d.lastEvent;race.eventUntil=d.eventUntil;
@@ -433,13 +448,19 @@ function accept(d){
  else if(race.player.finished!==null&&!handledFinish)finish();
 }
 function resetRoom(){
+ netState.hidden=true;playback.reset();
  roomJob='';roomView=null;roomButtons(false);
 }
 const rooms=new Rooms(d=>{
  if(d.type==='room')showRoom(d);
+ else if(d.type==='reconnecting'){
+   roomJob='';clearInput();
+   netState.hidden=false;netState.textContent='网络异常 · 正在重连';
+   roomStatus.textContent=netState.textContent;
+ }
  else if(d.type==='start')launch(d);
- else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.revision===rooms.revision&&d.elapsed>=race.elapsed)accept(d);
- else if(d.type==='error'){roomStatus.textContent=d.message;if(!rooms.peer)roomButtons(false)}
+ else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.revision===rooms.revision)accept(d);
+ else if(d.type==='error'){roomStatus.textContent=d.message;if(!rooms.peer){rooms.close();roomButtons(false)}}
  else if(d.type==='expired'||d.type==='disconnected'){
    if(online)back();
    rooms.close();resetRoom();roomModal.classList.remove('hidden');
@@ -485,6 +506,10 @@ async function startRenderer(){
   if(!loopStarted){loopStarted=true;requestAnimationFrame(frame)}
 }
 $('loading').classList.add('hidden');
+if(rooms.restore()){
+  roomModal.classList.remove('hidden');
+  roomButtons(true);
+}
 if(new URLSearchParams(location.search).has('bench')){
 
   import('./measure.js').catch(console.warn);

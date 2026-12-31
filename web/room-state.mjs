@@ -8,6 +8,30 @@ export const clock=()=>Math.round(performance.timeOrigin+performance.now())
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 export function authority(send,snapshot){
  const rooms=new Map()
+ const host=r=>[...r.peers].find(q=>q.status!=='offline')
+ const identify=p=>{
+   p.token=randomBytes(32).toString('base64url')
+   send(p,{type:'identity',peer:p.id,racer:p.racer,code:p.room.code,token:p.token})
+ }
+ function disconnect(p){
+   const r=p.room
+   if(!r)return
+   p.status='offline';p.deadline=clock()+30000;p.cmd={};p.pendingBoost=false
+   if(r.host===p)r.host=host(r)
+   update(r)
+ }
+ function resume(p,m){
+   const r=rooms.get(m.code)
+   const q=r&&[...r.peers].find(q=>q.token===m.token&&q.id===m.peer)
+   if(!q||p.room||m.release!==release||typeof m.token!=='string'||(q.status==='offline'&&clock()>q.deadline)){
+     send(p,{type:'expired',message:'重连已过期，请重新加入。'});return
+   }
+   // A valid single-use capability takes over its own seat even across a page reload.
+   r.peers.delete(q);q.room=null;q.token=null;q.socket.destroy()
+   p.room=r;p.id=q.id;p.racer=q.racer;p.seq=-1
+   r.peers.add(p);if(!r.host||r.host===q)r.host=p
+   loading(p);identify(p);update(r)
+ }
  const broadcast=(r,d)=>{for(const p of r.peers)send(p,d)}
  const notice=(p,message)=>send(p,{type:'error',message})
  const map=r=>({course:TRACK.id,revision:r.rev,release,assistMode:roomMode})
@@ -27,7 +51,7 @@ export function authority(send,snapshot){
      c.player=false;r.sim.humans.delete(c.id)
    }
    if(!r.peers.size){rooms.delete(r.code);return}
-   if(r.host===p)r.host=[...r.peers][0]
+   if(r.host===p)r.host=host(r)
    update(r)
  }
  function join(p,r,wanted){
@@ -37,7 +61,7 @@ export function authority(send,snapshot){
    p.racer=available.includes(wanted)?wanted:available[0]
    p.room=r;r.peers.add(p);r.host??=p
    loading(p)
-   send(p,{type:'identity',peer:p.id,racer:p.racer,code:r.code})
+   identify(p)
    update(r)
  }
  function start(r,p){
@@ -53,6 +77,9 @@ export function authority(send,snapshot){
  }
  function message(p,m){
    if(!m||typeof m!=='object')return
+   p.lastSeen=clock()
+   if(m.type==='ping')return send(p,{type:'pong',now:clock(),echo:m.time})
+   if(m.type==='resume')return resume(p,m)
    const r=p.room
    if(m.type==='leave')return leave(p)
    if(m.type==='create'||m.type==='join'){
@@ -70,18 +97,25 @@ export function authority(send,snapshot){
    if(m.type==='selectCourse'&&r.host===p&&(!r.sim||r.complete)){
      if(m.course!==TRACK.id)return notice(p,'本版本没有这条赛道。')
      r.rev++;r.sim=null;r.complete=false
-     for(const q of r.peers)loading(q)
+     for(const q of r.peers)if(q.status!=='offline')loading(q)
      return update(r)
    }
    if(m.type==='ready'||m.type==='failed'){
      if(m.course!==TRACK.id||m.release!==release)return notice(p,'赛道或资源版本不符。')
-     if(r.sim)return
+     if(r.sim&&p.status==='ready')return
      p.status=m.type==='ready'?'ready':'error'
      if(p.status==='error')p.deadline=clock()+20000
-     return update(r)
+     update(r)
+     if(r.sim&&p.status==='ready'){
+       send(p,{type:'start',...map(r),now:clock(),startAt:r.startAt,grid:r.sim.cars.map(snapshot)})
+       publish(r,clock(),p)
+     }
+     return
    }
    if(m.type==='start')return start(r,p)
    if(m.type!=='input'||!r.sim||r.complete||p.status!=='ready')return
+   if(!Number.isSafeInteger(m.seq)||m.seq<=p.seq)return
+   p.seq=m.seq
    const car=r.sim.cars.find(c=>c.id===p.racer)
    if(car.excursion||(m.rescues??0)!==car.rescues){p.cmd={};p.pendingBoost=false;return}
    p.lastInput=clock()
@@ -99,16 +133,20 @@ export function authority(send,snapshot){
    }
    r.sim.step(1/60,cmds)
  }
- function publish(r,now){
+ function publish(r,now,one){
    const sim=r.sim
    const packet={type:'snapshot',...map(r),now,startAt:r.startAt,seq:++r.serial,elapsed:sim.elapsed,
      countdown:sim.countdown,phase:sim.phase,lastEvent:sim.lastEvent,eventUntil:sim.eventUntil,cars:sim.cars.map(snapshot)}
-   broadcast(r,packet)
+   for(const q of one?[one]:r.peers){
+     if(q.status!=='ready')continue
+     if(!r.complete&&q.socket.writableLength>48*1024)continue
+     send(q,{...packet,ack:q.seq})
+   }
  }
  function tick(){
    const now=clock()
    for(const r of rooms.values()){
-     for(const p of r.peers)if(!r.sim&&p.status!=='ready'&&now>p.deadline){
+     for(const p of r.peers)if(p.status!=='ready'&&now>p.deadline){
        send(p,{type:'expired',message:'加载超时，请重新加入。'});leave(p)
      }
      if(!r.sim||r.complete)continue
@@ -125,5 +163,5 @@ export function authority(send,snapshot){
      }
    }
  }
- return {tick,message,leave}
+ return {tick,message,leave,disconnect}
 }
