@@ -2,7 +2,8 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
 const [name='after',quality='mobile',...stops]=process.argv.slice(2)
 fs.mkdirSync(path.join(__dirname,name,quality),{recursive:true})
 const file=n=>path.join(__dirname,n),test=stops.length>0
-require('../v6.2/local.cjs')(async base=>{
+const local=process.env.V62_BASE?require('../../../TurboIsland_V62/reports/v6.2/local.cjs'):require('../v6.2/local.cjs')
+local(async base=>{
 const url=base+'/'+'?fleet=pilot&bench=1&quality='+quality+'&coast='+'v6'+(process.env.EXTRA||'')
 
  const b=await chromium.launch({channel:'chrome'})
@@ -103,6 +104,7 @@ const url=base+'/'+'?fleet=pilot&bench=1&quality='+quality+'&coast='+'v6'+(proce
    console.log('actual',sample.s,sample.speed,sample.hits)
    await p.screenshot({path:file(name+'/'+quality+'/'+s+'.jpg'),quality:95})
  }
+ if(test)fs.writeFileSync(file('camera-presets/'+name+'-'+quality+'-extra.json'),JSON.stringify(stats))
  if(process.env.TRACE){
    stats.events=await p.evaluate(()=>compiles)
    stats.extra=process.env.EXTRA||''

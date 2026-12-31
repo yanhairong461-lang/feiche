@@ -169,7 +169,16 @@ export function tide(mat,amount,depth,low,mirror,localSea,fx,atlas){
       float mu=clamp(dot(V63,norm),0.,1.);
       float fresnel63=.04+.36*pow(1.-mu,5.);
       vec3 reflected63=textureCube(localSea,vec3(bounce.x,max(.045,bounce.y),bounce.z)).rgb;
-      // REFLECTION
+      ${mirror?`
+        vec4 hitVP=mirrorVP*vec4(point,1.);
+        vec2 mirrorUV=hitVP.xy/max(.01,hitVP.w)*.5+.5;
+        mirrorUV+=vec2(grad.x*.105+surge.y*.002,grad.y*.137);
+        vec4 reflectedLand=texture2D(echo,mirrorUV);
+        vec2 border=abs(mirrorUV-.5);
+        float valid63=(1.-smoothstep(.38,.5,max(border.x,border.y)))*step(0.,hitVP.w);
+        vec3 land63=reflectedLand.rgb*vec3(.8,.88,.95)+vec3(.04,.11,.14)*reflectedLand.a;
+        reflected63=mix(reflected63,land63,valid63*reflectedLand.a*.86);
+      `:''}
       float waveHeight=.109*surge.x+.068*surge.y+.12*(chop.b-.5);
       float column=max(0.,metres+waveHeight);
       vec3 sea=mix(vec3(.006,.644,.658),vec3(.002,.226,.539),1.-exp(-column*.22));

@@ -9,7 +9,7 @@ export function look61(quality){
    lite,high,proceduralNoise:enabled('proceduralNoise'),normalMaps:enabled('normalMaps'),
    roughnessMaps:enabled('roughnessMaps'),ambientOcclusion:enabled('ambientOcclusion'),
    hdriLighting:enabled('hdriLighting',!lite),softShadows:enabled('softShadows'),
-   planarReflection:high&&enabled('planarReflection',false),
+   planarReflection:high&&enabled('planarReflection'),
    subsurfaceScattering:enabled('subsurfaceScattering'),particles:enabled('particles'),
    volumetricLighting:high&&enabled('volumetricLighting'),
    motionBlur:high&&enabled('motionBlur',false),colorGrading:enabled('colorGrading'),
