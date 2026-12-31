@@ -2,7 +2,7 @@ import * as T from 'three'
 // Lip centre, horizontal outflow, head and width. Tangents are in metres.
 // Channels extend upstream across the turf edge rather than starting midair.
 const falls=[
- [-50,108,-.12,-1,10,4.7],[-45,108,.12,-1,10,3.2],
+ [-50,106.95,-.12,-1,10.18,4.75],[-45,107.55,.12,-1,10.08,3.52],
  [-100,115,.62,-1,11,5.4],[-107,113,.24,-1,11,4.1],
  [19,113,-.35,-1,13,5.2],[25,113,-.18,-1,13,3.6],
  [-21.5,29,-.8,-.66,8.33,3.2],[-24,35,-1,-.14,8.29,1.88]
@@ -230,7 +230,12 @@ export function tide(mat,amount,depth,low,mirror,localSea,fx,atlas){
       whitewater=max(whitewater,ground.a*smoothstep(.29,.68,chop.b+surge.y*.18)*.92);
       float crest63=smoothstep(.652,.85,.52*wind.b+.24*chop.g+.24*chop.b);
       whitewater=max(whitewater,crest63*(.3+.55*near63));
-      // IMPACT
+      float dist63=pool+.44*(chop.b-.5)+.38*(wind.g-.5);
+      float jet63=1.-smoothstep(.14,2.26,dist63);
+      float rings63=sin(4.9*dist63-clock*5.2+1.36*wind.r);
+      float surge63=(1.-smoothstep(.6,5.71,dist63))*smoothstep(.33,.97,rings63);
+      sea=mix(sea,vec3(.087,.716,.808),jet63*.61+.16*surge63);
+      whitewater=max(whitewater,jet63*(.62+.75*chop.r)+surge63*(.19+.69*bubble));
       sea=mix(sea,vec3(.865,.983,1.),min(.97,whitewater));
       outgoingLight=mix(outgoingLight,sea,bayMix);
     }
@@ -239,17 +244,17 @@ export function tide(mat,amount,depth,low,mirror,localSea,fx,atlas){
  }
 }
 
-export function cascade(root,clock,amount,low,fx){
+export function cascade(root,clock,amount,low,fx,atlas){
  const xyz=[],uv=[],meta=[],index=[],dust=[],seeds=[]
  for(const [id,[x,z,nx,nz,h,w]] of falls.entries()){
    const m=fx.lite?8:low?12:20,n=fx.lite?10:low?14:22
    for(let layer=0;layer<(low?2:3);layer++){
      const first=xyz.length/3
      for(let j=0;j<=n;j++)for(let i=0;i<=m;i++){
-       const u=i/m,t=(j-2)/(n-2),f=Math.max(0,t),a=u*17+id*1.63+layer*.54
+       const u=i/m,t=(j-3)/(n-3),f=Math.max(0,t),a=u*17+id*1.63+layer*.54
        const spread=(u-.5)*w*(1-.16*Math.sin(Math.PI*f)+.31*f*f+.055*Math.sin(a*1.67))
-       const d=t<0?(j-2)*1.15:(5.28+.37*Math.sin(a*2.17))*f+.18*Math.sin(a+f*3)+layer*(.12+f*.42)
-       const y=h+.13-(h+.46)*f*f+.075*Math.cos(a*1.63+f)
+       const d=t<0?(j-3)*1.18:(5.28+.37*Math.sin(a*2.17))*f+.18*Math.sin(a+f*3)+layer*(.114+f*.39+.16*Math.sin(2*a))
+       const y=h+.16-(h+.58)*f*f+.078*Math.cos(a*1.63+f)+.056*Math.sin(2.3*a-1.4*f)
        xyz.push(x+nx*d+nz*spread,y,z+nz*d-nx*spread)
        uv.push(u,t);meta.push(layer,id)
        if(i&&j){
@@ -258,40 +263,63 @@ export function cascade(root,clock,amount,low,fx){
        }
      }
    }
-   for(let i=0;i<(fx.lite?11:low?21:52);i++){
-     const a=Math.sin(i*73.8+id*1.91),l=5.32+Math.cos(i*3.9)*.58
+   for(let i=0;i<(fx.lite?15:low?32:65);i++){
+     const a=Math.sin(i*73.8+id*1.91),l=5.82+Math.cos(i*3.9)*.84
      dust.push(x+nx*l+a*w*.48*nz,.12,z+nz*l-a*w*.48*nx)
-     seeds.push(i*31.681+id*7.3,i%4)
+     seeds.push(i*31.681+id*7.3,i%5)
    }
  }
  const att=(g,k,v,n)=>g.setAttribute(k,new T.Float32BufferAttribute(v,n))
  const g=new T.BufferGeometry()
  att(g,'position',xyz,3);att(g,'uv',uv,2);att(g,'meta',meta,2);g.setIndex(index)
- const uniforms={tick:clock,amount}
+ const uniforms={tick:clock,amount,currents:{value:atlas}}
  const curtain=new T.Mesh(g,new T.ShaderMaterial({
    uniforms,transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:false,
    vertexShader:`attribute vec2 meta;uniform float tick;varying vec4 st;varying float dist;
    void main(){
      vec3 p=position;
-     p.x+=.11*max(0.,uv.y)*sin(uv.x*43.+uv.y*16.-tick*5.);
+     float fall=max(0.,uv.y);
+     float phase=uv.x*23.+meta.y*8.;
+     float current=sin(phase*.37+tick*1.46);
+     p.x+=fall*(.14*sin(phase+fall*7.-tick*3.1)+.085*current);
+     p.z+=fall*.15*sin(phase*.61+fall*6.1-tick*3.7);
+     p.y+=.052*current*(1.-fall);
      st=vec4(uv,meta);dist=length(cameraPosition-p);
      gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
    }`,
-   fragmentShader:`uniform float tick,amount;varying vec4 st;varying float dist;
+   fragmentShader:`uniform float tick,amount;uniform sampler2D currents;
+   varying vec4 st;varying float dist;
    void main(){
-     float u=st.x+.009*sin(st.y*9.-tick*2.6+st.w+19.*st.x);
-     float f=st.y-tick*(.69+.06*st.z+.028*st.w);
-     float ribbons=.48*sin(u*33.+st.w+3.4*f)+.28*sin(u*76.-6.*f)+.19*sin(u*174.+23.*f)+.12*sin(u*391.+34.*f);
-     float blend=.51+.46*ribbons+.17*sin(u*8.+st.w+st.z);
-     float stream=sin(27.*f+4.2*sin(u*62.+st.w)+sin(28.*u-8.*f));
-     blend+=.12*stream+.17*(1.-smoothstep(.0,.12,abs(st.y)));
-     float foot=smoothstep(.72,1.,st.y+ribbons*.115);
-     vec3 col=mix(vec3(.048,.31,.47),vec3(.42,.86,.94),clamp(blend+.23,0.,1.));
-     col=mix(col,vec3(.93,.99,1.),smoothstep(.34,.91,blend+foot*.62+.12*st.z));
-     col=mix(col,vec3(.44,.76,.99),smoothstep(47.,189.,dist)*.62);
-     float edge=smoothstep(.0,.16,min(st.x,1.-st.x)+.075*ribbons+.018*stream);
-     float density=st.z<.5?.72+.13*ribbons:.55*smoothstep(.08,.75,blend+foot);
-     gl_FragColor=vec4(col,amount*edge*density);
+     float u=st.x,t=st.y,layer=st.z,id=st.w;
+     float flight=max(0.,t);
+     // t is flight time on a quadratic drop. Travel speed increases with depth.
+     float rate=.67+.056*layer+.039*cos(id*7.3);
+     float downstream=t-rate*tick;
+     vec2 seed=vec2(id*.369+layer*.24,id*.217);
+     vec4 cloud=texture2D(currents,seed+vec2(.265*u,.063*downstream));
+     float meander=(cloud.g-.5)*(.023+.057*flight)+.008*sin(u*13.+downstream*4.);
+     vec4 filament=texture2D(currents,seed+vec2((u+meander)*.84,downstream*.122));
+     float strands=.53*filament.b+.31*cloud.b+.16*cloud.r;
+     float volume=.5+.22*sin(u*15.+id+flight*3.2)+.25*cloud.g;
+     float foot=smoothstep(.72,1.,flight+.15*(cloud.g-.45));
+     float lip=1.-smoothstep(.01,.145,abs(t));
+     float rim=min(u,1.-u);
+     float edge=smoothstep(-.033,.103,rim+meander+.14*(filament.r-.5)*(.26+flight));
+     float breakup=clamp(.074+flight*.29+filament.g*.2,.08,.49);
+     float lace=smoothstep(breakup,.77,strands+.19*filament.a);
+     float air=smoothstep(.32,.79,strands+.23*foot+.125*lip+.065*volume);
+     vec3 base=mix(vec3(.018,.245,.415),vec3(.113,.596,.813),volume);
+     vec3 white=mix(vec3(.6,.87,.983),vec3(1.,.984,.92),cloud.r);
+     vec3 col=mix(base,white,air);
+     float alpha=.89-.16*foot-.086*cloud.g;
+     if(layer>.5){
+       col=mix(vec3(.22,.647,.85),white,clamp(.36+lace*.69,0.,1.));
+       alpha=layer<1.5?.64*lace:.63*smoothstep(.48,.79,strands+filament.a*.24);
+     }
+     alpha*=mix(.43,1.,smoothstep(.0,.13,rim));
+     alpha+=.16*lip;
+     col=mix(col,vec3(.54,.81,.98),smoothstep(48.,175.,dist)*.38);
+     gl_FragColor=vec4(col,amount*edge*min(1.,alpha));
      #include <colorspace_fragment>
    }`
  }))
@@ -311,8 +339,8 @@ export function cascade(root,clock,amount,low,fx){
     fragmentShader:`varying vec3 ray,local;uniform float amount,tick;
     void main(){
      float chord=max(0.,-dot(local,normalize(ray)));
-     float ribbons=.78+.22*sin(9.*(local.x+.43*local.y)+.78*tick);
-     float glow=.225*chord*chord*ribbons*(1.-smoothstep(.05,.9,local.y));
+     float ribbons=.71+.19*sin(9.*(local.x+.43*local.y)+.78*tick)+.1*cos(local.y*12.-tick*1.65+local.z*5.);
+     float glow=.28*chord*chord*ribbons*(1.-smoothstep(.05,.9,local.y));
      gl_FragColor=vec4(.97,.937,.812,amount*glow);
      #include <colorspace_fragment>
     }`
@@ -331,19 +359,22 @@ export function cascade(root,clock,amount,low,fx){
    vertexShader:`attribute vec2 seed;uniform float tick;varying float vAlpha;
    void main(){
      float small=step(1.5,seed.y);
-     float f=fract(seed.x+tick*(.44+.15*seed.y));
+     float f=fract(seed.x+tick*mix(.34+.061*seed.y,.94+.11*seed.y,small));
      vec3 p=position;
-     p.xz+=vec2(sin(seed.x),cos(seed.x))*f*3.18;
-     p.y+=mix(f*3.4,8.*f*(1.-f),small);
+     p.xz+=vec2(sin(seed.x),cos(seed.x))*f*mix(2.83,2.29,small);
+     p.xz+=vec2(2.36+.65*sin(tick+seed.x),-.82)*f*f*(1.-small);
+     p.y+=mix(f*2.98,(5.2+3.7*cos(seed.x))*f*(1.-f),small);
      vec4 mv=viewMatrix*vec4(p,1.);
-     vAlpha=sin(3.14159*f)*mix(.41,.94,small);
+     vAlpha=sin(3.14159*f)*mix(.57,.97,small);
      vAlpha*=1.-smoothstep(104.,162.,-mv.z);
-     gl_PointSize=clamp(mix(890.+f*1670.,146.,small)/max(2.,-mv.z),1.,${low?'58.':'96.'});
+     gl_PointSize=clamp(mix(1020.+f*1830.,121.,small)/max(2.,-mv.z),1.,${low?'58.':'96.'});
      gl_Position=projectionMatrix*mv;
-   }`,fragmentShader:`varying float vAlpha;uniform float amount;
+   }`,fragmentShader:`varying float vAlpha;uniform float amount,tick;uniform sampler2D currents;
    void main(){
      vec2 p=gl_PointCoord-.5;
-     gl_FragColor=vec4(.88,.98,1.,amount*vAlpha*(1.-smoothstep(.0,.25,dot(p,p))));
+     float tuft=texture2D(currents,p*.38+vec2(-.059,.092)*tick).b;
+     float edge=dot(p,p)*mix(.7,1.55,tuft);
+     gl_FragColor=vec4(.88,.98,1.,amount*vAlpha*(1.-smoothstep(.0,.24,edge)));
      #include <colorspace_fragment>
    }`
  }))

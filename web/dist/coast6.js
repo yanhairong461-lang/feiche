@@ -117,7 +117,7 @@ export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
    depth.value=shore(bath)
    sandbanks(root,depth.value,clock,weight,atlas)
    breakers(root,clock,weight,fx)
-   cascade(root,clock,weight,low,fx)
+   cascade(root,clock,weight,low,fx,atlas)
    // Low spray rocks and sparse flowering ledges break up long cliff faces.
    for(const [x,z,r,h] of [[-82,86,3,2.3],[-84,83,1.42,1.13],[-79,85,1.26,.89],[-63,89,1.65,1.19],[-89,89,1.54,.78],[-25,91,1.6,1.47],[-20,86,2.6,1.17]]){
      put('cove',x,-.29,z,r*.1,h*.12,r*.12,-.6)
