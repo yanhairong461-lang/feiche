@@ -1,12 +1,16 @@
+import {release} from '../dist/assets62.js';
 import {TRACK} from '../dist/course.js';import assert from 'node:assert/strict';import {spawn} from 'node:child_process';
 const server=spawn(process.execPath,['server.mjs'],{cwd:new URL('../',import.meta.url),env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']});
 let a,b;
 function waitFor(ws,predicate,ms=10000){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{ws.removeEventListener('message',on);reject(Error('timeout waiting for message'));},ms);function on(e){const d=JSON.parse(e.data);if(predicate(d)){clearTimeout(timer);ws.removeEventListener('message',on);resolve(d);}}ws.addEventListener('message',on);});}
 function open(url,origin){return new Promise((resolve,reject)=>{let ws=new WebSocket(url,{headers:{origin}});ws.addEventListener('open',()=>resolve(ws),{once:true});ws.addEventListener('error',()=>reject(Error('WebSocket connection failed')),{once:true});});}
-function send(ws,body){ws.send(JSON.stringify(body));}
+function send(ws,body){ws.send(JSON.stringify({release,revision:1,...body}));}
 try{
  const origin=await new Promise((resolve,reject)=>{let t=setTimeout(()=>reject(Error('server timeout')),5000);server.stdout.on('data',b=>{let m=b.toString().match(/http:\/\/127\.0\.0\.1:\d+/);if(m){clearTimeout(t);resolve(m[0]);}});});
  const url=origin.replace('http','ws')+'/race-socket';a=await open(url,origin);let room=waitFor(a,d=>d.type==='room');send(a,{type:'create',racer:0});let r=await room;assert.equal(r.players.length,1);b=await open(url,origin);room=waitFor(a,d=>d.type==='room'&&d.players.length===2);send(b,{type:'join',code:r.code,racer:0});r=await room;assert.equal(new Set(r.players.map(p=>p.racer)).size,2);
+ const prepared=waitFor(a,d=>d.type==='room'&&d.players.every(p=>p.status==='ready'))
+ for(const client of [a,b])send(client,{type:'ready',course:r.course})
+ await prepared
  let sa=waitFor(a,d=>d.type==='start'),sb=waitFor(b,d=>d.type==='start');assert.equal(r.assistMode,'standard');send(a,{type:'start',assistMode:'easy'});for(const event of await Promise.all([sa,sb]))assert.equal(event.assistMode,'standard');let d=await waitFor(a,d=>d.type==='snapshot'&&d.phase==='running');assert.equal(d.course,TRACK.id);assert(d.cars.every(c=>c.gate===0&&c.laps===0));assert.equal(d.cars.length,6);assert.equal(d.cars.filter(c=>c.player).length,2);assert.equal(d.cars.filter(c=>!c.player).length,4);
  let chosen=r.players[0].racer,p=d.cars.find(c=>c.id===chosen);const startS=p.s;
  // A player must now turn into the first bends. Drive the test client using

@@ -1,0 +1,30 @@
+const Peer=require('./peer.cjs'),assert=require('node:assert/strict')
+require('./local.cjs')(async url=>{
+ const [a,b,c]=[0,1,2].map(()=>new Peer(url))
+ try{
+  await a.connect({type:'create',racer:0});await a.until(t=>t.room)
+  await c.connect({type:'join',code:a.code,release:'stale'})
+  await c.until(t=>t.events.some(e=>e.type==='error'))
+  await b.connect({type:'join',code:a.code,racer:1});await b.until(t=>t.room)
+  a.ready();a.send({type:'start'})
+  await a.until(t=>t.events.some(e=>e.type==='error'))
+  b.send({type:'failed',course:a.room.course})
+  await a.until(t=>t.room.players.some(e=>e.status==='error'))
+  for(let i=2;i<=6;i++){
+   a.send({type:'selectCourse',course:a.room.course})
+   await b.until(t=>t.revision===i)
+   b.send({type:'ready',course:a.room.course,revision:i-1})
+   await a.until(t=>t.revision===i)
+   assert(a.room.players.every(p=>p.status==='loading'))
+   a.ready()
+  }
+  await new Promise(ok=>setTimeout(ok,1000))
+  assert(!b.state&&a.room.players[1].status==='loading')
+  b.ready();await a.until(t=>t.room.players.every(p=>p.status==='ready'))
+  a.send({type:'start'})
+  await Promise.all([a,b].map(p=>p.until(t=>t.state?.phase==='running')))
+  const starts=[a,b].map(t=>t.events.find(e=>e.phase==='running'&&e.type==='snapshot'))
+  assert.equal(starts[0].startAt,starts[1].startAt)
+  console.log('PASS release mismatch, gate, failed, five revisions, delayed ready, same startAt',Math.abs(starts[0].received-starts[1].received))
+ }finally{for(const p of [a,b,c])p.close()}
+}).catch(e=>{console.error(e);process.exitCode=1})

@@ -1,4 +1,4 @@
-import {asset} from './assets62.js';
+import {asset,release} from './assets62.js';
 import {touchSteer} from './touch-steer.js';
 import {command as neutral,readControls} from './commands.js';
 import {duration,minimum} from './nitro.js';
@@ -157,6 +157,7 @@ function format(solo){
 for(const b of $('formats').children)b.onclick=()=>format(b.dataset.kind==='solo');
 
 function begin(){
+  $('restart').classList.remove('hidden');
   rooms.close();
   online=false;
   $('roomModal').classList.add('hidden');
@@ -168,8 +169,8 @@ function begin(){
 $('rank').nextElementSibling.textContent=practice?'/1':'/6';
 updateHUD();scene='race';paused=false;handledFinish=false;clearInput();accumulator=0;renderer.eye=null;renderer.target=null;home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');try{localStorage.setItem('turbo-selected',String(selected));}catch{};}
 $('start').addEventListener('click',()=>renderer?begin():$('enter').click());
-function back(){format(false);screen('lobby');rooms.close();online=false;$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');renderer.eye=null;}
-$('back').onclick=back;$('restart').onclick=begin;
+function back(){format(false);screen('lobby');rooms.close();online=false;$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');if(renderer)renderer.eye=null;}
+$('back').onclick=back;$('restart').onclick=()=>{if(!online)begin();else if(rooms.host===rooms.peer&&race.phase==='finished')rooms.send({type:'selectCourse',course:TRACK.id})};
 $('pause').onclick=()=>{if(scene==='race'&&race.phase!=='finished'){if(online){$('modalTitle').textContent='联机比赛继续进行';$('modalText').textContent='联机无法暂停全场。可以返回车库退出房间，或关闭提示继续驾驶。';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');clearInput();return;}paused=true;clearInput();$('modalTitle').textContent='比赛暂停';$('modalText').textContent='准备好继续了吗？';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');}};
 $('resume').onclick=()=>{paused=false;clearInput();modal.classList.add('hidden');};
 function finish(){if(handledFinish)return;handledFinish=true;clearInput();$('modalTitle').textContent=race.rank()===1?'夺得冠军！':'比赛完成！';$('modalText').textContent='第 '+race.rank()+' 名 · '+timeString(race.finishedAt??race.elapsed);let wrap=$('results');wrap.replaceChildren();race.ranking().forEach((c,i)=>{let row=document.createElement('div');row.className='result'+(c.id===race.player.id?' me':'');let name=document.createElement('span'),status=document.createElement('span');name.textContent=`${i+1}  ${RACERS[c.id].name}${c.player?'（你）':''}`;status.textContent=c.finished!==null?timeString(c.finished):'竞速中';row.append(name,status);wrap.appendChild(row);});$('resume').classList.add('hidden');modal.classList.remove('hidden');}
@@ -363,22 +364,100 @@ function frame(now){let dt=Math.min(.25,(now-last)/1000||.016);last=now;const t=
 }
 const roomModal=$('roomModal');
 const roomStatus=$('roomStatus');
+let roomJob='',roomView;
+const labels={loading:'正在加载',ready:'已准备',error:'网络异常',offline:'已断开'};
+function roomButtons(joined){
+  $('createRoom').disabled=$('joinRoom').disabled=joined;
+  $('roomCode').readOnly=joined;
+  if(!joined){$('launchRoom').classList.add('hidden');$('roomPeople').replaceChildren()}
+}
+async function roomPrepare(d){
+  const ticket=rooms.peer+'-'+d.code+'-'+d.revision;
+  if(roomJob===ticket)return;
+  roomJob=ticket;
+  const valid=d.release===release&&d.course===TRACK.id;
+  let ok=valid&&await prepare();
+  if(ok){
+    await sound.preload();
+    const ds=canvas.dataset;
+    ok=Boolean(renderer&&ds.renderer==='p1'&&ds.lineup==='111111'&&TRACK.half&&TRACK.checks.length);
+    if(pilotFleet)ok=ok&&['huobao','mika','shanshan','gulu','shidun','paopao'].every(k=>ds[k]==='pilot');
+    if(new URLSearchParams(location.search).get('coast')==='v6')ok=ok&&ds.coast==='v6';
+  }
+  if(roomJob!==ticket||rooms.revision!==d.revision)return;
+  rooms.send({type:ok?'ready':'failed',course:d.course});
+  if(!ok)roomStatus.textContent='赛道或车辆加载异常，请刷新后重新加入。';
+}
+function showRoom(d){
+ roomView=d;rooms.host=d.host;roomButtons(true);
+ const mine=d.players.find(p=>p.peer===rooms.peer);
+ if(!mine)return;
+ $('roomCode').value=d.code;$('roomPeople').replaceChildren();
+ for(const p of d.players){
+   const row=document.createElement('div');row.className='result';
+   row.textContent=p.name+(p.peer===rooms.peer?'（你）':'')+(p.peer===d.host?' · 房主':'')+'　'+labels[p.status];
+   $('roomPeople').append(row);
+ }
+ roomStatus.textContent='房间码 '+d.code+' · 风车海岛 · '+d.players.length+'/6 真人';
+ $('launchRoom').classList.toggle('hidden',d.host!==rooms.peer||d.active);
+ $('launchRoom').disabled=d.players.length<2||d.players.some(p=>p.status!=='ready');
+ if(!d.active){
+   if(online){
+     online=false;scene='home';clearInput();format(false);handledFinish=false;
+     ui.classList.add('hidden');home.classList.remove('hidden');modal.classList.add('hidden');
+     roomModal.classList.remove('hidden');
+   }
+   if(mine.status==='loading')roomPrepare(d);
+ }else{
+   $('restart').classList.toggle('hidden',d.phase!=='finished'||d.host!==rooms.peer);
+ }
+}
+function launch(d){
+ if(!renderer||rooms.racer===null||d.course!==TRACK.id||d.release!==release)return;
+ closeStage();format(false);$('rank').nextElementSibling.textContent='/6';
+ online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);
+ race.cars=d.grid;race.player=race.cars.find(c=>c.id===selected);
+ updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();
+ renderer.eye=null;renderer.target=null;
+ roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');
+ modal.classList.add('hidden');$('restart').classList.add('hidden');
+}
+function accept(d){
+ const before=race.player.rescues;
+ race.elapsed=d.elapsed;race.countdown=d.countdown;race.phase=d.phase;
+ race.lastEvent=d.lastEvent;race.eventUntil=d.eventUntil;
+ race.cars=d.cars;race.player=race.cars.find(c=>c.id===selected);
+ if(before!==race.player.rescues||race.player.excursion)clearInput();
+ race.finishedAt=race.player.finished;
+ if(d.phase==='finished'){handledFinish=false;finish()}
+ else if(race.player.finished!==null&&!handledFinish)finish();
+}
+function resetRoom(){
+ roomJob='';roomView=null;roomButtons(false);
+}
 const rooms=new Rooms(d=>{
- if(d.type==='room'){roomStatus.textContent='房间码：'+d.code+' · '+d.players.length+'/6 真人（不足6人由AI补位）';$('roomCode').value=d.code;$('roomPeople').replaceChildren();for(const p of d.players){let row=document.createElement('div');row.className='result';row.textContent=p.name+(p.peer===rooms.peer?'（你）':'')+(p.peer===d.host?' · 房主':'');$('roomPeople').append(row);}$('launchRoom').classList.toggle('hidden',d.host!==rooms.peer||d.active);$('launchRoom').disabled=d.players.length<2;}
- else if(d.type==='start'){if(rooms.racer===null)return;if(d.course!==TRACK.id){rooms.close();roomStatus.textContent='赛道版本不同，请更新服务器和网页。';return;}closeStage();format(false);$('rank').nextElementSibling.textContent='/6';online=true;selected=rooms.racer;selectRacer(selected);race=new RaceSimulation(selected);updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();renderer.eye=null;renderer.target=null;roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');}
- else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.elapsed>=race.elapsed){race.elapsed=d.elapsed;race.countdown=d.countdown;race.phase=d.phase;race.lastEvent=d.lastEvent;race.eventUntil=d.eventUntil;const before=race.player.rescues;race.cars=d.cars;race.player=race.cars.find(c=>c.id===selected);if(before!==race.player.rescues||race.player.excursion)clearInput();race.finishedAt=race.player.finished;if(race.player.finished!==null){race.phase='finished';finish();}}
- else if(d.type==='error')roomStatus.textContent=d.message;
- else if(d.type==='disconnected'){if(online){back();roomModal.classList.remove('hidden');}roomStatus.textContent='连接已断开，请重新创建或加入房间。';}
+ if(d.type==='room')showRoom(d);
+ else if(d.type==='start')launch(d);
+ else if(d.type==='snapshot'&&online&&d.course===TRACK.id&&d.revision===rooms.revision&&d.elapsed>=race.elapsed)accept(d);
+ else if(d.type==='error'){roomStatus.textContent=d.message;if(!rooms.peer)roomButtons(false)}
+ else if(d.type==='expired'||d.type==='disconnected'){
+   if(online)back();
+   rooms.close();resetRoom();roomModal.classList.remove('hidden');
+   roomStatus.textContent=d.message||'连接已断开，请重新加入。';
+ }
 });
-$('online').onclick=async()=>{roomModal.classList.remove('hidden');
-  $('createRoom').disabled=$('joinRoom').disabled=true;
-  roomStatus.textContent='正在准备赛车…';
-  if(!await prepare())return;
-  $('createRoom').disabled=$('joinRoom').disabled=false;
-  roomStatus.textContent='创建房间或输入朋友的房间码。需要 Node 本地服务器。';$('roomPeople').replaceChildren();$('launchRoom').classList.add('hidden');};
-$('createRoom').onclick=()=>{roomStatus.textContent='正在连接…';rooms.open({type:'create',racer:selected});};
-$('joinRoom').onclick=()=>{let code=$('roomCode').value.trim().toUpperCase();if(code.length!==5){roomStatus.textContent='请输入5位房间码。';return;}roomStatus.textContent='正在加入…';rooms.open({type:'join',code,racer:selected});};
-$('launchRoom').onclick=()=>rooms.send({type:'start'});$('leaveRoom').onclick=()=>{rooms.close();roomModal.classList.add('hidden');};
+$('online').onclick=()=>{
+ roomModal.classList.remove('hidden');resetRoom();
+ roomStatus.textContent='创建房间或输入朋友的房间码。';
+};
+$('createRoom').onclick=()=>{roomButtons(true);roomStatus.textContent='正在连接…';rooms.open({type:'create',racer:selected})};
+$('joinRoom').onclick=()=>{
+ const code=$('roomCode').value.trim().toUpperCase();
+ if(code.length!==5){roomStatus.textContent='请输入5位房间码。';return}
+ roomButtons(true);roomStatus.textContent='正在加入…';rooms.open({type:'join',code,racer:selected});
+};
+$('launchRoom').onclick=()=>rooms.send({type:'start'});
+$('leaveRoom').onclick=()=>{rooms.close();resetRoom();roomModal.classList.add('hidden');if(!showroom)openStage()};
 async function startRenderer(){
   if(new URLSearchParams(location.search).get('renderer') !== 'classic'){
     try {
