@@ -103,7 +103,9 @@ export function sandbanks(root,map,clock,amount,atlas){
      const edge=i===0||j===0||i===2*m||j===2*n
      const k=vertices.length/3
      vertices.push(ix*.5-154,-.21-(edge?1:depth),iz*.5-54)
-     if(i&&j)indices.push(k-2*m-2,k-1,k,k,k-2*m-1,k-2*m-2)
+     // Elide faces fully hidden below mean sea level.
+     if(i&&j&&[k,k-1,k-2*m-1,k-2*m-2].some(v=>vertices[v*3+1]>=-.21))
+       indices.push(k-2*m-2,k-1,k,k,k-2*m-1,k-2*m-2)
    }
  }
  const geo=new T.BufferGeometry()
@@ -182,7 +184,6 @@ export function tide(mat,amount,depth,low,mirror,localSea,fx,atlas){
       float waveHeight=.109*surge.x+.068*surge.y+.12*(chop.b-.5);
       float column=max(0.,metres+waveHeight);
       vec3 sea=mix(vec3(.006,.644,.658),vec3(.002,.226,.539),1.-exp(-column*.22));
-      vec3 thru=exp(-vec3(1.93,.76,.56)*column);
       vec3 sand63=vec3(.96,.755,.425);
       // Refract into the *bottom* field, not a screen-space copy of the road.
       vec3 ray63=refract(-V63,norm,.7519);
@@ -196,7 +197,7 @@ export function tide(mat,amount,depth,low,mirror,localSea,fx,atlas){
       `}
       float below=max(.0,floor63.r*14.-1.+waveHeight);
       float path63=mix(column,below,1.-smoothstep(1.5,4.,column))/max(.55,-ray63.y);
-      thru=exp(-vec3(2.25,.94,.75)*path63);
+      vec3 thru=exp(-vec3(2.25,.94,.75)*path63);
       vec4 grains=texture2D(waves63,hit63*vec2(.061,.082));
       float ripples63=sin(dot(hit63,vec2(3.2,6.7))+4.*grains.g+sin(hit63.x*1.2));
       sand63*=.96+.12*grains.b+.048*ripples63;
@@ -299,7 +300,8 @@ export function cascade(root,clock,amount,low,fx,atlas){
      vec4 cloud=texture2D(currents,seed+vec2(.265*u,.063*downstream));
      float meander=(cloud.g-.5)*(.023+.057*flight)+.008*sin(u*13.+downstream*4.);
      vec4 filament=texture2D(currents,seed+vec2((u+meander)*.84,downstream*.122));
-     float strands=.53*filament.b+.31*cloud.b+.16*cloud.r;
+     float sprayLine=${fx.lite?'filament.r':'texture2D(currents,seed+vec2((u+.41*meander)*1.57,downstream*.236)).b'};
+     float strands=.43*filament.b+.31*cloud.b+.11*cloud.r+.15*sprayLine;
      float volume=.5+.22*sin(u*15.+id+flight*3.2)+.25*cloud.g;
      float foot=smoothstep(.72,1.,flight+.15*(cloud.g-.45));
      float lip=1.-smoothstep(.01,.145,abs(t));
@@ -311,10 +313,12 @@ export function cascade(root,clock,amount,low,fx,atlas){
      vec3 base=mix(vec3(.018,.245,.415),vec3(.113,.596,.813),volume);
      vec3 white=mix(vec3(.6,.87,.983),vec3(1.,.984,.92),cloud.r);
      vec3 col=mix(base,white,air);
-     float alpha=.89-.16*foot-.086*cloud.g;
+     float alpha=.88-.16*foot-.092*cloud.g;
+     float fineMist=smoothstep(.66,.91,sprayLine)*(.25+.75*flight);
+     col=mix(col,white,fineMist*.78);
      if(layer>.5){
        col=mix(vec3(.22,.647,.85),white,clamp(.36+lace*.69,0.,1.));
-       alpha=layer<1.5?.64*lace:.63*smoothstep(.48,.79,strands+filament.a*.24);
+       alpha=layer<1.5?.56*lace:.53*smoothstep(.51,.83,strands+filament.a*.24)+.4*fineMist;
      }
      alpha*=mix(.43,1.,smoothstep(.0,.13,rim));
      alpha+=.16*lip;
@@ -340,7 +344,7 @@ export function cascade(root,clock,amount,low,fx,atlas){
     void main(){
      float chord=max(0.,-dot(local,normalize(ray)));
      float ribbons=.71+.19*sin(9.*(local.x+.43*local.y)+.78*tick)+.1*cos(local.y*12.-tick*1.65+local.z*5.);
-     float glow=.28*chord*chord*ribbons*(1.-smoothstep(.05,.9,local.y));
+     float glow=.24*chord*chord*ribbons*(1.-smoothstep(.05,.9,local.y));
      gl_FragColor=vec4(.97,.937,.812,amount*glow);
      #include <colorspace_fragment>
     }`
@@ -363,9 +367,9 @@ export function cascade(root,clock,amount,low,fx,atlas){
      vec3 p=position;
      p.xz+=vec2(sin(seed.x),cos(seed.x))*f*mix(2.83,2.29,small);
      p.xz+=vec2(2.36+.65*sin(tick+seed.x),-.82)*f*f*(1.-small);
-     p.y+=mix(f*2.98,(5.2+3.7*cos(seed.x))*f*(1.-f),small);
+     p.y+=mix(f*2.43,(5.2+3.7*cos(seed.x))*f*(1.-f),small);
      vec4 mv=viewMatrix*vec4(p,1.);
-     vAlpha=sin(3.14159*f)*mix(.57,.97,small);
+     vAlpha=sin(3.14159*f)*mix(.39,.95,small);
      vAlpha*=1.-smoothstep(104.,162.,-mv.z);
      gl_PointSize=clamp(mix(1020.+f*1830.,121.,small)/max(2.,-mv.z),1.,${low?'58.':'96.'});
      gl_Position=projectionMatrix*mv;
@@ -373,7 +377,7 @@ export function cascade(root,clock,amount,low,fx,atlas){
    void main(){
      vec2 p=gl_PointCoord-.5;
      float tuft=texture2D(currents,p*.38+vec2(-.059,.092)*tick).b;
-     float edge=dot(p,p)*mix(.7,1.55,tuft);
+     float edge=dot(p,p)*mix(1.,1.6,tuft);
      gl_FragColor=vec4(.88,.98,1.,amount*vAlpha*(1.-smoothstep(.0,.24,edge)));
      #include <colorspace_fragment>
    }`

@@ -92,9 +92,9 @@ const url=base+'/'+'?fleet=pilot&bench=1&quality='+quality+'&coast='+'v6'+(proce
    await p.waitForFunction(s=>window.state?.s>=s&&state.hold,s,{timeout:20000})
    await p.waitForTimeout(test?730:1300)
    const sample=await p.evaluate(async span=>{
-     const el=document.querySelector('#world'),t=[],start=performance.now();let last=0
+     const el=document.querySelector('#world'),t=[],start=performance.now(),begin=window.mirrorCount||0;let last=0
      await new Promise(ok=>requestAnimationFrame(function tick(now){if(last)t.push(now-last);last=now;if(now-start<span)requestAnimationFrame(tick);else ok()}))
-     return {mirrorCount:window.mirrorCount,mirrorCalls:window.mirrorCalls,...state,...window.lastDraw,buffer:[el.width,el.height],six:el.dataset.six,t}
+     return {updates:(window.mirrorCount||0)-begin,mirrorCount:window.mirrorCount,mirrorCalls:window.mirrorCalls,...state,...window.lastDraw,buffer:[el.width,el.height],six:el.dataset.six,t}
    },process.env.TRACE?1300:test?150:950)
    stats.points.push(sample)
    console.log(s,sample.calls,sample.triangles,sample.six,sample.cam?.at(-1))

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>极速岛屿 · 西湾追尾对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071b2b;font:15px system-ui,sans-serif;color:#e7f6ff}main{max-width:1120px;margin:auto;padding:16px 14px}
+header,nav,.pair,.links{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+h1{font-size:clamp(20px,3vw,30px);margin:0}small,.caption{color:#96c4d6}small{letter-spacing:.1em}
+button,select,a{font:inherit;color:#adeee4;padding:7px 10px;background:#13354a;border-radius:8px;border:0;text-decoration:none;cursor:pointer}
+button[aria-pressed=true]{background:#7defd5;color:#071b2b;font-weight:700}nav{justify-content:flex-start;margin:14px 0}nav button{font-size:14px}
+.pair{flex-wrap:nowrap;max-width:min(100%,83vh);margin:auto}figure{width:calc(50% - 5px);margin:0}
+img{display:block;width:100%;border-radius:8px;aspect-ratio:9/16}figcaption{padding:6px 0;font-weight:700}#note{text-align:center;min-height:1.5em;line-height:1.6}figure a{padding:0;display:block}
+.links{justify-content:center;margin-top:14px}button:disabled{display:none}.caption{text-align:center;margin:10px}
+</style>
+<main>
+<header><div><small>极速岛屿　/　风车岛 · 705–805 m</small><h1>西湾海水与双瀑</h1></div>
+<select aria-label="画质" id="quality"><option value="high">高画质</option><option value="mobile">手机标准模拟</option><option value="performance">手机性能模拟</option></select></header>
+<nav id="tabs" aria-label="路段"></nav>
+<div class="pair">
+<figure><figcaption>V6.2　原版</figcaption><a id="left"><img alt="原版追尾截图"></a></figure>
+<figure><figcaption>V6.3　候选</figcaption><a id="right"><img alt="水体升级追尾截图"></a></figure>
+</div>
+<p id="note"></p><p class="caption">本机 Chrome 实际游戏 · 火宝 · 同位置、同比赛时刻、同档位。点击截图查看原图。</p>
+<div class="links"><a href="recordings/west.mp4">连续实录</a><a href="../../reference/v21/00_race_art_target.png">概念海报</a><a href="REPORT.md">实测报告</a></div>
+</main>
+<script>
+const shots=[
+ [765,'临海入口','透过桥孔观察远海层次。棕榈遮挡了左侧瀑布的一部分。'],
+ [771,'海湾','比较海面碎光与水体明暗。'],
+ [776,'浅滩','观察旗帜后的浅滩、沙洲和折射。远处焦散较细，运动请看实录。'],
+ [781,'岩脚','观察风车脚下的断续白浪、干湿过渡和右侧落水点。'],
+ [788,'桥下','比较远海和桥洞内的水体颜色。'],
+ [795,'双瀑','右瀑上缘原先被岩石截断。注意水股的明暗、宽度和边缘。'],
+ [798,'落水区','比较水雾、入海口的泡沫及波纹。'],
+ [802,'加速出弯','约 110 km/h，原追尾视角。栏杆仍然遮挡了部分近岸。']]
+const el=k=>document.getElementById(k),menu=el('quality')
+function show(i){
+ const [s,_,note]=shots[i]
+ for(const [id,dir] of [['left','before'],['right','after']]){
+   const a=el(id)
+   a.href=dir+'/'+menu.value+'/'+s+'.jpg'
+   a.firstChild.src=a.href
+ }
+ el('note').textContent=s+' m　'+note
+ Array.from(el('tabs').children).forEach((b,j)=>{
+   b.disabled=menu.value!=='high'&&[795,798].includes(shots[j][0])
+   b.setAttribute('aria-pressed',String(i===j))
+ })
+}
+shots.forEach(([s,n],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>show(i);el('tabs').append(b)})
+menu.onchange=()=>show(menu.value==='high'?5:3);show(5)
+</script></html>

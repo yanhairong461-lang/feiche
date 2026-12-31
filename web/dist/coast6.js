@@ -10,11 +10,22 @@ import {look61} from './look61.js'
 import {finish} from './coast3.js'
 const region='capeMix*smoothstep(-85.,-73.,point.x)*(1.-smoothstep(-34.,-21.,point.x))*smoothstep(-37.,-22.,point.z)*(1.-smoothstep(66.,74.,point.z))'
 const rand=i=>T.MathUtils.euclideanModulo(Math.sin(i*71.7+12.31)*5311,1)
+async function loadWaveAtlas(tex){
+ const url=asset('./assets/swell63.png')
+ if(typeof createImageBitmap==='function'){
+   try{
+     const loader=new T.ImageBitmapLoader().setOptions({premultiplyAlpha:'none',colorSpaceConversion:'none'})
+     return new T.Texture(await loader.loadAsync(url))
+   }catch{/* Fall through to the existing HTML image loader on older Safari. */}
+ }
+ return tex.loadAsync(url)
+}
 export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
  const tex=new T.TextureLoader()
  const [ledge,buildings,scan,albedo,relief,atlas]=await Promise.all([promontory(load,low,fx),load('coast6/'+(low?'lite':'full')),load('coast6/'+(low?'low':'near')),
    tex.loadAsync(asset('./assets/coast3/color_ao.webp')),tex.loadAsync(asset('./assets/coast3/normal_rough.webp')),
-   new T.ImageBitmapLoader().setOptions({premultiplyAlpha:'none',colorSpaceConversion:'none'}).loadAsync(asset('./assets/swell63.png')).then(bitmap=>new T.Texture(bitmap))])
+   loadWaveAtlas(tex)])
+
  atlas.wrapS=atlas.wrapT=T.RepeatWrapping;atlas.needsUpdate=true
  albedo.colorSpace=T.SRGBColorSpace
  albedo.anisotropy=relief.anisotropy=low?2:4

@@ -22,7 +22,9 @@ export function bayMirror(){
     `)
  }
  const animated=[]
- let last=-Infinity
+ // Budget the extra pass against measured frame intervals. Interpolate
+ // the update cadence so a slow frame never starts a reflection catch-up.
+ let last=-Infinity,previous=-Infinity,interval=.03
  return {
   uniforms:{echo:{value:target.texture},mirrorVP:{value:matrix}},
   build(root,fans){
@@ -39,7 +41,12 @@ export function bayMirror(){
    })
   },
   update(r,view,t){
-   if(!r||t>=last&&t-last<.125)return
+   if(!r)return
+   const elapsed=t-previous
+   previous=t
+   if(elapsed>0&&elapsed<.35)interval+=(elapsed-interval)*.14
+   const period=T.MathUtils.clamp(interval*5,.125,.28)
+   if(t>=last&&t-last<period)return
    last=t
    camera.projectionMatrix.copy(view.projectionMatrix)
    camera.projectionMatrixInverse.copy(view.projectionMatrixInverse)

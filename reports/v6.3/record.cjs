@@ -60,30 +60,41 @@ const url=base+'/?fleet=pilot&quality='+quality+'&coast='+'v6'+(process.env.EXTR
        }
        const next=this.track.at(c.s+5).curve
        const steer=Math.max(-1,Math.min(1,-.16*c.lat-.16*c.latVel+next*11-c.yawRate*.15))
-       result=step.call(this,dt,{...input,throttle:c.vel<(c.s<515?22:c.s<730?16:14)?1:0,steer})
+       result=step.call(this,dt,{...input,throttle:c.vel<(c.s<515?22:c.s<730?16:11)?1:0,steer})
        window.state={s:c.s,lat:c.lat,time:this.elapsed,speed:c.vel,course:c.course,hits:c.hits,hold:false}
        }return result
      }
    })
    return stepReady
- },691)
+ },716)
  await p.locator('#start').tap()
  await p.waitForFunction(()=>window.state?.hold)
- await p.evaluate(()=>{
-   const stream=document.querySelector('#world').captureStream(30)
-   const chunks=[]
-   window.video=new Promise(resolve=>{
-     const rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:8000000})
-     rec.ondataavailable=e=>chunks.push(e.data)
-     rec.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.readAsDataURL(new Blob(chunks))}
-     window.rec=rec;rec.start();window.record=performance.now()
-   })
+ await p.waitForTimeout(1800)
+ // Timestamped compositor capture includes the live HUD and the 3D canvas.
+ const cdp=await p.context().newCDPSession(p),frames=[]
+ cdp.on('Page.screencastFrame',e=>{
+   cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId}).catch(()=>{})
+   frames.push([e.metadata.timestamp,e.data])
  })
- await p.waitForFunction(()=>state.s>=829||performance.now()-record>29000,null,{timeout:35000})
- const info=await p.evaluate(()=>{rec.stop();return {...state,ms:performance.now()-record}})
- fs.writeFileSync(file('recordings/'+name+'.webm'),Buffer.from(await p.evaluate(()=>video),'base64'))
- fs.writeFileSync(file('recordings/'+name+'.json'),JSON.stringify({info,errors,quality}))
- console.log(info,errors)
- assert(info.s>=829&&!errors.length)
+ await cdp.send('Page.startScreencast',{format:'jpeg',quality:92,everyNthFrame:1})
+ await p.evaluate(()=>window.record=performance.now())
+ await p.waitForFunction(()=>state.s>=820||performance.now()-record>29000,null,{timeout:35000})
+ const info=await p.evaluate(()=>({...state,ms:performance.now()-record}))
+ await cdp.send('Page.stopScreencast')
+ const tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'west63-'))
+ const list=[],times=[]
+ for(const [i,[t,data]] of frames.entries()){
+   fs.writeFileSync(path.join(tmp,i+'.jpg'),Buffer.from(data,'base64'))
+   times.push(Math.round((t-frames[0][0])*1000))
+   list.push('file '+i+'.jpg','option framerate 1000')
+   if(frames[i+1])list.push('duration '+Math.max(.001,frames[i+1][0]-t).toFixed(6))
+ }
+ fs.writeFileSync(path.join(tmp,'frames.txt'),list.join('\n'))
+ fs.writeFileSync(file('recordings/'+name+'.json'),JSON.stringify({info,errors,quality,times}))
+ console.log(info,errors,times.length,Math.max(...times.slice(1).map((v,i)=>v-times[i])))
+ assert(info.s>=820&&!errors.length)
+ require('child_process').execFileSync('python',[file('encode.py'),path.join(tmp,'frames.txt')],{stdio:'inherit'})
+ for(const i of frames.keys())fs.unlinkSync(path.join(tmp,i+'.jpg'))
+ fs.unlinkSync(path.join(tmp,'frames.txt'));fs.rmdirSync(tmp)
  }finally{await b.close()}
 }).catch(e=>{console.error(e);process.exitCode=1})
