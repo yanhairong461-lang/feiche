@@ -70,3 +70,5 @@ P5：完善好友房间、插值预测、重连、满房6人和公网安全部�
 六车 ID 与声音在 web/dist/voices.js 对应。电动和能量车不用燃油换挡。录音逐条核对许可、原始下载地址、署名与试听，更新 verification/v5/LICENSES.md 和 sources.json。碰撞只消费权威事件，持续摩擦不得逐帧触发撞击。无背景音乐。
 
 运行 npm --prefix web test 和 npm --prefix web run test:rooms。历史测试覆盖 assistFor 只关闭旧漂移配置，完整历史对比应使用对应提交。综合辅助与四键三圈按 verification/arcade/README.md 验证，保留迟入弯、反打及无人操作负例。按 verification/v52/README.md 和 verification/v51/README.md 核对双指、松油、49% 与 50% 边界、抓地、四段轨迹及联机。六车混音见 verification/v5/README.md，旧触控脚本仅适用于 V5。区分自动化输入、桌面浏览器、手机真人试玩。
+
+每次交付《极速岛屿》开发版本，回复开头附上手机 Safari 可直接点击的当前版本试玩链接。先验证链接、版本和实际开赛流程，说明同一 Wi-Fi 条件及有效期。优先复用仍有效的入口，必要时沿用已授权的随机访问码临时局域网方式。不要改动旧版入口、防火墙或公网部署。无法提供时如实说明，不发过期地址。
