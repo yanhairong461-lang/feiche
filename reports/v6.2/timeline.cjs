@@ -41,14 +41,14 @@ require('./local.cjs')(async base=>{
      end?.call(this,r,s,c,...args)
      if(c.far===425&&c.isPerspectiveCamera){
       window.mem={...r.info.memory,programs:r.info.programs.length}
-      if(window.shot){window.shot=r.domElement.toDataURL('image/webp',.89)}
+      if(window.shot===true){window.shot=r.domElement.toDataURL('image/webp',.89)}
       if(!window.firstPaint){stamp('draw');window.firstPaint=true;requestAnimationFrame(()=>stamp('frame'))}
      }
     }
    })
   }
   await p.waitForTimeout(650)
-  await p.evaluate(()=>{window.firstPaint=false;window.events=[];performance.clearResourceTimings()})
+  await p.evaluate(()=>{window.firstPaint=false;if(document.getElementById('world').dataset.renderer){window.events=[];performance.clearResourceTimings()}})
   await p.locator('#enter').tap()
   await p.waitForFunction(()=>document.querySelector('#world').dataset.lineup==='111111'&&!document.querySelector('#start').disabled)
   await p.evaluate(()=>stamp('enabled'))

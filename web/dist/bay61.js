@@ -1,3 +1,4 @@
+import {asset} from './assets62.js'
 import * as T from 'three'
 // Scatter coordinates relative to the waterline, never the collision surface.
 const spurs=[
@@ -26,8 +27,8 @@ export function shelves(put,rocks,rand){
 export async function promontory(load,low,fx){
  const loader=new T.TextureLoader()
  const [src,map,light]=await Promise.all([load('coast61/'+(low?'shelf':'ledge')),
-   fx.normalMaps?loader.loadAsync('./assets/coast61/strata.png'):null,
-   loader.loadAsync('./assets/coast61/cavity.png')])
+   fx.normalMaps?loader.loadAsync(asset('./assets/coast61/strata.png')):null,
+   loader.loadAsync(asset('./assets/coast61/cavity.png'))])
  for(const t of [map,light])if(t){t.flipY=false;t.colorSpace=T.NoColorSpace}
  light.channel=1
  const stone=src.children[0]

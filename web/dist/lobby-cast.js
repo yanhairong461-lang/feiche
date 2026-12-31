@@ -1,3 +1,4 @@
+import {asset} from './assets62.js';
 import * as T from 'three';
 import {GLTFLoader} from './vendor/three/loaders/GLTFLoader.js';
 import {names} from './lineup.js';
@@ -261,7 +262,7 @@ function finalPair(driver,id){
 
 export async function buildPair(id,pilot,low=false){
   const loader=new GLTFLoader();
-  const load=path=>loader.loadAsync('./assets/'+path+'.glb').then(g=>g.scene);
+  const load=path=>loader.loadAsync(asset('./assets/'+path+'.glb')).then(g=>g.scene);
   const raw=pilot;
   const file=(raw?'pilot/':'v21/')+names[id];
   const [kart,driver]=await Promise.all([load(file+'_kart'+Number(low)),

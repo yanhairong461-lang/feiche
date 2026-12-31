@@ -1,3 +1,4 @@
+import {asset} from './assets62.js';
 import {clamp,mod,TRACK,RACERS} from './race.js';
 
 import {engines} from './voices.js';
@@ -130,7 +131,7 @@ export function createMixer(ctx,destination=ctx.destination){
   const pending=[],missing=[];
   let master=.86;
   function record(key,install){
-    pending.push(fetch(new URL('./assets/audio5/'+key+'.wav',import.meta.url))
+    pending.push(fetch(new URL(asset('./assets/audio5/'+key+'.wav'),import.meta.url))
       .then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
       .then(data=>ctx.decodeAudioData(data)).then(install)
       .catch(()=>{missing.push(key);console.warn('Missing engine layer',key)}));
@@ -374,6 +375,7 @@ export function raceAudio(button){
   };
 
   let active;
+  play.preload=()=>mixer?.ready||Promise.resolve([]);
   play.stopPreview=()=>{
     if(!active)return;
     const t=context.currentTime;

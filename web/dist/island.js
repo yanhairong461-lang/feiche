@@ -1,3 +1,4 @@
+import {asset} from './assets62.js';
 import {bayGrade} from './grade61.js'
 import * as T from 'three';
 import {look61} from './look61.js';
@@ -580,9 +581,27 @@ function waterfallSpray(scene,time,mobile){
   scene.add(mist);
 }
 
-export async function createIslandRenderer(canvas){
+// Only the single playable track is staged. Transfer ownership on use.
+let staged,expiry;
+function model(loader,name){
+  return loader.loadAsync(asset('./assets/'+name+'.glb')).then(g=>g.scene);
+}
+export function stageCore(){
+  if(staged)return staged;
   const loader=new GLTFLoader();
-  const load=name=>loader.loadAsync('./assets/'+name+'.glb').then(result=>result.scene);
+  const job=Promise.all([model(loader,'windmill_mountain'),model(loader,'garden'),
+    new T.TextureLoader().loadAsync(asset('./assets/limestone.png'))]);
+  staged=job;
+  job.then(()=>{if(staged===job)expiry=setTimeout(()=>{staged=null},45000)},
+           ()=>{if(staged===job)staged=null});
+  return job;
+}
+export async function createIslandRenderer(canvas){
+  performance.mark('islandBegin')
+  const core=stageCore();
+  clearTimeout(expiry);staged=null;
+  const loader=new GLTFLoader();
+  const load=name=>model(loader,name);
   const legacy=()=>load(models[0]);
   const oldRoster=new URLSearchParams(location.search).get('fleet')==='legacy';
   const roster=models.map((name,id)=>{
@@ -604,9 +623,13 @@ export async function createIslandRenderer(canvas){
   const mobile=lite||quality==='mobile'||(quality!=='high'&&(/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&navigator.platform==='MacIntel'));
   const edition=new URLSearchParams(location.search).get('coast');
   const sampleCoast=edition==='v3'||edition==='v6';
-  const [island,gardens,rock,...racers]=await Promise.all([
-    load('windmill_mountain'),load('garden'),
-    new T.TextureLoader().loadAsync('./assets/limestone.png'),...roster]);
+  const bayModule=sampleCoast?(edition==='v6'?import('./coast6.js'):import('./coast3.js')):null;
+  const coastTask=edition==='v6'&&bayModule&&(mobile||quality==='high')?
+    bayModule.then(m=>m.coastKit(load,mobile,look61(mobile?(lite?'performance':'mobile'):'high'))).catch(e=>{console.warn('coast fallback',e);return null}):null;
+  const [[island,gardens,rock],...racers]=await Promise.all([core,...roster]);
+  if(!island.getObjectByName('Road_Surface_and_Markings')?.geometry?.index?.count||
+    !TRACK.checks.length||!TRACK.half||racers.length!==6)throw Error('赛道数据不完整');
+  performance.mark('modelsReady');
   if(racers[0].userData.pilot)canvas.dataset.fleet='pilot';
   if(racers[1].userData.mika)canvas.dataset.mika='pilot';
   if(racers[2].userData.shanshan)canvas.dataset.shanshan='pilot';
@@ -622,9 +645,10 @@ export async function createIslandRenderer(canvas){
   const balanced=integrated&&quality!=='high'&&!mobile;
   canvas.dataset.quality=lite?'performance':mobile?'mobile':balanced?'balanced':'high';
   const fx=edition==='v6'?look61(canvas.dataset.quality):null;
-  const coast=sampleCoast?await (edition==='v6'?import('./coast6.js'):import('./coast3.js')).then(m=>m.coastKit(load,mobile||balanced,fx))
+  const coast=coastTask?await coastTask:sampleCoast?await bayModule.then(m=>m.coastKit(load,mobile||balanced,fx))
     .catch(e=>{console.warn('coast fallback',e);return null}):null;
   if(sampleCoast)canvas.dataset.coast=coast?edition:'fallback';
+  performance.mark('coastReady');
   const sparks=cinders();
   const present=film(renderer,mobile||balanced,fx);
   renderer.shadowMap.enabled=true;
@@ -692,10 +716,12 @@ export async function createIslandRenderer(canvas){
     coast.localSea.value=local.texture
   }
   ocean.visible=true;
+  performance.mark('probeStart');
   const general=roadLight(renderer,scene,sky,mobile);
   const coastal=fx?.hdriLighting&&cape&&gl.getExtension('EXT_color_buffer_float')?roadLight(renderer,scene,sky,mobile,true):general;
   if(fx)canvas.dataset.probe=coastal===general?'base':'fp16';
   scene.environment=general;
+  performance.mark('probeEnd');
   // Compile the main-pass variants after the environment is available.
   // The cube probes use different output formats and cannot warm these.
   if(edition==='v6'&&coast&&mobile){
@@ -722,6 +748,7 @@ export async function createIslandRenderer(canvas){
       if(view===camera)drawn|=1<<id;
     };
   }));
+  performance.mark('sceneBuilt');
   canvas.dataset.readyMs=String(Math.round(performance.now()));
   const preview={s:9,lat:0,steer:0,boost:0};
   const focus=new T.Vector3();
@@ -729,6 +756,26 @@ export async function createIslandRenderer(canvas){
   let trailing=false;
   let fieldOfView=58,bank=0;
   return {
+    async preheat(grid){
+      // Compile and draw the actual grid before the server may start the clock.
+      await renderer.compileAsync(scene,camera);
+      performance.mark('shadersReady');
+      this.render(grid,grid.selected,false,0,0);
+      if(gl.isContextLost())throw Error('设备图形上下文已丢失');
+      const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+      gl.flush();
+      if(fence)try{
+        const deadline=performance.now()+15000;
+        while(true){
+          const status=gl.clientWaitSync(fence,0,0);
+          if(status===gl.CONDITION_SATISFIED||status===gl.ALREADY_SIGNALED)break;
+          if(status===gl.WAIT_FAILED||performance.now()>deadline)throw Error('起跑画面初始化失败');
+          await new Promise(resolve=>setTimeout(resolve,12));
+        }
+      }finally{gl.deleteSync(fence)}
+      performance.mark('gridReady');
+      trailing=false;fieldOfView=58;bank=0;
+    },
     render(race,selected,home,t,dt){
       const width=canvas.clientWidth,height=canvas.clientHeight;
       const scale=Math.min(devicePixelRatio||1,lite?1.15:mobile?1.5:balanced?1.8:2,Math.sqrt((lite?430000:mobile?740000:2100000)/(width*height)));

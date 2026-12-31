@@ -1,3 +1,4 @@
+import {asset} from './assets62.js'
 // Race-only west bay, 705–805 m. No camera or simulation writes.
 import * as T from 'three'
 import {bayMirror} from './mirror61.js'
@@ -12,7 +13,7 @@ const rand=i=>T.MathUtils.euclideanModulo(Math.sin(i*71.7+12.31)*5311,1)
 export async function coastKit(load,low,fx=look61(low?'mobile':'high')){
  const tex=new T.TextureLoader()
  const [ledge,buildings,scan,albedo,relief]=await Promise.all([promontory(load,low,fx),load('coast6/'+(low?'lite':'full')),load('coast6/'+(low?'low':'near')),
-   tex.loadAsync('./assets/coast3/color_ao.webp'),tex.loadAsync('./assets/coast3/normal_rough.webp')])
+   tex.loadAsync(asset('./assets/coast3/color_ao.webp')),tex.loadAsync(asset('./assets/coast3/normal_rough.webp'))])
  albedo.colorSpace=T.SRGBColorSpace
  albedo.anisotropy=relief.anisotropy=low?2:4
  const weight={value:1},uniforms={capeColor:{value:albedo},capeDetail:{value:relief},capeMix:weight}

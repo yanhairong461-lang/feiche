@@ -1,3 +1,4 @@
+import {asset} from './assets62.js';
 import {touchSteer} from './touch-steer.js';
 import {command as neutral,readControls} from './commands.js';
 import {duration,minimum} from './nitro.js';
@@ -70,13 +71,21 @@ const preview=new Image();
 preview.alt='';preview.id='coursePreview';preview.decoding='async';
 canvas.after(preview);
 function previewMap(){
-  if(!preview.src)preview.src='./assets/'+TRACK.id+'.webp?v=62';
+  if(!preview.src)preview.src=asset('./assets/'+TRACK.id+'.webp');
   return preview.decode().catch(()=>{});
 }
 let visit=0;
 const paint=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
 const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1100}):setTimeout(fn,250);
 idle(previewMap);
+function stageDefault(){
+  if(ready||document.hidden||new URLSearchParams(location.search).get('renderer')==='classic')return;
+  const net=navigator.connection;
+  if(net?.saveData||['slow-2g','2g','3g'].includes(net?.effectiveType)||navigator.deviceMemory<4||navigator.hardwareConcurrency<4)return;
+  if(!$('stage').dataset.driver){setTimeout(stageDefault,160);return}
+  idle(()=>{if(!ready&&!document.hidden)import('./island.js').then(m=>{if(!ready)return m.stageCore()}).catch(console.warn)});
+}
+setTimeout(stageDefault,300);
 function clearInput(){
   keys.clear();
   pedals.clear();touchArrows.clear();owner=null;
@@ -95,14 +104,21 @@ function screen(name){
   home.dataset.page=name;
   $('pageTitle').textContent={course:'选择赛道',lobby:''}[name];
 }
-let ready;
+let ready,loopStarted=false;
 async function prepare(){
-  ready??=startRenderer();
+  const task=ready??=startRenderer();
   try{
-    await ready;
+    await task;
     return true;
   }catch(error){
-    safe(()=>{throw error});
+    console.warn('赛道加载失败',error);
+    if(task===ready){
+      ready=null;
+      if(canvas.getContext('webgl2'))canvas.getContext('webgl2').getExtension('WEBGL_lose_context')?.loseContext();
+      const next=canvas.cloneNode(false);
+      for(const k of Object.keys(next.dataset))delete next.dataset[k];
+      canvas.replaceWith(next);canvas=next;renderer=null;
+    }
     return false;
   }
 }
@@ -127,6 +143,9 @@ $('enter').onclick=async()=>{
     format(practice);
     $('start').disabled=false;
     performance.mark('courseReady');
+  }else if(current()){
+    $('start').firstChild.nodeValue='加载失败 · 点此重试 ';
+    $('start').disabled=false;
   }
 };
 function format(solo){
@@ -148,7 +167,7 @@ function begin(){
   }
 $('rank').nextElementSibling.textContent=practice?'/1':'/6';
 updateHUD();scene='race';paused=false;handledFinish=false;clearInput();accumulator=0;renderer.eye=null;renderer.target=null;home.classList.add('hidden');ui.classList.remove('hidden');modal.classList.add('hidden');try{localStorage.setItem('turbo-selected',String(selected));}catch{};}
-$('start').addEventListener('click',begin);
+$('start').addEventListener('click',()=>renderer?begin():$('enter').click());
 function back(){format(false);screen('lobby');rooms.close();online=false;$('roomModal').classList.add('hidden');scene='home';paused=false;clearInput();modal.classList.add('hidden');ui.classList.add('hidden');home.classList.remove('hidden');renderer.eye=null;}
 $('back').onclick=back;$('restart').onclick=begin;
 $('pause').onclick=()=>{if(scene==='race'&&race.phase!=='finished'){if(online){$('modalTitle').textContent='联机比赛继续进行';$('modalText').textContent='联机无法暂停全场。可以返回车库退出房间，或关闭提示继续驾驶。';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');clearInput();return;}paused=true;clearInput();$('modalTitle').textContent='比赛暂停';$('modalText').textContent='准备好继续了吗？';$('results').replaceChildren();$('resume').classList.remove('hidden');modal.classList.remove('hidden');}};
@@ -340,7 +359,7 @@ function frame(now){let dt=Math.min(.25,(now-last)/1000||.016);last=now;const t=
   if(race.phase==='finished')finish();
  }
  sound(race,scene==='race'&&!paused&&!handledFinish&&modal.classList.contains('hidden'));
- if(scene!=='home'||home.dataset.page!=='lobby')renderer.render(race,selected,scene==='home',t,dt);requestAnimationFrame(frame);
+ if(renderer&&(scene!=='home'||home.dataset.page!=='lobby'))renderer.render(race,selected,scene==='home',t,dt);requestAnimationFrame(frame);
 }
 const roomModal=$('roomModal');
 const roomStatus=$('roomStatus');
@@ -365,9 +384,11 @@ async function startRenderer(){
     try {
       const {createIslandRenderer} = await import('./island.js');
       renderer = await createIslandRenderer(canvas);
+      await renderer.preheat(new RaceSimulation(selected));
       if(home.dataset.page==='course')renderer.render(race,selected,true,0,0);
       canvas.dataset.renderer='p1';
     } catch(error) {
+      if(canvas.getContext('webgl2'))throw error;
       console.warn('高清资源加载失败，切换到基础渲染',error);
       // WebGL1 cannot acquire a canvas that has already created a WebGL2 context.
       const replacement=canvas.cloneNode(false);
@@ -382,7 +403,7 @@ async function startRenderer(){
     canvas.dataset.renderer='classic';
   }
   $('loading').classList.add('hidden');
-  requestAnimationFrame(frame);
+  if(!loopStarted){loopStarted=true;requestAnimationFrame(frame)}
 }
 $('loading').classList.add('hidden');
 if(new URLSearchParams(location.search).has('bench')){
