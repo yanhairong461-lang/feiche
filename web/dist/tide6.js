@@ -31,6 +31,7 @@ export function shore(rocks){
 }
 // R signed bed depth, G distance to impact basin, B stone fraction, A lee shadow.
 // Each cell spans 0.5 m. The same bathymetry drives refraction and the surf.
+const banks=[[-71.6,75.6,6.3,3.8],[-82.8,85.2,4.7,3.8],[-63.6,55.2,4.8,3.2],[-35.6,82.4,5.6,3.4],[-27,94,4.2,2.4]]
 function sculpt(buf,n){
  const sat=x=>Math.min(1,Math.max(0,x))
  for(let k=0;k<buf.length;k+=4){
@@ -45,12 +46,58 @@ function sculpt(buf,n){
    depth+=.22*bar-.62*reef
    // Steeper bed beneath falling water, with small lee-side sandbanks.
    depth=Math.max(.12,depth,1.82-.66*impact)
+   // Eroded shoals. Heights in metres relative to the calm sea plane.
+   if(z>42&&z<111&&x<0){
+     for(const [cx,cz,a,b] of banks){
+       if(Math.abs(x-cx)>a*1.8||Math.abs(z-cz)>b*1.8)continue
+       const u=(x-cx)/a,v=(z-cz)/b
+       depth=Math.min(depth,.58*(u*u+v*v+.42*u*v)-.41+.085*bar+.085*rip)
+     }
+   }
    const shade=sat((1.65-shelf)*.29)
    buf[k]=Math.round(sat((depth+1)/14)*255)
    buf[k+2]=Math.round(255*reef)
    buf[k+3]=Math.round(255*shade)
  }
 }
+// Exposed part of the same heightfield. Submerged continuations are traced
+// analytically in the sea material to avoid a second transparent scene pass.
+export function sandbanks(root,map,clock,amount,atlas){
+ const vertices=[],indices=[],pixels=map.image.data
+ for(const [x,z,w,d] of banks){
+   const m=Math.ceil(w*3),n=Math.ceil(d*3),base=vertices.length/3
+   for(let j=0;j<=2*n;j++)for(let i=0;i<=2*m;i++){
+     const ix=Math.round((x+154)*2)+i-m,iz=Math.round((z+54)*2)+j-n
+     const depth=pixels[(iz*512+ix)*4]*14/255-1
+     const edge=i===0||j===0||i===2*m||j===2*n
+     const k=vertices.length/3
+     vertices.push(ix*.5-154,-.21-(edge?1:depth),iz*.5-54)
+     if(i&&j)indices.push(k-2*m-2,k-1,k,k,k-2*m-1,k-2*m-2)
+   }
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+ geo.setIndex(indices);geo.computeVertexNormals()
+ const mat=new T.ShaderMaterial({
+   uniforms:{clock,amount,atlas:{value:atlas}},
+   vertexShader:`varying vec3 P,N;
+     void main(){P=position;N=normal;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
+   fragmentShader:`varying vec3 P,N;uniform float clock,amount;uniform sampler2D atlas;
+     void main(){
+       if(amount<fract(dot(gl_FragCoord.xy,vec2(.237,.673))))discard;
+       vec3 grain=texture2D(atlas,P.xz*.16).rgb;
+       float swash=sin(dot(P.xz,vec2(.49,.34))-1.63*clock+grain.b*.45);
+       float wet=1.-smoothstep(-.14,.18,P.y-.1*swash+.043*grain.b);
+       float key=clamp(dot(normalize(N),normalize(vec3(-77.,113.,66.))),.0,1.);
+       vec3 beach=mix(vec3(.99,.781,.437),vec3(.60,.396,.205),wet)*(.59+.49*key+.12*grain.g);
+       gl_FragColor=vec4(beach,1.);
+       #include <colorspace_fragment>
+     }`
+ })
+ const mesh=new T.Mesh(geo,mat)
+ mesh.name='tidal_sandbars';root.add(mesh)
+}
+
 export function tide(mat,amount,depth,low,mirror,localSea,fx,atlas){
  const prev=mat.onBeforeCompile
  mat.customProgramCacheKey=()=>fx.lite?'swell-lite':low?'swell-m':'swell-h'
@@ -95,7 +142,36 @@ export function tide(mat,amount,depth,low,mirror,localSea,fx,atlas){
       vec3 sea=mix(vec3(.006,.535,.544),vec3(.002,.174,.438),1.-exp(-column*.22));
       vec3 thru=exp(-vec3(1.93,.76,.56)*column);
       vec3 sand63=vec3(.96,.755,.425);
-      // FLOOR
+      // Refract into the *bottom* field, not a screen-space copy of the road.
+      vec3 ray63=refract(-V63,norm,.7519);
+      vec2 offset63=ray63.xz/max(.44,-ray63.y);
+      vec2 hit63=q+offset63*min(3.8,column);
+      vec4 floor63=bed63(hit63);
+      ${low?'':`
+        float corrected=clamp(floor63.r*14.-1.+waveHeight,0.,3.8);
+        hit63=q+offset63*mix(min(3.8,column),corrected,.68);
+        floor63=bed63(hit63);
+      `}
+      float below=max(.0,floor63.r*14.-1.+waveHeight);
+      float path63=mix(column,below,1.-smoothstep(1.5,4.,column))/max(.55,-ray63.y);
+      thru=exp(-vec3(2.25,.94,.75)*path63);
+      vec4 grains=texture2D(waves63,hit63*vec2(.061,.082));
+      float ripples63=sin(dot(hit63,vec2(3.2,6.7))+4.*grains.g+sin(hit63.x*1.2));
+      sand63*=.96+.12*grains.b+.048*ripples63;
+      float stone63=smoothstep(.29,.76,floor63.b+.5*(grains.b-.5));
+      vec3 rock63=mix(vec3(.074,.126,.133),vec3(.47,.42,.345),grains.r);
+      sand63=mix(sand63,rock63,stone63);
+      ${low?'':`
+        vec2 slope63=vec2(bed63(hit63+vec2(.5,0.)).r,bed63(hit63+vec2(0.,.5)).r)-floor63.rr;
+        sand63*=clamp(dot(sun63,normalize(vec3(28.*slope63.x,1.,28.*slope63.y)))+.24,.43,1.22);
+      `}
+      ${fx.lite?'':`
+        vec2 lightUV=(hit63-sun63.xz*below*.61)*.069;
+        float focusA=texture2D(waves63,lightUV+.031*wind.rg+vec2(.016,-.026)*clock).a;
+        float focusB=texture2D(waves63,mat2(.85,.65,-.65,.85)*lightUV+.04*chop.gr+vec2(-.022,.011)*clock).a;
+        float lit63=(1.-ground.a)*smoothstep(.03,.28,below)*exp(-.57*below);
+        sand63+=vec3(.58,.89,.68)*lit63*(.65*min(focusA,focusB)+.52*(focusA+focusB));
+      `}
       sea=mix(sea,sand63,thru);
       sea*=1.-.33*ground.a;
       sea=mix(sea,reflected63,fresnel63);
