@@ -1,8 +1,9 @@
+const hold=Number(process.argv[2]||100),extended=hold!==100
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('fs')
 require('./local.cjs')(async url=>{
  const b=await chromium.launch({channel:'chrome'})
  const p=await b.newPage({viewport:{width:390,height:712},isMobile:true,hasTouch:true})
- const errors=[],result={errors},messages=[]
+ const errors=[],result={errors,hold},messages=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('websocket',s=>s.on('framesent',e=>messages.push(JSON.parse(e.payload).type)))
  try{
@@ -34,15 +35,26 @@ require('./local.cjs')(async url=>{
   await p.waitForFunction(()=>document.querySelector('#drift').classList.contains('active'))
   result.input=await p.evaluate(()=>['right','drift','throttle'].map(k=>document.getElementById(k).classList.contains('active')))
   assert.deepEqual(result.input,[true,true,false])
-  await p.waitForTimeout(100)
+  await p.waitForTimeout(hold)
   result.beforeReturn=await p.locator('#callout').innerText()
   await touch('touchMove',[right,gas])
+  await p.waitForTimeout(150)
+  result.afterReturn=await p.evaluate(()=>['callout','speed','right','drift','throttle'].map(k=>[k,document.getElementById(k).innerText,document.getElementById(k).className]))
+  if(extended&&/冲出赛道|救援中/.test(result.beforeReturn)){
+    assert(result.afterReturn.slice(2).every(r=>!r[2].includes('active')))
+    result.rescueCleared=true
+    await touch('touchEnd',[])
+    await p.waitForFunction(()=>document.querySelector('#callout').textContent.includes('重新给油'),null,{timeout:6000})
+    result.rescueComplete=await p.locator('#callout').innerText()
+    await touch('touchStart',[gas])
+    result.freshTouch=true
+  }
   await p.waitForFunction(()=>document.querySelector('#throttle').classList.contains('active'),null,{timeout:1800})
-  result.returned=true
+  result.returned=!result.rescueCleared
   await touch('touchEnd',[]);await touch('touchStart',[boost]);await touch('touchEnd',[])
-  await p.screenshot({path:__dirname+'/solo.jpg'})
+  await p.screenshot({path:__dirname+(extended?'/long.jpg':'/solo.jpg')})
   await p.locator('#pause').tap();await p.locator('#back').tap()
   await p.waitForSelector('#home[data-page="lobby"]')
   assert.deepEqual(errors,[]);console.log('PASS',result)
- }finally{fs.writeFileSync(__dirname+'/failure.json',JSON.stringify(result,null,2));await b.close()}
+ }finally{fs.writeFileSync(__dirname+(extended?'/long.json':'/failure.json'),JSON.stringify(result,null,2));await b.close()}
 }).catch(e=>{console.error(e);process.exitCode=1})

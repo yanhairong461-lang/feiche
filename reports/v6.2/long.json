@@ -1,0 +1,43 @@
+{
+  "errors": [],
+  "hold": 350,
+  "failClosed": true,
+  "retry": true,
+  "input": [
+    true,
+    true,
+    false
+  ],
+  "beforeReturn": "冲出赛道",
+  "afterReturn": [
+    [
+      "callout",
+      "冲出赛道",
+      "callout"
+    ],
+    [
+      "speed",
+      "29",
+      ""
+    ],
+    [
+      "right",
+      "❯",
+      ""
+    ],
+    [
+      "drift",
+      "↝\n漂移",
+      "drive-button"
+    ],
+    [
+      "throttle",
+      "油门\n按住",
+      "pedal"
+    ]
+  ],
+  "rescueCleared": true,
+  "rescueComplete": "已救援 · 重新给油",
+  "freshTouch": true,
+  "returned": false
+}

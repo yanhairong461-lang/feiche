@@ -433,7 +433,7 @@ function launch(d){
  updateHUD();scene='race';paused=false;handledFinish=false;sendClock=0;clearInput();
  renderer.eye=null;renderer.target=null;
  roomModal.classList.add('hidden');home.classList.add('hidden');ui.classList.remove('hidden');
- modal.classList.add('hidden');$('restart').classList.add('hidden');
+ modal.classList.add('hidden');$('restart').classList.toggle('hidden',roomView?.phase!=='finished'||rooms.host!==rooms.peer);
 }
 function accept(d){
  playback.push(d);
