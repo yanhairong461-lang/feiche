@@ -67,7 +67,6 @@ RACERS.forEach((driver,index)=>{
 });
 try{let saved=Number(localStorage.getItem('turbo-selected'));if(Number.isInteger(saved)&&saved>=0&&saved<6)selected=saved;}catch{}
 selectRacer(selected);
-openStage();
 const preview=new Image();
 preview.alt='';preview.id='coursePreview';preview.decoding='async';
 canvas.after(preview);
@@ -80,10 +79,10 @@ const paint=()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFram
 const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1100}):setTimeout(fn,250);
 idle(previewMap);
 function stageDefault(){
-  if(ready||document.hidden||new URLSearchParams(location.search).get('renderer')==='classic')return;
+  if(ready||rooms.session||document.hidden||new URLSearchParams(location.search).get('renderer')==='classic')return;
   const net=navigator.connection;
   if(net?.saveData||['slow-2g','2g','3g'].includes(net?.effectiveType)||navigator.deviceMemory<4||navigator.hardwareConcurrency<4)return;
-  if(!$('stage').dataset.driver){setTimeout(stageDefault,160);return}
+  if($('stage').dataset.driver===undefined){setTimeout(stageDefault,110);return}
   idle(()=>{if(!ready&&!document.hidden)import('./island.js').then(m=>{if(!ready)return m.stageCore()}).catch(console.warn)});
 }
 setTimeout(stageDefault,300);
@@ -404,21 +403,21 @@ function showRoom(d){
  if(lost.length)netState.textContent=lost.map(p=>p.name+' · '+labels[p.status]).join('　');
  const mine=d.players.find(p=>p.peer===rooms.peer);
  if(!mine)return;
- if(!online&&showroom)closeStage();
+ if(!online)closeStage();
  $('roomCode').value=d.code;$('roomPeople').replaceChildren();
  for(const p of d.players){
    const row=document.createElement('div');row.className='result';
    row.textContent=p.name+(p.peer===rooms.peer?'（你）':'')+(p.peer===d.host?' · 房主':'')+'　'+labels[p.status];
    $('roomPeople').append(row);
  }
- roomStatus.textContent='房间码 '+d.code+' · 风车海岛 · '+d.players.length+'/6 真人';
+ roomStatus.textContent=mine.status==='error'?'资源加载异常，请刷新后重新加入。':'房间码 '+d.code+' · 风车海岛 · '+d.players.length+'/6 真人';
  $('launchRoom').classList.toggle('hidden',d.host!==rooms.peer||d.active);
  $('launchRoom').disabled=d.players.length<2||d.players.some(p=>p.status!=='ready');
  if(mine.status==='loading')roomPrepare(d);
  if(!d.active){
    roomModal.classList.remove('hidden');
    if(online){
-     online=false;scene='home';clearInput();format(false);handledFinish=false;
+     netState.hidden=true;online=false;scene='home';clearInput();format(false);handledFinish=false;
      ui.classList.add('hidden');home.classList.remove('hidden');modal.classList.add('hidden');
      roomModal.classList.remove('hidden');
    }
@@ -509,7 +508,7 @@ $('loading').classList.add('hidden');
 if(rooms.restore()){
   roomModal.classList.remove('hidden');
   roomButtons(true);
-}
+}else openStage();
 if(new URLSearchParams(location.search).has('bench')){
 
   import('./measure.js').catch(console.warn);

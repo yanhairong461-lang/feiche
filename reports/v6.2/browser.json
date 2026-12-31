@@ -2,44 +2,61 @@
   "errors": [],
   "loads": [
     {
-      "driver": 5,
-      "start": 1798676261849,
-      "at": 1798676261799,
+      "driver": 4,
+      "start": 1798676702191,
+      "at": 1798676702134,
       "elapsed": 0.4833333333333333,
       "roster": "111111"
     },
     {
-      "driver": 4,
-      "start": 1798676261849,
-      "at": 1798676261799,
+      "driver": 5,
+      "start": 1798676702188,
+      "at": 1798676702134,
       "elapsed": 0.4833333333333333,
       "roster": "111111"
     }
   ],
   "snapshots": [
     {
-      "peer": "937de5e13984",
+      "peer": "2f92c4c0aa4c",
       "id": 5,
-      "elapsed": 0.55,
-      "s": -10.40092615249449,
+      "elapsed": 0.5333333333333333,
+      "s": -10.5133,
       "people": 2
     },
     {
-      "peer": "937de5e13984",
+      "peer": "2f92c4c0aa4c",
       "id": 5,
-      "elapsed": 3.649999999999992,
-      "s": 10.779159704643982,
+      "elapsed": 3.6166666666666587,
+      "s": 11.3655,
       "people": 2
     },
     {
-      "peer": "937de5e13984",
+      "peer": "2f92c4c0aa4c",
       "id": 5,
-      "elapsed": 7.14999999999998,
-      "s": 28.700271153131148,
+      "elapsed": 6.483333333333316,
+      "s": 27.1933,
       "people": 2
     }
   ],
-  "gap": 0,
-  "backMs": 37,
+  "gap": 3,
+  "backMs": 36,
+  "loadedAfterRefresh": {
+    "fleet": "pilot",
+    "mika": "pilot",
+    "shanshan": "pilot",
+    "gulu": "pilot",
+    "shidun": "pilot",
+    "paopao": "pilot",
+    "engine": "three.js r175",
+    "quality": "mobile",
+    "coast": "v6",
+    "probe": "fp16",
+    "lineup": "111111",
+    "car": "pilot",
+    "huobao": "pilot",
+    "readyMs": "1879",
+    "renderer": "p1"
+  },
   "migration": true
 }

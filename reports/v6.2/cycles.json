@@ -1,0 +1,62 @@
+[
+  {
+    "iteration": 1,
+    "live": 0,
+    "heapUsed": 10090176,
+    "rss": 67334144
+  },
+  {
+    "iteration": 2,
+    "live": 0,
+    "heapUsed": 10609536,
+    "rss": 68222976
+  },
+  {
+    "iteration": 3,
+    "live": 0,
+    "heapUsed": 10718056,
+    "rss": 67751936
+  },
+  {
+    "iteration": 4,
+    "live": 0,
+    "heapUsed": 10751176,
+    "rss": 68083712
+  },
+  {
+    "iteration": 5,
+    "live": 0,
+    "heapUsed": 10814728,
+    "rss": 67952640
+  },
+  {
+    "iteration": 6,
+    "live": 0,
+    "heapUsed": 10839344,
+    "rss": 68616192
+  },
+  {
+    "iteration": 7,
+    "live": 0,
+    "heapUsed": 10855992,
+    "rss": 68534272
+  },
+  {
+    "iteration": 8,
+    "live": 0,
+    "heapUsed": 10863896,
+    "rss": 68759552
+  },
+  {
+    "iteration": 9,
+    "live": 0,
+    "heapUsed": 10883384,
+    "rss": 68644864
+  },
+  {
+    "iteration": 10,
+    "live": 0,
+    "heapUsed": 10894336,
+    "rss": 68845568
+  }
+]

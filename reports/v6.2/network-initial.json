@@ -1,0 +1,53 @@
+[
+  {
+    "ms": 50,
+    "jitter": 8,
+    "loss": 0.01,
+    "datagrams": 680,
+    "dropped": 8,
+    "seconds": 3,
+    "restore": 232,
+    "avgRTT": 71.964,
+    "p95RTT": 139,
+    "equal": 77,
+    "receiveLag": 56.104,
+    "samples": 77,
+    "avgError": 1.004,
+    "p95Error": 2.472,
+    "staleRejected": true
+  },
+  {
+    "ms": 100,
+    "jitter": 27,
+    "loss": 0.03,
+    "datagrams": 680,
+    "dropped": 19,
+    "seconds": 5,
+    "restore": 388,
+    "avgRTT": 174,
+    "p95RTT": 357,
+    "equal": 73,
+    "receiveLag": 113.452,
+    "samples": 71,
+    "avgError": 1.023,
+    "p95Error": 4.839,
+    "staleRejected": true
+  },
+  {
+    "ms": 200,
+    "jitter": 48,
+    "loss": 0.05,
+    "datagrams": 691,
+    "dropped": 33,
+    "seconds": 10,
+    "restore": 733,
+    "avgRTT": 403.926,
+    "p95RTT": 604,
+    "equal": 72,
+    "receiveLag": 312.597,
+    "samples": 73,
+    "avgError": 4.706,
+    "p95Error": 10.821,
+    "staleRejected": true
+  }
+]

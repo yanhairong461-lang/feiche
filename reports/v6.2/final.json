@@ -1,0 +1,2006 @@
+[
+  {
+    "mode": "cold",
+    "summary": {
+      "bitmap": {
+        "from": -1672,
+        "to": 4046,
+        "calls": 74,
+        "total": 1252.8999999761581
+      },
+      "parse": {
+        "from": -765,
+        "to": 4046,
+        "calls": 21,
+        "total": 771.5999995470047
+      },
+      "enter": {
+        "from": 0,
+        "to": 0,
+        "calls": 1,
+        "total": 0
+      },
+      "enterPaint": {
+        "from": 26,
+        "to": 26,
+        "calls": 1,
+        "total": 0
+      },
+      "texImage2D": {
+        "from": 167,
+        "to": 2319,
+        "calls": 37,
+        "total": 0.30000007152557373
+      },
+      "compileShader": {
+        "from": 328,
+        "to": 3984,
+        "calls": 140,
+        "total": 0.5000001192092896
+      },
+      "linkProgram": {
+        "from": 328,
+        "to": 3984,
+        "calls": 70,
+        "total": 0.6000001430511475
+      },
+      "getProgramParameter": {
+        "from": 341,
+        "to": 4012,
+        "calls": 3558,
+        "total": 13.499999403953552
+      },
+      "texStorage2D": {
+        "from": 495,
+        "to": 4012,
+        "calls": 45,
+        "total": 0
+      },
+      "texSubImage2D": {
+        "from": 495,
+        "to": 4012,
+        "calls": 45,
+        "total": 53.19999969005585
+      },
+      "draw": {
+        "from": 4013,
+        "to": 4013,
+        "calls": 1,
+        "total": 0
+      },
+      "frame": {
+        "from": 4013,
+        "to": 4013,
+        "calls": 1,
+        "total": 0
+      },
+      "enabled": {
+        "from": 4141,
+        "to": 4141,
+        "calls": 1,
+        "total": 0
+      },
+      "start": {
+        "from": 4190,
+        "to": 4190,
+        "calls": 1,
+        "total": 0
+      },
+      "startPaint": {
+        "from": 4247,
+        "to": 4247,
+        "calls": 1,
+        "total": 0
+      },
+      "drive": {
+        "from": 7234,
+        "to": 7234,
+        "calls": 1,
+        "total": 0
+      }
+    },
+    "files": [
+      [
+        "/style.css",
+        -3200,
+        -3193,
+        13318,
+        13018
+      ],
+      [
+        "/race-ui.css",
+        -3200,
+        -3192,
+        9113,
+        8813
+      ],
+      [
+        "/lobby.css",
+        -3200,
+        -3191,
+        5617,
+        5317
+      ],
+      [
+        "/game.js",
+        -3200,
+        -3191,
+        25599,
+        25299
+      ],
+      [
+        "/assets62.js",
+        -3189,
+        -3187,
+        2054,
+        1754
+      ],
+      [
+        "/touch-steer.js",
+        -3189,
+        -3185,
+        1123,
+        823
+      ],
+      [
+        "/commands.js",
+        -3188,
+        -3185,
+        1320,
+        1020
+      ],
+      [
+        "/nitro.js",
+        -3188,
+        -3185,
+        1280,
+        980
+      ],
+      [
+        "/race.js",
+        -3188,
+        -3184,
+        15519,
+        15219
+      ],
+      [
+        "/engine-audio.js",
+        -3188,
+        -3183,
+        17835,
+        17535
+      ],
+      [
+        "/render.js",
+        -3188,
+        -3184,
+        31197,
+        30897
+      ],
+      [
+        "/sync62.js",
+        -3188,
+        -3183,
+        3092,
+        2792
+      ],
+      [
+        "/rooms.js",
+        -3188,
+        -3183,
+        4624,
+        4324
+      ],
+      [
+        "/drift-assist.js",
+        -3180,
+        -3179,
+        3955,
+        3655
+      ],
+      [
+        "/course.js",
+        -3180,
+        -3178,
+        2954,
+        2654
+      ],
+      [
+        "/contacts.js",
+        -3180,
+        -3178,
+        3863,
+        3563
+      ],
+      [
+        "/handling.js",
+        -3180,
+        -3178,
+        10539,
+        10239
+      ],
+      [
+        "/voices.js",
+        -3180,
+        -3178,
+        1716,
+        1416
+      ],
+      [
+        "/lobby.js",
+        -3167,
+        -3165,
+        12305,
+        12005
+      ],
+      [
+        "/assets/lobby/pilot.webp",
+        -2865,
+        -2861,
+        19900,
+        19600
+      ],
+      [
+        "/assets/lobby/mika_pilot.webp",
+        -2865,
+        -2859,
+        14136,
+        13836
+      ],
+      [
+        "/assets/lobby/shanshan_pilot.webp",
+        -2865,
+        -2859,
+        15674,
+        15374
+      ],
+      [
+        "/assets/lobby/gulu_pilot.webp",
+        -2865,
+        -2859,
+        17366,
+        17066
+      ],
+      [
+        "/assets/lobby/shidun_pilot.webp",
+        -2865,
+        -2859,
+        25532,
+        25232
+      ],
+      [
+        "/assets/lobby/paopao_pilot.webp",
+        -2865,
+        -2858,
+        18810,
+        18510
+      ],
+      [
+        "/vendor/three/three.module.min.js",
+        -2835,
+        -2831,
+        336391,
+        336091
+      ],
+      [
+        "/lobby-fronds.js",
+        -2835,
+        -2832,
+        3151,
+        2851
+      ],
+      [
+        "/lobby-cast.js",
+        -2835,
+        -2831,
+        13577,
+        13277
+      ],
+      [
+        "/lobby-coast.js",
+        -2835,
+        -2831,
+        15292,
+        14992
+      ],
+      [
+        "/vendor/three/loaders/GLTFLoader.js",
+        -2829,
+        -2826,
+        121617,
+        121317
+      ],
+      [
+        "/lineup.js",
+        -2829,
+        -2826,
+        6911,
+        6611
+      ],
+      [
+        "/sunlight.js",
+        -2829,
+        -2826,
+        11102,
+        10802
+      ],
+      [
+        "/assets/windmill-mountain-1.webp?v=ti62-68d58f9-1",
+        -2827,
+        -2824,
+        102210,
+        101910
+      ],
+      [
+        "/vendor/three/three.core.min.js",
+        -2816,
+        -2812,
+        371150,
+        370850
+      ],
+      [
+        "/vendor/three/utils/BufferGeometryUtils.js",
+        -2816,
+        -2813,
+        37167,
+        36867
+      ],
+      [
+        "/assets/pilot/huobao_kart0.glb?v=ti62-68d58f9-1",
+        -2331,
+        -2328,
+        414720,
+        414420
+      ],
+      [
+        "/assets/lobby/huobao.glb?v=ti62-68d58f9-1",
+        -2331,
+        -2326,
+        905748,
+        905448
+      ],
+      [
+        "/assets/pilot/mika_kart0.glb?v=ti62-68d58f9-1",
+        -896,
+        -889,
+        504532,
+        504232
+      ],
+      [
+        "/assets/pilot/paopao_kart0.glb?v=ti62-68d58f9-1",
+        -896,
+        -882,
+        496872,
+        496572
+      ],
+      [
+        "/assets/lobby/mika.glb?v=ti62-68d58f9-1",
+        -896,
+        -876,
+        1037412,
+        1037112
+      ],
+      [
+        "/assets/lobby/paopao.glb?v=ti62-68d58f9-1",
+        -896,
+        -878,
+        724612,
+        724312
+      ],
+      [
+        "/island.js",
+        -785,
+        -782,
+        41836,
+        41536
+      ],
+      [
+        "/grade61.js",
+        -779,
+        -774,
+        1866,
+        1566
+      ],
+      [
+        "/look61.js",
+        -779,
+        -774,
+        1289,
+        989
+      ],
+      [
+        "/tyre-tracks.js",
+        -779,
+        -774,
+        2753,
+        2453
+      ],
+      [
+        "/road-contact.js",
+        -779,
+        -773,
+        7485,
+        7185
+      ],
+      [
+        "/baylight.js",
+        -779,
+        -774,
+        2651,
+        2351
+      ],
+      [
+        "/drivers.js",
+        -779,
+        -773,
+        3106,
+        2806
+      ],
+      [
+        "/chiyan.js",
+        -779,
+        -772,
+        3385,
+        3085
+      ],
+      [
+        "/huobao.js",
+        -779,
+        -773,
+        4981,
+        4681
+      ],
+      [
+        "/assets/garden.glb?v=ti62-68d58f9-1",
+        -770,
+        -768,
+        58404,
+        58104
+      ],
+      [
+        "/assets/limestone.png?v=ti62-68d58f9-1",
+        -769,
+        -767,
+        157434,
+        157134
+      ],
+      [
+        "/assets/windmill_mountain.glb?v=ti62-68d58f9-1",
+        -767,
+        -692,
+        10413546,
+        10413246
+      ],
+      [
+        "/assets/audio5/crank0.wav?v=ti62-68d58f9-1",
+        -14,
+        -12,
+        31614,
+        31314
+      ],
+      [
+        "/assets/audio5/crank1.wav?v=ti62-68d58f9-1",
+        -14,
+        -12,
+        23864,
+        23564
+      ],
+      [
+        "/assets/audio5/crank3.wav?v=ti62-68d58f9-1",
+        -14,
+        -11,
+        22080,
+        21780
+      ],
+      [
+        "/assets/audio5/crank5.wav?v=ti62-68d58f9-1",
+        -14,
+        -11,
+        22556,
+        22256
+      ],
+      [
+        "/assets/audio5/rotor.wav?v=ti62-68d58f9-1",
+        -12,
+        -10,
+        30112,
+        29812
+      ],
+      [
+        "/assets/audio5/turbo.wav?v=ti62-68d58f9-1",
+        -10,
+        -9,
+        64068,
+        63768
+      ],
+      [
+        "/assets/audio5/rally.wav?v=ti62-68d58f9-1",
+        -10,
+        -9,
+        64068,
+        63768
+      ],
+      [
+        "/assets/audio5/pulse.wav?v=ti62-68d58f9-1",
+        -8,
+        -7,
+        42018,
+        41718
+      ],
+      [
+        "/assets/audio5/diesel.wav?v=ti62-68d58f9-1",
+        -7,
+        -6,
+        64068,
+        63768
+      ],
+      [
+        "/assets/audio5/mechanism.wav?v=ti62-68d58f9-1",
+        -7,
+        -6,
+        64068,
+        63768
+      ],
+      [
+        "/assets/audio5/sport.wav?v=ti62-68d58f9-1",
+        -6,
+        -4,
+        64068,
+        63768
+      ],
+      [
+        "/assets/audio5/rev.wav?v=ti62-68d58f9-1",
+        -5,
+        -4,
+        64068,
+        63768
+      ],
+      [
+        "/assets/audio5/tire.wav?v=ti62-68d58f9-1",
+        -3,
+        -1,
+        30994,
+        30694
+      ],
+      [
+        "/assets/audio5/steel.wav?v=ti62-68d58f9-1",
+        -3,
+        -1,
+        25922,
+        25622
+      ],
+      [
+        "/assets/pilot/huobao_kart0.glb?v=ti62-68d58f9-1",
+        35,
+        38,
+        0,
+        414420
+      ],
+      [
+        "/assets/pilot/huobao_driver0.glb?v=ti62-68d58f9-1",
+        36,
+        44,
+        436396,
+        436096
+      ],
+      [
+        "/assets/pilot/mika_kart0.glb?v=ti62-68d58f9-1",
+        36,
+        40,
+        0,
+        504232
+      ],
+      [
+        "/assets/pilot/mika_driver0.glb?v=ti62-68d58f9-1",
+        36,
+        45,
+        500932,
+        500632
+      ],
+      [
+        "/assets/pilot/shanshan_kart0.glb?v=ti62-68d58f9-1",
+        36,
+        55,
+        503176,
+        502876
+      ],
+      [
+        "/assets/pilot/shanshan_driver0.glb?v=ti62-68d58f9-1",
+        36,
+        55,
+        461948,
+        461648
+      ],
+      [
+        "/assets/pilot/gulu_kart0.glb?v=ti62-68d58f9-1",
+        37,
+        56,
+        484180,
+        483880
+      ],
+      [
+        "/assets/pilot/gulu_driver0.glb?v=ti62-68d58f9-1",
+        37,
+        56,
+        457388,
+        457088
+      ],
+      [
+        "/assets/pilot/shidun_kart0.glb?v=ti62-68d58f9-1",
+        37,
+        57,
+        504308,
+        504008
+      ],
+      [
+        "/assets/pilot/shidun_driver0.glb?v=ti62-68d58f9-1",
+        37,
+        58,
+        495636,
+        495336
+      ],
+      [
+        "/assets/pilot/paopao_kart0.glb?v=ti62-68d58f9-1",
+        37,
+        60,
+        0,
+        496572
+      ],
+      [
+        "/assets/pilot/paopao_driver0.glb?v=ti62-68d58f9-1",
+        37,
+        65,
+        318324,
+        318024
+      ],
+      [
+        "/coast6.js",
+        38,
+        64,
+        11237,
+        10937
+      ],
+      [
+        "/mirror61.js",
+        102,
+        104,
+        2209,
+        1909
+      ],
+      [
+        "/bay61.js",
+        102,
+        104,
+        2497,
+        2197
+      ],
+      [
+        "/tide6.js",
+        102,
+        104,
+        10005,
+        9705
+      ],
+      [
+        "/verge6.js",
+        102,
+        104,
+        6951,
+        6651
+      ],
+      [
+        "/coast3.js",
+        102,
+        105,
+        14409,
+        14109
+      ],
+      [
+        "/assets/coast61/shelf.glb?v=ti62-68d58f9-1",
+        114,
+        119,
+        19796,
+        19496
+      ],
+      [
+        "/assets/coast6/lite.glb?v=ti62-68d58f9-1",
+        114,
+        132,
+        835244,
+        834944
+      ],
+      [
+        "/assets/coast6/low.glb?v=ti62-68d58f9-1",
+        114,
+        122,
+        175624,
+        175324
+      ],
+      [
+        "/assets/coast61/cavity.png?v=ti62-68d58f9-1",
+        114,
+        128,
+        232883,
+        232583
+      ],
+      [
+        "/assets/coast3/color_ao.webp?v=ti62-68d58f9-1",
+        114,
+        129,
+        253816,
+        253516
+      ],
+      [
+        "/assets/coast61/strata.png?v=ti62-68d58f9-1",
+        114,
+        140,
+        271954,
+        271654
+      ],
+      [
+        "/assets/coast3/normal_rough.webp?v=ti62-68d58f9-1",
+        114,
+        132,
+        477872,
+        477572
+      ],
+      [
+        "/assets/pilot/mika_kart1.glb?v=ti62-68d58f9-1",
+        2317,
+        2321,
+        361432,
+        361132
+      ],
+      [
+        "/assets/pilot/mika_driver1.glb?v=ti62-68d58f9-1",
+        2317,
+        2322,
+        416680,
+        416380
+      ],
+      [
+        "/assets/pilot/shanshan_kart1.glb?v=ti62-68d58f9-1",
+        2317,
+        2322,
+        321456,
+        321156
+      ],
+      [
+        "/assets/pilot/shanshan_driver1.glb?v=ti62-68d58f9-1",
+        2318,
+        2322,
+        239916,
+        239616
+      ]
+    ],
+    "mem": {
+      "geometries": 528,
+      "textures": 52,
+      "programs": 66
+    },
+    "marks": [
+      [
+        "previewDecoded",
+        26
+      ],
+      [
+        "coursePaint",
+        26
+      ],
+      [
+        "islandBegin",
+        34
+      ],
+      [
+        "modelsReady",
+        161
+      ],
+      [
+        "coastReady",
+        177
+      ],
+      [
+        "probeStart",
+        1613
+      ],
+      [
+        "probeEnd",
+        1789
+      ],
+      [
+        "sceneBuilt",
+        1964
+      ],
+      [
+        "shadersReady",
+        2312
+      ],
+      [
+        "gridReady",
+        4121
+      ],
+      [
+        "courseReady",
+        4133
+      ]
+    ],
+    "dataset": {
+      "fleet": "pilot",
+      "mika": "pilot",
+      "shanshan": "pilot",
+      "gulu": "pilot",
+      "shidun": "pilot",
+      "paopao": "pilot",
+      "engine": "three.js r175",
+      "quality": "mobile",
+      "coast": "v6",
+      "probe": "fp16",
+      "lineup": "111111",
+      "car": "pilot",
+      "huobao": "pilot",
+      "readyMs": "5183",
+      "renderer": "p1"
+    },
+    "parse": [
+      [
+        58104,
+        -765,
+        -764
+      ],
+      [
+        23845264,
+        -680,
+        -658
+      ],
+      [
+        414420,
+        65,
+        129
+      ],
+      [
+        502876,
+        89,
+        133
+      ],
+      [
+        504232,
+        80,
+        138
+      ],
+      [
+        504008,
+        92,
+        139
+      ],
+      [
+        461648,
+        90,
+        142
+      ],
+      [
+        436096,
+        83,
+        144
+      ],
+      [
+        483880,
+        94,
+        144
+      ],
+      [
+        500632,
+        86,
+        147
+      ],
+      [
+        495336,
+        96,
+        151
+      ],
+      [
+        457088,
+        98,
+        152
+      ],
+      [
+        19496,
+        154,
+        155
+      ],
+      [
+        496572,
+        105,
+        158
+      ],
+      [
+        834944,
+        158,
+        160
+      ],
+      [
+        318024,
+        108,
+        161
+      ],
+      [
+        175324,
+        155,
+        177
+      ],
+      [
+        239616,
+        4028,
+        4043
+      ],
+      [
+        321156,
+        4029,
+        4043
+      ],
+      [
+        361132,
+        4019,
+        4045
+      ],
+      [
+        416380,
+        4025,
+        4046
+      ]
+    ]
+  },
+  {
+    "mode": "same",
+    "summary": {
+      "enter": {
+        "from": 0,
+        "to": 0,
+        "calls": 1,
+        "total": 0
+      },
+      "draw": {
+        "from": 34,
+        "to": 34,
+        "calls": 1,
+        "total": 0
+      },
+      "frame": {
+        "from": 35,
+        "to": 35,
+        "calls": 1,
+        "total": 0
+      },
+      "enterPaint": {
+        "from": 37,
+        "to": 37,
+        "calls": 1,
+        "total": 0
+      },
+      "enabled": {
+        "from": 57,
+        "to": 57,
+        "calls": 1,
+        "total": 0
+      },
+      "start": {
+        "from": 97,
+        "to": 97,
+        "calls": 1,
+        "total": 0
+      },
+      "startPaint": {
+        "from": 114,
+        "to": 114,
+        "calls": 1,
+        "total": 0
+      },
+      "drive": {
+        "from": 3138,
+        "to": 3138,
+        "calls": 1,
+        "total": 0
+      }
+    },
+    "files": [],
+    "mem": {
+      "geometries": 528,
+      "textures": 52,
+      "programs": 66
+    },
+    "marks": [
+      [
+        "previewDecoded",
+        35
+      ],
+      [
+        "coursePaint",
+        37
+      ],
+      [
+        "courseReady",
+        54
+      ]
+    ],
+    "dataset": {
+      "fleet": "pilot",
+      "mika": "pilot",
+      "shanshan": "pilot",
+      "gulu": "pilot",
+      "shidun": "pilot",
+      "paopao": "pilot",
+      "engine": "three.js r175",
+      "quality": "mobile",
+      "coast": "v6",
+      "probe": "fp16",
+      "lineup": "111111",
+      "car": "pilot",
+      "huobao": "pilot",
+      "readyMs": "5183",
+      "renderer": "p1"
+    },
+    "parse": []
+  },
+  {
+    "mode": "warm",
+    "summary": {
+      "bitmap": {
+        "from": -874,
+        "to": 928,
+        "calls": 74,
+        "total": 1057.7000000476837
+      },
+      "parse": {
+        "from": -720,
+        "to": 928,
+        "calls": 25,
+        "total": 791.1000000238419
+      },
+      "enter": {
+        "from": 0,
+        "to": 0,
+        "calls": 1,
+        "total": 0
+      },
+      "enterPaint": {
+        "from": 15,
+        "to": 15,
+        "calls": 1,
+        "total": 0
+      },
+      "texImage2D": {
+        "from": 116,
+        "to": 700,
+        "calls": 37,
+        "total": 0.30000007152557373
+      },
+      "compileShader": {
+        "from": 314,
+        "to": 889,
+        "calls": 140,
+        "total": 0.3999999761581421
+      },
+      "linkProgram": {
+        "from": 314,
+        "to": 889,
+        "calls": 70,
+        "total": 0.7000001668930054
+      },
+      "getProgramParameter": {
+        "from": 332,
+        "to": 899,
+        "calls": 441,
+        "total": 8.40000069141388
+      },
+      "texStorage2D": {
+        "from": 400,
+        "to": 899,
+        "calls": 45,
+        "total": 0
+      },
+      "texSubImage2D": {
+        "from": 400,
+        "to": 899,
+        "calls": 45,
+        "total": 48.799999833106995
+      },
+      "draw": {
+        "from": 900,
+        "to": 900,
+        "calls": 1,
+        "total": 0
+      },
+      "frame": {
+        "from": 900,
+        "to": 900,
+        "calls": 1,
+        "total": 0
+      },
+      "enabled": {
+        "from": 1071,
+        "to": 1071,
+        "calls": 1,
+        "total": 0
+      },
+      "start": {
+        "from": 1109,
+        "to": 1109,
+        "calls": 1,
+        "total": 0
+      },
+      "startPaint": {
+        "from": 1134,
+        "to": 1134,
+        "calls": 1,
+        "total": 0
+      },
+      "drive": {
+        "from": 4168,
+        "to": 4168,
+        "calls": 1,
+        "total": 0
+      }
+    },
+    "files": [
+      [
+        "/style.css",
+        -1105,
+        -1100,
+        300,
+        13018
+      ],
+      [
+        "/race-ui.css",
+        -1104,
+        -1099,
+        300,
+        8813
+      ],
+      [
+        "/lobby.css",
+        -1104,
+        -1099,
+        300,
+        5317
+      ],
+      [
+        "/game.js",
+        -1104,
+        -1099,
+        300,
+        25299
+      ],
+      [
+        "/assets62.js",
+        -1097,
+        -1095,
+        300,
+        1754
+      ],
+      [
+        "/touch-steer.js",
+        -1097,
+        -1095,
+        300,
+        823
+      ],
+      [
+        "/commands.js",
+        -1097,
+        -1095,
+        300,
+        1020
+      ],
+      [
+        "/nitro.js",
+        -1097,
+        -1095,
+        300,
+        980
+      ],
+      [
+        "/race.js",
+        -1097,
+        -1094,
+        300,
+        15219
+      ],
+      [
+        "/engine-audio.js",
+        -1097,
+        -1094,
+        300,
+        17535
+      ],
+      [
+        "/render.js",
+        -1097,
+        -1094,
+        300,
+        30897
+      ],
+      [
+        "/sync62.js",
+        -1097,
+        -1093,
+        300,
+        2792
+      ],
+      [
+        "/rooms.js",
+        -1097,
+        -1093,
+        300,
+        4324
+      ],
+      [
+        "/handling.js",
+        -1091,
+        -1089,
+        300,
+        10239
+      ],
+      [
+        "/drift-assist.js",
+        -1091,
+        -1089,
+        300,
+        3655
+      ],
+      [
+        "/course.js",
+        -1091,
+        -1089,
+        300,
+        2654
+      ],
+      [
+        "/contacts.js",
+        -1091,
+        -1089,
+        300,
+        3563
+      ],
+      [
+        "/voices.js",
+        -1091,
+        -1087,
+        300,
+        1416
+      ],
+      [
+        "/assets/lobby/pilot.webp",
+        -1082,
+        -1081,
+        300,
+        0
+      ],
+      [
+        "/assets/lobby/mika_pilot.webp",
+        -1082,
+        -1081,
+        300,
+        0
+      ],
+      [
+        "/assets/lobby/shanshan_pilot.webp",
+        -1082,
+        -1081,
+        300,
+        0
+      ],
+      [
+        "/assets/lobby/gulu_pilot.webp",
+        -1082,
+        -1080,
+        300,
+        0
+      ],
+      [
+        "/assets/lobby/shidun_pilot.webp",
+        -1082,
+        -1080,
+        300,
+        0
+      ],
+      [
+        "/assets/lobby/paopao_pilot.webp",
+        -1082,
+        -1079,
+        300,
+        0
+      ],
+      [
+        "/lobby.js",
+        -1082,
+        -1079,
+        300,
+        12005
+      ],
+      [
+        "/lobby-fronds.js",
+        -1075,
+        -1072,
+        300,
+        2851
+      ],
+      [
+        "/lobby-cast.js",
+        -1075,
+        -1073,
+        300,
+        13277
+      ],
+      [
+        "/vendor/three/three.module.min.js",
+        -1075,
+        -1072,
+        300,
+        336091
+      ],
+      [
+        "/lobby-coast.js",
+        -1075,
+        -1072,
+        300,
+        14992
+      ],
+      [
+        "/vendor/three/loaders/GLTFLoader.js",
+        -1071,
+        -1070,
+        300,
+        121317
+      ],
+      [
+        "/lineup.js",
+        -1071,
+        -1069,
+        300,
+        6611
+      ],
+      [
+        "/sunlight.js",
+        -1071,
+        -1069,
+        300,
+        10802
+      ],
+      [
+        "/vendor/three/three.core.min.js",
+        -1067,
+        -1065,
+        300,
+        370850
+      ],
+      [
+        "/vendor/three/utils/BufferGeometryUtils.js",
+        -1067,
+        -1065,
+        300,
+        36867
+      ],
+      [
+        "/assets/windmill-mountain-1.webp?v=ti62-68d58f9-1",
+        -1058,
+        -1058,
+        0,
+        101910
+      ],
+      [
+        "/assets/pilot/huobao_kart0.glb?v=ti62-68d58f9-1",
+        -969,
+        -968,
+        0,
+        414420
+      ],
+      [
+        "/assets/lobby/huobao.glb?v=ti62-68d58f9-1",
+        -969,
+        -967,
+        0,
+        905448
+      ],
+      [
+        "/island.js",
+        -740,
+        -737,
+        300,
+        41536
+      ],
+      [
+        "/grade61.js",
+        -732,
+        -729,
+        300,
+        1566
+      ],
+      [
+        "/look61.js",
+        -732,
+        -729,
+        300,
+        989
+      ],
+      [
+        "/baylight.js",
+        -732,
+        -729,
+        300,
+        2351
+      ],
+      [
+        "/tyre-tracks.js",
+        -732,
+        -729,
+        300,
+        2453
+      ],
+      [
+        "/road-contact.js",
+        -732,
+        -728,
+        300,
+        7185
+      ],
+      [
+        "/drivers.js",
+        -732,
+        -727,
+        300,
+        2806
+      ],
+      [
+        "/huobao.js",
+        -732,
+        -727,
+        300,
+        4681
+      ],
+      [
+        "/chiyan.js",
+        -732,
+        -726,
+        300,
+        3085
+      ],
+      [
+        "/assets/garden.glb?v=ti62-68d58f9-1",
+        -724,
+        -723,
+        0,
+        58104
+      ],
+      [
+        "/assets/limestone.png?v=ti62-68d58f9-1",
+        -723,
+        -723,
+        0,
+        157134
+      ],
+      [
+        "/assets/pilot/mika_kart0.glb?v=ti62-68d58f9-1",
+        -499,
+        -496,
+        0,
+        504232
+      ],
+      [
+        "/assets/lobby/mika.glb?v=ti62-68d58f9-1",
+        -499,
+        -492,
+        0,
+        1037112
+      ],
+      [
+        "/assets/pilot/paopao_kart0.glb?v=ti62-68d58f9-1",
+        -498,
+        -494,
+        0,
+        496572
+      ],
+      [
+        "/assets/lobby/paopao.glb?v=ti62-68d58f9-1",
+        -498,
+        -493,
+        0,
+        724312
+      ],
+      [
+        "/assets/audio5/crank0.wav?v=ti62-68d58f9-1",
+        -19,
+        -18,
+        0,
+        31314
+      ],
+      [
+        "/assets/audio5/crank1.wav?v=ti62-68d58f9-1",
+        -18,
+        -17,
+        0,
+        23564
+      ],
+      [
+        "/assets/audio5/crank3.wav?v=ti62-68d58f9-1",
+        -18,
+        -17,
+        0,
+        21780
+      ],
+      [
+        "/assets/audio5/crank5.wav?v=ti62-68d58f9-1",
+        -18,
+        -17,
+        0,
+        22256
+      ],
+      [
+        "/assets/audio5/rotor.wav?v=ti62-68d58f9-1",
+        -16,
+        -15,
+        0,
+        29812
+      ],
+      [
+        "/assets/audio5/turbo.wav?v=ti62-68d58f9-1",
+        -14,
+        -14,
+        0,
+        63768
+      ],
+      [
+        "/assets/audio5/rally.wav?v=ti62-68d58f9-1",
+        -14,
+        -14,
+        0,
+        63768
+      ],
+      [
+        "/assets/audio5/pulse.wav?v=ti62-68d58f9-1",
+        -12,
+        -11,
+        0,
+        41718
+      ],
+      [
+        "/assets/audio5/diesel.wav?v=ti62-68d58f9-1",
+        -10,
+        -8,
+        0,
+        63768
+      ],
+      [
+        "/assets/audio5/mechanism.wav?v=ti62-68d58f9-1",
+        -9,
+        -8,
+        0,
+        63768
+      ],
+      [
+        "/assets/audio5/sport.wav?v=ti62-68d58f9-1",
+        -7,
+        -7,
+        0,
+        63768
+      ],
+      [
+        "/assets/audio5/rev.wav?v=ti62-68d58f9-1",
+        -7,
+        -6,
+        0,
+        63768
+      ],
+      [
+        "/assets/audio5/tire.wav?v=ti62-68d58f9-1",
+        -4,
+        -3,
+        0,
+        30694
+      ],
+      [
+        "/assets/audio5/steel.wav?v=ti62-68d58f9-1",
+        -4,
+        -3,
+        0,
+        25622
+      ],
+      [
+        "/assets/pilot/huobao_kart0.glb?v=ti62-68d58f9-1",
+        21,
+        22,
+        0,
+        414420
+      ],
+      [
+        "/assets/pilot/huobao_driver0.glb?v=ti62-68d58f9-1",
+        21,
+        25,
+        0,
+        436096
+      ],
+      [
+        "/assets/pilot/mika_kart0.glb?v=ti62-68d58f9-1",
+        21,
+        25,
+        0,
+        504232
+      ],
+      [
+        "/assets/pilot/mika_driver0.glb?v=ti62-68d58f9-1",
+        21,
+        26,
+        0,
+        500632
+      ],
+      [
+        "/assets/pilot/shanshan_kart0.glb?v=ti62-68d58f9-1",
+        22,
+        26,
+        0,
+        502876
+      ],
+      [
+        "/assets/pilot/shanshan_driver0.glb?v=ti62-68d58f9-1",
+        22,
+        27,
+        0,
+        461648
+      ],
+      [
+        "/assets/pilot/gulu_kart0.glb?v=ti62-68d58f9-1",
+        22,
+        28,
+        0,
+        483880
+      ],
+      [
+        "/assets/pilot/gulu_driver0.glb?v=ti62-68d58f9-1",
+        22,
+        28,
+        0,
+        457088
+      ],
+      [
+        "/assets/pilot/shidun_kart0.glb?v=ti62-68d58f9-1",
+        22,
+        29,
+        0,
+        504008
+      ],
+      [
+        "/assets/pilot/shidun_driver0.glb?v=ti62-68d58f9-1",
+        23,
+        30,
+        0,
+        495336
+      ],
+      [
+        "/assets/pilot/paopao_kart0.glb?v=ti62-68d58f9-1",
+        23,
+        30,
+        0,
+        496572
+      ],
+      [
+        "/assets/pilot/paopao_driver0.glb?v=ti62-68d58f9-1",
+        23,
+        30,
+        0,
+        318024
+      ],
+      [
+        "/coast6.js",
+        23,
+        32,
+        300,
+        10937
+      ],
+      [
+        "/mirror61.js",
+        60,
+        62,
+        300,
+        1909
+      ],
+      [
+        "/bay61.js",
+        60,
+        62,
+        300,
+        2197
+      ],
+      [
+        "/verge6.js",
+        60,
+        62,
+        300,
+        6651
+      ],
+      [
+        "/tide6.js",
+        60,
+        62,
+        300,
+        9705
+      ],
+      [
+        "/coast3.js",
+        60,
+        63,
+        300,
+        14109
+      ],
+      [
+        "/assets/coast61/shelf.glb?v=ti62-68d58f9-1",
+        76,
+        77,
+        0,
+        19496
+      ],
+      [
+        "/assets/coast61/strata.png?v=ti62-68d58f9-1",
+        76,
+        76,
+        0,
+        271654
+      ],
+      [
+        "/assets/coast61/cavity.png?v=ti62-68d58f9-1",
+        76,
+        76,
+        0,
+        232583
+      ],
+      [
+        "/assets/coast6/lite.glb?v=ti62-68d58f9-1",
+        76,
+        77,
+        0,
+        834944
+      ],
+      [
+        "/assets/coast6/low.glb?v=ti62-68d58f9-1",
+        77,
+        78,
+        0,
+        175324
+      ],
+      [
+        "/assets/coast3/color_ao.webp?v=ti62-68d58f9-1",
+        77,
+        77,
+        0,
+        253516
+      ],
+      [
+        "/assets/coast3/normal_rough.webp?v=ti62-68d58f9-1",
+        77,
+        77,
+        0,
+        477572
+      ],
+      [
+        "/assets/pilot/mika_kart1.glb?v=ti62-68d58f9-1",
+        699,
+        700,
+        0,
+        361132
+      ],
+      [
+        "/assets/pilot/mika_driver1.glb?v=ti62-68d58f9-1",
+        699,
+        701,
+        0,
+        416380
+      ],
+      [
+        "/assets/pilot/shanshan_kart1.glb?v=ti62-68d58f9-1",
+        699,
+        703,
+        0,
+        321156
+      ],
+      [
+        "/assets/pilot/shanshan_driver1.glb?v=ti62-68d58f9-1",
+        699,
+        703,
+        0,
+        239616
+      ]
+    ],
+    "mem": {
+      "geometries": 528,
+      "textures": 52,
+      "programs": 66
+    },
+    "marks": [
+      [
+        "previewDecoded",
+        15
+      ],
+      [
+        "coursePaint",
+        15
+      ],
+      [
+        "islandBegin",
+        20
+      ],
+      [
+        "modelsReady",
+        110
+      ],
+      [
+        "coastReady",
+        123
+      ],
+      [
+        "probeStart",
+        575
+      ],
+      [
+        "probeEnd",
+        615
+      ],
+      [
+        "sceneBuilt",
+        644
+      ],
+      [
+        "shadersReady",
+        696
+      ],
+      [
+        "gridReady",
+        1031
+      ],
+      [
+        "courseReady",
+        1044
+      ]
+    ],
+    "dataset": {
+      "fleet": "pilot",
+      "mika": "pilot",
+      "shanshan": "pilot",
+      "gulu": "pilot",
+      "shidun": "pilot",
+      "paopao": "pilot",
+      "engine": "three.js r175",
+      "quality": "mobile",
+      "coast": "v6",
+      "probe": "fp16",
+      "lineup": "111111",
+      "car": "pilot",
+      "huobao": "pilot",
+      "readyMs": "1800",
+      "renderer": "p1"
+    },
+    "parse": [
+      [
+        58104,
+        -720,
+        -719
+      ],
+      [
+        23845264,
+        -694,
+        -677
+      ],
+      [
+        504232,
+        -475,
+        -429
+      ],
+      [
+        496572,
+        -462,
+        -428
+      ],
+      [
+        1037112,
+        -469,
+        -424
+      ],
+      [
+        724312,
+        -456,
+        -405
+      ],
+      [
+        414420,
+        33,
+        85
+      ],
+      [
+        502876,
+        57,
+        95
+      ],
+      [
+        504232,
+        52,
+        97
+      ],
+      [
+        436096,
+        49,
+        98
+      ],
+      [
+        500632,
+        54,
+        101
+      ],
+      [
+        461648,
+        58,
+        101
+      ],
+      [
+        483880,
+        60,
+        102
+      ],
+      [
+        504008,
+        64,
+        103
+      ],
+      [
+        457088,
+        62,
+        104
+      ],
+      [
+        496572,
+        67,
+        105
+      ],
+      [
+        19496,
+        105,
+        105
+      ],
+      [
+        495336,
+        66,
+        106
+      ],
+      [
+        834944,
+        107,
+        108
+      ],
+      [
+        318024,
+        69,
+        110
+      ],
+      [
+        175324,
+        108,
+        123
+      ],
+      [
+        321156,
+        911,
+        923
+      ],
+      [
+        239616,
+        913,
+        924
+      ],
+      [
+        361132,
+        904,
+        926
+      ],
+      [
+        416380,
+        908,
+        928
+      ]
+    ]
+  }
+]

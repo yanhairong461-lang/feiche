@@ -11,10 +11,16 @@ function snapshot(c){
  const {id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps,
    throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel,
    rescues,excursion,drop,breach,hitX,hitZ,hitTime,yaw,course,slip,frontAngle,traction,validTime,phase,boosts,frontGrip,rearGrip,slide,yawRate}=c;
- return {id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps,
+ const out={id,player,s,lat,vel,latVel,energy,boost,drift,finished,steer,gate,laps,
    throttle,brake,rpm,load,gear,shifts,shift,impact,hits,skid,pitch,roll,pop,travel,
    rescues,excursion,drop,breach,hitX,hitZ,hitTime,yaw,course,slip,frontAngle,traction,validTime,phase,boosts,frontGrip,rearGrip,slide,yawRate};
+ // Compact continuous display channels only. Never quantize race results,
+ // boost thresholds, input or state used by the authoritative simulation.
+ for(const key of displayFields)if(Number.isFinite(out[key]))out[key]=Math.round(out[key]*10000)/10000
+ return out
 }
+const displayFields='s lat vel latVel steer rpm load shift impact skid pitch roll pop travel drop breach hitX hitZ hitTime yaw course slip frontAngle traction validTime frontGrip rearGrip slide yawRate'.split(' ')
+
 
 export function attachRooms(server){
  server.on('upgrade',(req,socket,head)=>{let origin;try{origin=new URL(req.headers.origin||'http://invalid').host;}catch{origin='';}

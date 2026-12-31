@@ -9,6 +9,8 @@ require('./local.cjs')(async base=>{
   p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
   p.on('console',m=>{if(m.type()==='error'||m.text().includes('异常'))console.log(m.text().slice(0,170))})
   await p.addInitScript(()=>{
+   const log=console.error
+   console.error=(...args)=>{if(String(args[0]).includes('GLTFLoader'))log('glTF stage',performance.timeOrigin,document.visibilityState,window.last?.elapsed);log(...args)}
    const Real=window.WebSocket
    window.state=[]
    window.WebSocket=class extends Real{
@@ -60,9 +62,12 @@ require('./local.cjs')(async base=>{
  await c.waitForFunction(t=>last.elapsed>t+2.5,prev.elapsed)
  report.backMs=Date.now()-now
  report.snapshots.push(await read(c))
+ console.log('Reloading',await c.evaluate(()=>performance.timeOrigin))
  await c.reload()
  await c.waitForFunction(()=>window.last?.phase==='running')
  report.snapshots.push(await read(c))
+ report.loadedAfterRefresh=await c.locator('#world').evaluate(el=>({...el.dataset}))
+ console.log('Restored',await c.evaluate(()=>performance.timeOrigin))
  assert(report.snapshots.every(v=>v.peer===prev.peer&&v.id===prev.id&&v.people===2))
  await a.locator('#pause').tap();await a.locator('#back').tap()
  await c.waitForFunction(()=>room.host===mine&&room.players.length===1&&last.cars.filter(c=>c.player).length===1)

@@ -1,0 +1,105 @@
+
+> turbo-island-web@0.8.0 test:all
+> npm test && npm run test:rooms
+
+
+> turbo-island-web@0.8.0 test
+> node tests/simulation.test.mjs && node tests/drive.test.mjs && node tests/v3.test.mjs && node tests/v4.test.mjs && node tests/drift.test.mjs && node tests/pedal.test.mjs && node tests/free.test.mjs && node tests/arcade.test.mjs && node tests/geometry.test.mjs && node tests/fleet.test.mjs && node tests/lineup.test.mjs && node tests/chiyan.test.mjs && node tests/mountain.test.mjs
+
+PASS: six cars, countdown, steering, drift, boost lock, 3 laps, rank and finish. { trackLength: '858.15', rank: 1, finish: '126.55' }
+┌─────────┬────────┬─────────┬────────────────┐
+│ (index) │ car    │ kmhAt2s │ brakingFrom72m │
+├─────────┼────────┼─────────┼────────────────┤
+│ 0       │ '火宝' │ '98.5'  │ '8.13'         │
+│ 1       │ '米卡' │ '103.8' │ '8.09'         │
+│ 2       │ '闪闪' │ '102.3' │ '8.09'         │
+│ 3       │ '咕噜' │ '101.4' │ '8.09'         │
+│ 4       │ '石墩' │ '93.4'  │ '9.46'         │
+│ 5       │ '泡泡' │ '100.4' │ '8.11'         │
+└─────────┴────────┴─────────┴────────────────┘
+PASS pedals, idle, shift, grip, pitch, rollback, brakes, impact
+PASS side clearance, rebound, grazing, pass, reverse and rail
+PASS V3 distance, speed, radius, earned boost, isolated lab {
+  t100: 2.0499999999999976,
+  t200: 5.783333333333412,
+  peak: 247.725,
+  jetPeak: 319.33164473249576,
+  chargedAt: 477,
+  launch: 1214,
+  metres: 1646.2046626626307
+}
+PASS lab bend 1 {
+  entry: 35.28935825475117,
+  exit: 30.777540255180565,
+  lo: -0.0001348021928742599,
+  hi: 0.3173693469611014,
+  offset: 1.1032644262477818,
+  energy: 0.16883382013423465
+}
+PASS lab bend 2 {
+  entry: 30.54249705035517,
+  exit: 25.68383919635556,
+  lo: -0.45865652796708756,
+  hi: 0.00046206864550200097,
+  offset: 3.073915329657078,
+  energy: 0.8729672924927248
+}
+PASS lab bend 3 {
+  entry: 33.16524726567581,
+  exit: 29.20156030117917,
+  lo: -0.3576718125332386,
+  hi: 0.33007547220624855,
+  offset: 1.3497260560283977,
+  energy: 0.2860667870989836
+}
+PASS V5 unified assist, physical radius, grip recovery, earned/edge boost, four bends, misses and authoritative standard
+PASS physical slip, countersteer, S bend, drift-only charge, full-tank edge, anti-farming, AI releases 6
+PASS natural acceleration, turn-in and braking {
+  five: 51.63056619414998,
+  ten: 65.40785700399219,
+  terminal: 68.80991125668092,
+  downhill: 71.09312891869855,
+  rack: [ 0.1813773164260889, 0.1256636911173931 ],
+  stop20: 8.133812364475412,
+  stop30: 17.26356192665752
+}
+Old high-speed line { peak: 9.2047397654445, station: 774.1444759042665, breach: true }
+PASS controlled switchback master -21.374388874301705 23.378359418358247 0.8622698330629239
+PASS controlled switchback standard -20.549654786439465 22.545386289776864 0.5255228442643751
+PASS breach, rescue without skip, glancing rail and mass-dependent off-centre contact {
+  light: { v: 18.79315658265411, yaw: 0.76944482230017 },
+  heavy: { v: 23.82894866234743, yaw: 0.5637788542988587 }
+}
+PASS driver 0 peak 20.12 deg; closest rail 1.62 m
+PASS driver 1 peak 18.50 deg; closest rail 1.30 m
+PASS driver 2 peak 21.50 deg; closest rail 1.68 m
+PASS driver 3 peak 24.99 deg; closest rail 2.60 m
+PASS driver 4 peak 21.28 deg; closest rail 1.33 m
+PASS driver 5 peak 19.05 deg; closest rail 1.52 m
+PASS neutral curvature invariance, reverse travel, spin, neutral rack and progressive grip
+PASS arcade: 6 profiles, player priority, no hands-off lap, severe error and authority parity
+PASS: closed mountain circuit, seven named world groups, six genuine mesh models. {
+  metres: 858.1486577468412,
+  elevation: 33.96656980226007,
+  vertices: 656211,
+  groups: 7
+}
+PASS huobao_p1 14124 triangles 4 wheels
+PASS fleet/mika 13710 triangles 3 wheels
+PASS fleet/shanshan 14220 triangles 4 wheels
+PASS fleet/gulu 14567 triangles 4 wheels
+PASS fleet/shidun 14575 triangles 4 wheels
+PASS fleet/paopao 13126 triangles 4 wheels
+PASS 1253109 tyre contacts, max error (m) 1.4210854715202004e-14
+PASS V2.1 GLB contracts, atlas, dimensions and LOD budgets
+PASS chiyan LOD 0 14000 triangles 425764 bytes
+PASS chiyan LOD 1 8278 triangles 263792 bytes
+PASS chiyan pivots, material slots and shared atlas
+PASS: shared mountain profile, deck isolation, gates, pads, barriers, lap seam. { finished: 21, near: 33267, worst: 0.000009987741734107658 }
+
+> turbo-island-web@0.8.0 test:rooms
+> node tests/rooms.test.mjs
+
+First gate probe 76.8543 1 0
+Reverse probe 85.3612 -0.2289 0
+PASS: real WebSocket two clients, unique racers, shared authority, two humans and four AI, synchronized movement.

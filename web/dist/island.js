@@ -1,4 +1,4 @@
-import {asset} from './assets62.js';
+import {asset,loadDeck} from './assets62.js';
 import {bayGrade} from './grade61.js'
 import * as T from 'three';
 import {look61} from './look61.js';
@@ -589,7 +589,7 @@ function model(loader,name){
 export function stageCore(){
   if(staged)return staged;
   const loader=new GLTFLoader();
-  const job=Promise.all([model(loader,'windmill_mountain'),model(loader,'garden'),
+  const job=Promise.all([loadDeck(loader),model(loader,'garden'),
     new T.TextureLoader().loadAsync(asset('./assets/limestone.png'))]);
   staged=job;
   job.then(()=>{if(staged===job)expiry=setTimeout(()=>{staged=null},45000)},
@@ -758,7 +758,9 @@ export async function createIslandRenderer(canvas){
   return {
     async preheat(grid){
       // Compile and draw the actual grid before the server may start the clock.
-      await renderer.compileAsync(scene,camera);
+      // West bay variants are precompiled above. Limit the next pass to grid
+      // materials rather than compiling every hidden sector a second time.
+      await Promise.all(cars.map(vehicle=>renderer.compileAsync(vehicle.group,camera,scene)));
       performance.mark('shadersReady');
       this.render(grid,grid.selected,false,0,0);
       if(gl.isContextLost())throw Error('设备图形上下文已丢失');

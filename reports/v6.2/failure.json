@@ -1,0 +1,12 @@
+{
+  "errors": [],
+  "failClosed": true,
+  "retry": true,
+  "input": [
+    true,
+    true,
+    false
+  ],
+  "beforeReturn": "",
+  "returned": true
+}
