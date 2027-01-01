@@ -200,10 +200,10 @@ function roll(e){
     pedals.set(owner,null);
     return;
   }
-  const split=$('drift').getBoundingClientRect().left;
+  const split=$('throttle').getBoundingClientRect().left;
   const last=pedals.get(owner);
-  const threshold=split+(last==='throttle'?3:last==='drift'?-3:0);
-  pedals.set(owner,x<threshold?'throttle':'drift');
+  const threshold=split+(last==='drift'?3:last==='throttle'?-3:0);
+  pedals.set(owner,x<threshold?'drift':'throttle');
 }
 // Capture may be revoked before the browser has fired gotpointercapture.
 // In that case even an outside move/up must release the pair.
